@@ -7,7 +7,7 @@ c2ec3557c60df69627d7992eae7112edd126b1c18b43157f00ce972bf4a4a9a9  modules/docume
 8d2e9f67fe1a3247c863837e8132b0327c671bb44c1311631c812f138ca1cf71  packages/cloudstech-documents-core-0.1.0.tgz
 07a5a403962b0e694b366610a614b95bc4ab5e6261086cd1f8562ff8d6ce2449  packages/cloudstech-documents-core-0.2.0.source.sha256
 55bea8a833a18aeba60247812d76acadc163a65f993c20b3cd401808e250cf31  packages/cloudstech-documents-core-0.2.0.tgz
-b280a3295cd789349ced9b9bbd4c71a508ead143425de1de71be7a9e419116e0  skills/cloudstech-kit/0.1.0.json
-87405ee2913c36bfa643979955f335f8fe8805a183e1b06a4eb90543b7e22726  skills/documents-integration/0.1.0.json
+f8f2c4667168df4bc4ff6f5a74916f3bb7b41ccdb46c342310984c5c7bbc99c0  skills/clouds-kit/0.1.0.json
+5807c47003cecea5f9860ce4937588515f81f4b58f4c6152d2a56db44aab58d0  skills/documents-integration/0.1.0.json
 d010833c620f24ee0c44b3b4bf6b024d6cdb837e9d801da14385e810d42f2856  skills/nestjs-capability/0.1.0.json
-a71276667d099cc6c631da12edb26388b56e40f9a29ac0285d5cc9a6a2dced7a  starters/nestjs-api/0.1.0.json
+04b6494d977312c4eaf04f931a4979281d393a447dcfcb20787e73b7a188eeba  starters/nestjs-api/0.1.0.json

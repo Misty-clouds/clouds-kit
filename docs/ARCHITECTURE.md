@@ -1,4 +1,4 @@
-# Cloudstech toolkit — architecture and decisions
+# Clouds Kit — architecture and decisions
 
 Status: pilot, November 18, 2026. Reviewed against CHQ `70f3e50`, LYMB `37a9a08`, Suite `0a4068c`.
 
@@ -18,7 +18,7 @@ Status: pilot, November 18, 2026. Reviewed against CHQ `70f3e50`, LYMB `37a9a08`
 
 ## 2. Decisions
 
-- **D1 — Separate repository, sibling to CHQ.** `../cloudstech-kit`, independently versioned. CHQ has
+- **D1 — Separate repository, sibling to CHQ.** `../clouds-kit`, independently versioned. CHQ has
   no build-time dependency on it (its CI does not need the sibling checkout); the boundary is a
   process boundary (`clouds` → `clouds-kit`).
 - **D2 — Two binaries, one command tree.** `clouds-kit` owns `create | kit | skills | profile | doctor | release`.
@@ -115,3 +115,10 @@ options, each file's rendered hash and ownership, migrations, patches and pendin
 - CHQ executor: verification profiles run only inside CHQ's own repository worktree; delegating to a
   *separate* client repository needs a repository-selection design (later). The Flutter sandbox
   profile and durable artifact storage are not yet wired in Compose.
+
+## 8. Naming
+
+The project is **Clouds Kit** (repository and root package `clouds-kit`, binary `clouds-kit`). The
+`@cloudstech/*` npm scope and the `.cloudstech/` project folder stay: they are the company namespace.
+Generated-file headers in already-released module versions still read "Cloudstech toolkit" because
+released artifacts are immutable; each module's next version carries the new name.

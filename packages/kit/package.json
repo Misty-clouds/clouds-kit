@@ -1,7 +1,7 @@
 {
   "name": "@cloudstech/clouds-kit",
   "version": "0.1.0",
-  "description": "Cloudstech toolkit CLI: starters, capability modules, agent skills, installation records and verification.",
+  "description": "Clouds Kit CLI: starters, capability modules, agent skills, installation records and verification.",
   "license": "UNLICENSED",
   "private": true,
   "bin": { "clouds-kit": "dist/clouds-kit.cjs" },

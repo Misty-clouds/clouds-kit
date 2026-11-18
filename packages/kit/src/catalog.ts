@@ -56,7 +56,7 @@ async function cloneCatalog(spec: string): Promise<string> {
   const [url, ref = "main"] = spec.replace(/^git\+/, "").split("#") as [string, string?];
   if (!/^[\w./-]+$/.test(ref)) throw new KitError(`Invalid catalog ref: ${ref}`);
   const dir = join(
-    process.env.CLOUDS_KIT_CACHE ?? join(homedir(), ".cache", "cloudstech-kit"),
+    process.env.CLOUDS_KIT_CACHE ?? join(homedir(), ".cache", "clouds-kit"),
     "catalogs",
     sha256(spec).slice(0, 16)
   );

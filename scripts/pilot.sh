@@ -93,7 +93,7 @@ ok "catalog cloned from git+file://…#v0.2.0 and artifacts checksum-verified"
 
 step "H. agent skills"
 run $KIT skills install --cwd "$WORK/fresh-api"
-for skill in cloudstech-kit documents-integration nestjs-capability; do
+for skill in clouds-kit documents-integration nestjs-capability; do
   [ -f "$WORK/fresh-api/.agents/skills/$skill/SKILL.md" ] && [ -f "$WORK/fresh-api/.agents/skills/$skill/agents/openai.yaml" ]
 done
 out="$($KIT skills install --cwd "$WORK/fresh-api")"; echo "$out" >>"$LOG"; grep -q "up to date" <<<"$out"; ok "framework-matched skills installed (with agents/ metadata); repeat is a no-op"

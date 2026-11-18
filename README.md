@@ -1,4 +1,4 @@
-# Cloudstech toolkit (`cloudstech-kit`)
+# Clouds Kit (`clouds-kit`)
 
 Reusable functionality for Cloudstech applications — capability modules, framework starters,
 installation records and portable agent skills — that every app can adopt **without** taking on

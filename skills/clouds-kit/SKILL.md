@@ -1,13 +1,13 @@
 ---
-name: cloudstech-kit
-description: Select, install, customize and verify Cloudstech toolkit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.
+name: clouds-kit
+description: Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.
 version: 0.1.0
 frameworks: [any]
 model_task: coding
 kind: coding
 ---
 
-# Cloudstech toolkit
+# Clouds Kit
 
 The toolkit supplies proven functionality; the application keeps its own design, branding,
 business rules and boundaries. Never trade an application rule for toolkit convenience.

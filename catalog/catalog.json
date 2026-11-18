@@ -92,12 +92,12 @@
       "frameworks": [
         "any"
       ],
-      "id": "cloudstech-kit",
-      "summary": "Select, install, customize and verify Cloudstech toolkit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.",
+      "id": "clouds-kit",
+      "summary": "Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.",
       "versions": [
         {
-          "artifact": "releases/skills/cloudstech-kit/0.1.0.json",
-          "sha256": "b280a3295cd789349ced9b9bbd4c71a508ead143425de1de71be7a9e419116e0",
+          "artifact": "releases/skills/clouds-kit/0.1.0.json",
+          "sha256": "f8f2c4667168df4bc4ff6f5a74916f3bb7b41ccdb46c342310984c5c7bbc99c0",
           "version": "0.1.0"
         }
       ]
@@ -113,7 +113,7 @@
       "versions": [
         {
           "artifact": "releases/skills/documents-integration/0.1.0.json",
-          "sha256": "87405ee2913c36bfa643979955f335f8fe8805a183e1b06a4eb90543b7e22726",
+          "sha256": "5807c47003cecea5f9860ce4937588515f81f4b58f4c6152d2a56db44aab58d0",
           "version": "0.1.0"
         }
       ]
@@ -144,7 +144,7 @@
       "versions": [
         {
           "artifact": "releases/starters/nestjs-api/0.1.0.json",
-          "sha256": "a71276667d099cc6c631da12edb26388b56e40f9a29ac0285d5cc9a6a2dced7a",
+          "sha256": "04b6494d977312c4eaf04f931a4979281d393a447dcfcb20787e73b7a188eeba",
           "version": "0.1.0"
         }
       ]

@@ -6,7 +6,7 @@ import { assertNoJournal, readLock, readProfile, recover } from "./project";
 import { release } from "./release";
 import { KitError, stableJson, toolkitVersion } from "./util";
 
-const USAGE = `clouds-kit ${toolkitVersion} — Cloudstech toolkit
+const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
 
   create <starter> <dir> [--version <range>] [--set path=value]… [--pm pnpm|npm] [--no-install]
   kit list [--json]

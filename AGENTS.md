@@ -1,4 +1,4 @@
-# AGENTS.md — how to work in the Cloudstech toolkit
+# AGENTS.md — how to work in Clouds Kit
 
 Rules for any agent or developer changing this repository. Depth: `docs/ARCHITECTURE.md`.
 

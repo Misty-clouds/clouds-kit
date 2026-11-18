@@ -9,7 +9,7 @@ kind: coding
 
 # Documents capability
 
-Load `cloudstech-kit` first. Contract: `documents.http/v1` (`@cloudstech/documents-core` contracts;
+Load `clouds-kit` first. Contract: `documents.http/v1` (`@cloudstech/documents-core` contracts;
 Dart models are proven against the same fixtures).
 
 ## The model
