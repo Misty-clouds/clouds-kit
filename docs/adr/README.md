@@ -1,0 +1,26 @@
+# Architecture decision records
+
+An ADR records a decision future contributors must preserve, or revisit on purpose. ADRs are
+short and never rewritten. To change a decision, add a new ADR that supersedes the old one, and
+update the old one's status line to point at it.
+
+The pilot's decisions D1–D8 are in [ARCHITECTURE.md §13](../ARCHITECTURE.md#13-pilot-decisions-d1d8-still-in-force)
+and remain in force. The ADRs below extend them for multi-application composition, presets and CHQ
+integration.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-asset-model.md) | Eight asset kinds. Blueprints compose released assets and hold no reusable functionality. | Accepted |
+| [0002](0002-project-records.md) | A project manifest and project lock at the root, beside unchanged per-app profiles and locks. | Accepted (draft schema) |
+| [0003](0003-pinned-composition.md) | Blueprints pin exact versions, and the project lock records checksums. | Accepted (draft schema) |
+| [0004](0004-command-design.md) | `create <blueprint\|starter>`, role flags, prompts only on a TTY, capability resolution, `--target` selects an app. | Proposed |
+| [0005](0005-ownership-extensions.md) | Add `example` ownership. Workflows and infra files are whole files, with no merge markers. | Proposed |
+| [0006](0006-multi-app-transactions.md) | Plan every app first, then apply under one project-root journal. Installs run after commit. | Proposed |
+| [0007](0007-ci-presets.md) | CI presets generate files only. Activation and deployment approval stay human. | Proposed |
+| [0008](0008-infrastructure-boundary.md) | The toolkit generates deployment config for the `clouds` contract, and the infrastructure tooling executes it. | Accepted (supersedes AGENTS T6 wording) |
+| [0009](0009-storage-domains.md) | App uploads, toolkit releases and CHQ coding artifacts are separate storage domains. CHQ artifacts go to a durable volume, then private R2. | Accepted (CHQ work pending) |
+| [0010](0010-contracts.md) | Contracts ship with capabilities. Modules declare whether they provide or consume one. `contracts/` records the map. | Proposed |
+| [0011](0011-authored-capabilities.md) | A capability with no proven source (booking) needs a reference consumer and cross-language proof before `pilot`. | Accepted |
+
+Statuses: **Proposed** means the design is agreed and not yet built. **Accepted** means it binds
+current work. **Superseded** means read the ADR that replaced it.

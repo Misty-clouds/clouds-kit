@@ -1,16 +1,39 @@
 # Clouds Kit (`clouds-kit`)
 
-Reusable functionality for Cloudstech applications — capability modules, framework starters,
-installation records and portable agent skills — that every app can adopt **without** taking on
-another app's database, API, control plane, design or business rules.
+A reusable development toolkit for Cloudstech applications. It creates applications from versioned
+starters, installs features (capability modules) into new or existing apps, and records exactly what
+it wrote so changes can be previewed, repeated, upgraded and recovered. Apps adopt it **without**
+taking on another app's database, API, control plane, design or business rules.
 
-Status: **pilot (0.x)**. One capability (`documents`) across NestJS, Next.js and Flutter, one
-starter (`nestjs-api`). Local repository only; no registry publication yet.
+The direction is complete multi-app projects:
 
-## Quick start
+- a booking app with a NestJS API, a Next.js site and a Flutter app, already connected, tested and
+  runnable
+- CI and deployment configuration that fits the project's composition
+
+Frameworks: NestJS, Express, Next.js, React, Flutter, and React Native.
+
+## Status — what works and what is planned
+
+Version 0.x pilot. Local repository only, with no hosted remote or published registry yet.
+
+| | Today | Planned (see [ROADMAP](docs/ROADMAP.md)) |
+| --- | --- | --- |
+| Starters | **Works:** `nestjs-api` | `nextjs-web`, `flutter-app` (M2); Express, React, React Native (M8) |
+| Capabilities | **Works:** `documents` for NestJS, Next.js and Flutter | `auth` (M4), `booking` (M5), `haptics` and `notifications` (M8) |
+| Install into existing apps | **Works:** `kit add <module>` with preview, transactions, recovery, upgrades | `kit add <capability> --target <app>` (M1) |
+| Multi-app projects (blueprints) | **Draft:** schema, resolver and [booking example](docs/examples/booking.blueprint.json) | `create <blueprint> <name>` (M3), booking blueprint and Lamat (M5) |
+| GitHub Actions presets | **Draft:** schema and example | `ci add` / `create --ci` (M6) |
+| Infrastructure presets | **Draft:** schema and example targeting CHQ's `clouds deploy` | `infra add` / `create --infra` (M7) |
+| Agent skills | **Works:** `clouds-kit`, `documents-integration`, `nestjs-capability` | Blueprint and preset skills when those ship |
+
+Labels used across the docs: **Works** (implemented and proven), **Draft** (tested schema or function,
+no command uses it), **Proposed** (designed interface, not built), **Future** (direction only).
+
+## Quick start (works today)
 
 ```bash
-pnpm install && pnpm build          # builds @cloudstech/clouds-kit → packages/kit/dist/clouds-kit.cjs
+pnpm install && pnpm build          # builds the CLI → packages/kit/dist/clouds-kit.cjs
 alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
 
 clouds-kit kit list                 # capabilities, implementations, starters, skills
@@ -23,41 +46,61 @@ clouds-kit skills install                     # framework-matched agent skills �
 clouds-kit doctor --verify                    # integrity + typecheck/test/build → .cloudstech/verification.json
 ```
 
-In an **existing** app: `clouds-kit profile init --set tenancy.mode=single|organization …`
-first, review the profile, then `kit add`. With CHQ's CLI installed, every command is also
-`clouds <command>` (CHQ forwards `create|kit|skills|profile|doctor` to `clouds-kit`).
+**In an existing app**, run `clouds-kit profile init --set tenancy.mode=single|organization …` first.
+Review the profile, then `kit add`. In a monorepo, each app has its own profile and lock, so use
+`--cwd <app>`. With CHQ's CLI installed, `clouds create|kit|skills|profile|doctor` forward to
+`clouds-kit`.
 
-## Commands
-
-| Command | Does |
+| Command (works) | Does |
 | --- | --- |
-| `create <starter> <dir>` | Writes a versioned starter, its profile and lock; installs dependencies. |
-| `kit list` / `kit info <id>` | Discovery; `info` also answers "is *this* project compatible?" |
-| `kit add <module>[@range]` | Plans and applies an installation (`--dry-run`, `--set option=value`, `--no-install`). |
-| `kit upgrade <module> [--to range]` | Three-way upgrade along a declared upgrade path. |
+| `create <starter> <dir>` | Writes a versioned starter, its profile and lock, and installs dependencies. |
+| `kit list` / `kit info <id>` | Discovery. `info` also says whether *this* project is compatible. |
+| `kit add <module>[@range]` | Plans and applies an installation (`--dry-run`, `--set option=value`, `--no-install`, `--json`). |
+| `kit upgrade <module> [--to range]` | Upgrades along a declared path. Edited files get `.kit-new`. |
 | `kit recover` | Restores every file touched by an interrupted operation. |
-| `skills list` / `skills install [names]` | Portable agent skills (incl. `agents/` metadata), recorded in the lock. |
-| `profile init` / `profile show` | The project profile modules are generated from. Tenancy is never guessed. |
-| `doctor [--verify]` | Integrity checks; `--verify` runs the recorded verification profiles. |
-| `release [--check]` | Maintainers: build immutable artifacts + catalog (`--check` for CI). |
+| `skills list` / `skills install [names]` | Portable agent skills, recorded in the lock. |
+| `profile init` / `profile show` | The app profile modules are generated from. Tenancy is never guessed. |
+| `doctor [--verify]` | Integrity checks. `--verify` runs the recorded verification profiles. |
+| `release [--check]` | Maintainers: build immutable artifacts and the catalog (`--check` for CI). |
 
-Catalog source: `--catalog <dir | git+url#ref>` or `CLOUDS_KIT_CATALOG`; defaults to this checkout.
+Catalog source: `--catalog <dir | git+url#ref>` or `CLOUDS_KIT_CATALOG`. Defaults to this checkout.
+
+## Intended workflows (proposed — not implemented)
+
+```bash
+clouds create booking lamat                                        # prompts on a terminal; --yes for defaults
+clouds create booking lamat --backend nestjs --web nextjs --mobile flutter
+clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard
+clouds kit add haptics --target apps/mobile                        # capability → framework implementation
+```
+
+The design is in [docs/ARCHITECTURE.md §4–5](docs/ARCHITECTURE.md#4-commands), including the
+generated project layout, connections and environment, recovery across apps, and how to add an app
+or capability later. Why it looks this way: [ADR-0004](docs/adr/0004-command-design.md).
 
 ## Repository layout
 
-```
-packages/kit/                      clouds-kit CLI + engine (manifest, plan, journal, lock, release, verify)
-capabilities/<id>/capability.json  capability metadata and contract id
-capabilities/<id>/contract/        shared behavior fixtures (TypeScript and Dart tests use them)
-capabilities/<id>/packages/        stable runtime npm packages (vendored into apps as checksummed tarballs)
-capabilities/<id>/modules/<m>/     framework integration: module.json + files/ templates
+```text
+packages/kit/                      clouds-kit CLI and engine (manifests, plan, journal, lock, release, verify)
+  src/schema.ts                    v1 formats used by every command
+  src/schema-draft.ts              DRAFT v1alpha1 formats: blueprint, CI/infra preset, project manifest/lock
+  src/compose-draft.ts             DRAFT blueprint selection rules (no command uses it yet)
+capabilities/<id>/                 capability.json, contract fixtures, runtime packages, framework modules
 starters/<id>/                     starter.json + files/
 skills/<name>/                     portable agent skills (SKILL.md, references/, agents/)
 releases/                          immutable released artifacts + SHA256SUMS
 catalog/catalog.json               generated index of every released version
 scripts/pilot*.sh                  reproducible pilot proofs
-docs/                              architecture, manifest format, verification record
+docs/                              architecture, manifests, ADRs, roadmap, verification, examples/
 ```
 
-Read [`AGENTS.md`](AGENTS.md) before changing anything, and
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the decisions behind it.
+## Contributing
+
+1. [AGENTS.md](AGENTS.md) — rules and definition of done (agents and humans)
+2. [CONTRIBUTING.md](CONTRIBUTING.md) — what to version, which checks to run, and how to add a
+   framework, capability, starter, skill, blueprint or preset
+3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the design.
+   [docs/MANIFESTS.md](docs/MANIFESTS.md) — formats.
+   [docs/adr/](docs/adr/README.md) — decisions.
+4. [docs/ROADMAP.md](docs/ROADMAP.md) — the next milestone and its acceptance criteria.
+   [docs/VERIFICATION.md](docs/VERIFICATION.md) — what has been proven.

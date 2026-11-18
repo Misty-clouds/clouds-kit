@@ -1,4 +1,4 @@
-# Pilot verification record — documents capability
+# Verification record
 
 Recorded November 18, 2026 on macOS (arm64), Node 25.2, pnpm 10.20, npm (bundled), Flutter 3.44.2 /
 Dart 3.10, Docker 28. CHQ at `70f3e50` (`development`), LYMB `37a9a08`.
@@ -61,3 +61,20 @@ Dart 3.10, Docker 28. CHQ at `70f3e50` (`development`), LYMB `37a9a08`.
 - Next.js hooks rendering in a browser page (behavior covered by `QueryClient` tests; CHQ build only
   type-checks and bundles the module).
 - A remote git catalog over HTTPS (proven with `git+file://`).
+
+## Documented foundation (November 19, 2026)
+
+Documentation, draft schemas (`schema-draft.ts`), the draft resolver (`compose-draft.ts`) and
+illustrative examples (`docs/examples/`). The CLI and every released artifact are unchanged.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine scenarios and draft tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 24/24. That's the 12 existing scenarios plus 12 new ones: every example parses against its draft schema; no illustrative id appears in the catalog; schema rules (missing required module, required app defaulting to none, secret with a value, unjustified write permission, ungated deploy, published ports); the five `create` variants from the brief; the documented project manifest reproduced exactly; lock and manifest consistency; blockers. |
+| Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (the Postgres adapter test needs a database; the draft code doesn't touch it) |
+| Catalog integrity | `pnpm release:check` | pass. No artifact changed. |
+| Bundle isolation | `grep v1alpha1 packages/kit/dist/clouds-kit.cjs` | no matches. The draft code isn't in the shipped CLI. |
+| Documentation links | Script over every `*.md` in the repo and in `docs/`: relative paths and heading anchors | 102 links, 0 broken |
+
+Not re-run: `scripts/pilot.sh` and `scripts/pilot-existing-chq.sh`. No engine, module, starter or
+skill source changed, and the CLI bundle has no draft code.

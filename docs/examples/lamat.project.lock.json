@@ -1,0 +1,62 @@
+{
+  "schema": "cloudstech.project-lock/v1alpha1",
+  "$comment": "ILLUSTRATIVE — lamat/.cloudstech/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today; module versions and per-file records for each app live in that app's .cloudstech/kit.lock.json.",
+  "toolkit": "0.2.0",
+  "catalog": { "source": "git+https://example.invalid/clouds-kit.git", "ref": "v0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "blueprint": { "id": "booking", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "apps": {
+    "api": {
+      "path": "apps/api",
+      "framework": "nestjs",
+      "starter": { "id": "nestjs-api", "version": "0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "lock": "apps/api/.cloudstech/kit.lock.json"
+    },
+    "web": {
+      "path": "apps/web",
+      "framework": "nextjs",
+      "starter": { "id": "nextjs-web", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "lock": "apps/web/.cloudstech/kit.lock.json"
+    },
+    "mobile": {
+      "path": "apps/mobile",
+      "framework": "flutter",
+      "starter": { "id": "flutter-app", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "lock": "apps/mobile/.cloudstech/kit.lock.json"
+    }
+  },
+  "presets": {
+    "ci": { "id": "github-actions-standard", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+    "infra": { "id": "clouds-compose", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
+  },
+  "contracts": {
+    "booking/v1": {
+      "provider": "api",
+      "consumers": ["web", "mobile"],
+      "implementations": { "api": "booking-nestjs@0.1.0", "web": "booking-next@0.1.0", "mobile": "booking-flutter@0.1.0" }
+    },
+    "auth/v1": {
+      "provider": "api",
+      "consumers": ["web", "mobile"],
+      "implementations": { "api": "auth-nestjs@0.1.0", "web": "auth-next@0.1.0", "mobile": "auth-flutter@0.1.0" }
+    }
+  },
+  "files": [
+    { "path": "README.md", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "booking@0.1.0" },
+    { "path": "package.json", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "booking@0.1.0" },
+    { "path": "pnpm-workspace.yaml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "booking@0.1.0" },
+    { "path": "contracts/contracts.json", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "booking@0.1.0" },
+    { "path": ".github/workflows/clouds-ci-api.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
+    { "path": ".github/workflows/clouds-ci-web.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
+    { "path": ".github/workflows/clouds-ci-mobile.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
+    { "path": ".github/workflows/clouds-release.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
+    { "path": "clouds.yaml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
+    { "path": "infra/docker-compose.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
+    { "path": "infra/docker/Dockerfile.api", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "clouds-compose@0.1.0" },
+    { "path": "infra/docker/Dockerfile.web", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "clouds-compose@0.1.0" },
+    { "path": "infra/server.env.example", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
+    { "path": "infra/README.md", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" }
+  ],
+  "pending": [],
+  "createdAt": "2026-11-19T00:00:00.000Z",
+  "updatedAt": "2026-11-19T00:00:00.000Z"
+}

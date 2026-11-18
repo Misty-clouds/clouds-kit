@@ -1,39 +1,68 @@
 # AGENTS.md — how to work in Clouds Kit
 
-Rules for any agent or developer changing this repository. Depth: `docs/ARCHITECTURE.md`.
+Rules for any agent or developer changing this repository. Read this first, then:
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to add each kind of asset, what to version, which checks to run
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the authoritative design, with status labels
+- [docs/adr/](docs/adr/README.md) — decisions to preserve or revisit on purpose
+- [docs/ROADMAP.md](docs/ROADMAP.md) — milestones and acceptance criteria
+
+Where this file and a prompt disagree, ask. Don't guess.
+
+## 0. Know what is real
+
+The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
+
+- Only **Works** commands exist: `create <starter>`, `kit list|info|add|upgrade|recover`,
+  `skills list|install`, `profile init|show`, `doctor`, `release`.
+- Blueprints, CI presets, infrastructure presets, `--target`, `project|app|ci|infra|dev` are **not
+  implemented**. Never run them, tell a user they work, or write a skill that uses them.
+- `schema-draft.ts` and `compose-draft.ts` are tested **drafts**. No command may import them until
+  their milestone moves them into `schema.ts` (ROADMAP M1/M3/M6/M7).
 
 ## 1. Boundaries — do not cross
 
 | # | Rule | Violation looks like |
 | --- | --- | --- |
-| T1 | **The toolkit never depends on an application.** | Importing `@chq/*` or `@lymb/*`; a module that calls CHQ's API, database or control plane. |
-| T2 | **Applications keep their own rules.** | A module that hard-codes tenancy, an audit schema, a response envelope, an API client or a design system. These come from the project profile or from scaffold files the app owns. |
-| T3 | **Headless by default.** | A module that ships screens or styling as required files. UI examples, if any, are optional and use no brand. |
-| T4 | **Released versions are immutable.** | Editing `releases/**` by hand; changing a module/package/starter/skill without bumping its version (`release` refuses). |
+| T1 | **The toolkit never depends on an application.** | Importing `@chq/*` or `@lymb/*`. A module that calls CHQ's API, database or control plane. |
+| T2 | **Applications keep their own rules.** | A module that hard-codes tenancy, an audit schema, a response envelope, an API client or a design system. These come from the profile, or live in scaffold files the app owns. |
+| T3 | **Headless by default.** | A module that ships screens or styling as required files. Screens are optional, unbranded `example` files the team owns. |
+| T4 | **Released versions are immutable.** | Editing `releases/**` by hand. Changing a module, package, starter or skill without bumping its version (`release` refuses). |
 | T5 | **TypeScript for the toolkit; Dart only inside Flutter templates.** | Python or shell logic in the engine. (`scripts/pilot*.sh` are proof harnesses, not product code.) |
-| T6 | **Infrastructure belongs to CHQ.** | Deployment, server agents or provisioning in this repository. |
+| T6 | **Infrastructure *execution* belongs to the Clouds infrastructure tooling** ([ADR-0008](docs/adr/0008-infrastructure-boundary.md)). | Deploy, SSH, provisioning, server agents or credentials in this repository. Changing the behavior of `clouds deploy\|status\|logs\|stop`. *(Generating config from a versioned infrastructure preset is allowed once M7 lands.)* |
+| T7 | **Blueprints compose; they never contain functionality** ([ADR-0001](docs/adr/0001-asset-model.md)). | Booking or auth logic inside a blueprint, instead of a capability module. A blueprint that pins a range or an unreleased version. |
+| T8 | **Generation is not activation** ([ADR-0007](docs/adr/0007-ci-presets.md)). | Calling the GitHub API, setting secrets, creating environments, or enabling deploys from the toolkit. A deploy job without an approval-gated environment. |
+| T9 | **Secrets never get values.** | A secret with a default or dev value in a manifest, `.env.example`, workflow or example. |
+| T10 | **Never infer tenancy or presets.** | Guessing `tenancy.mode` from keywords. Selecting a CI or infrastructure preset the user did not choose. |
+| T11 | **Illustrative assets stay out of releases.** | Putting `docs/examples/*` content in `blueprints/`, `presets/`, `capabilities/` or `releases/`, or releasing anything whose status is `illustrative` or `planned`. |
 
-## 2. Changing a capability
+## 2. Changing an asset
 
-1. Domain logic and contracts go in the capability's runtime package (`capabilities/<id>/packages/*`)
-   when they are framework-free and stable. Framework wiring goes in a module's `files/`.
-2. A wire-contract change updates `contract/fixtures/*.json`, the Zod schemas, the Dart models,
-   and the contract id if it is breaking — in the same change.
-3. Bump the version of everything you changed. If a module can be upgraded from an older
-   version, declare it in `upgrades` and add any new migration as a **new** migration id —
-   never edit a released migration template.
-4. `generated` files are replaced by upgrades; anything an app must customize (auth scope,
-   persistence wiring, API client, audit) belongs in a `scaffold` file.
+1. **Domain logic and contracts** go in the capability's runtime package
+   (`capabilities/<id>/packages/*`) when they are framework-free and stable. Framework wiring goes in
+   a module's `files/`.
+2. **A wire-contract change** updates `contract/fixtures/*.json`, the Zod schemas and the Dart models
+   in the same change, and the contract id if it is breaking.
+3. **Bump the version of everything you changed** (table in [CONTRIBUTING.md](CONTRIBUTING.md#what-to-version)).
+   Declare upgrade paths. Never edit a released migration template; add a new migration id.
+4. **Ownership.** `generated` files are replaced by upgrades. Anything an app must customize belongs
+   in a `scaffold` file.
+5. **Designs for unimplemented kinds.** Change `schema-draft.ts`, `docs/examples/`,
+   `docs/MANIFESTS.md` and an ADR together.
 
 ## 3. Definition of done
 
 ```bash
-pnpm typecheck && pnpm test                                    # engine scenarios + capability tests
+pnpm typecheck && pnpm test                                    # engine scenarios, draft schemas, capability tests
 DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test
-pnpm release && node packages/kit/dist/clouds-kit.cjs release --check
+pnpm release && pnpm release:check                             # immutable artifacts + catalog
 scripts/pilot.sh "$(mktemp -d)"                                # fresh-app proof through the CLI
 ```
 
-For a module change, also prove it in an existing application (see
-`scripts/pilot-existing-chq.sh`) and record the result in `docs/VERIFICATION.md`.
-Report failures with their output; never describe unverified work as done.
+- **A module change** must also be proven in an existing application (`scripts/pilot-existing-chq.sh`),
+  with the result recorded in `docs/VERIFICATION.md`.
+- **A docs-only change** needs working relative links, accurate status labels, and
+  `pnpm --filter @cloudstech/clouds-kit test` if examples changed.
+
+Report failures with their output. Never describe unverified work as done. Never commit, create a
+remote, push, tag for distribution or publish without the owner's explicit authorization.

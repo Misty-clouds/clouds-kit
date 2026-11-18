@@ -1,0 +1,150 @@
+{
+  "schema": "cloudstech.blueprint/v1alpha1",
+  "$comment": "ILLUSTRATIVE — not released, not installable. Every referenced starter and module is planned, not built. Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
+  "id": "booking",
+  "version": "0.1.0",
+  "status": "illustrative",
+  "summary": "Booking application: an API that owns availability and reservations, with optional web and mobile clients.",
+  "apps": {
+    "api": {
+      "role": "backend",
+      "path": "apps/api",
+      "required": true,
+      "default": "nestjs",
+      "choices": [
+        {
+          "framework": "nestjs",
+          "status": "planned",
+          "starter": "nestjs-api@0.2.0",
+          "profile": { "persistence": { "engine": "kysely", "migrationsDir": "src/database/migrations" } },
+          "modules": { "booking": "booking-nestjs@0.1.0", "auth": "auth-nestjs@0.1.0", "notifications": "notifications-nestjs@0.1.0" },
+          "devPort": 3000
+        },
+        {
+          "framework": "express",
+          "status": "planned",
+          "starter": "express-api@0.1.0",
+          "profile": { "persistence": { "engine": "kysely", "migrationsDir": "src/database/migrations" } },
+          "modules": { "booking": "booking-express@0.1.0", "auth": "auth-express@0.1.0", "notifications": "notifications-express@0.1.0" },
+          "devPort": 3000
+        }
+      ]
+    },
+    "web": {
+      "role": "web",
+      "path": "apps/web",
+      "required": false,
+      "default": "nextjs",
+      "choices": [
+        {
+          "framework": "nextjs",
+          "status": "planned",
+          "starter": "nextjs-web@0.1.0",
+          "modules": { "booking": "booking-next@0.1.0", "auth": "auth-next@0.1.0" },
+          "examples": [{ "id": "booking-screens", "summary": "Unbranded availability, booking form and my-bookings pages.", "default": true }],
+          "devPort": 3001
+        },
+        {
+          "framework": "react",
+          "status": "planned",
+          "starter": "react-web@0.1.0",
+          "modules": { "booking": "booking-react@0.1.0", "auth": "auth-react@0.1.0" },
+          "examples": [{ "id": "booking-screens", "summary": "Unbranded availability, booking form and my-bookings pages.", "default": true }],
+          "devPort": 5173
+        }
+      ]
+    },
+    "mobile": {
+      "role": "mobile",
+      "path": "apps/mobile",
+      "required": false,
+      "default": "flutter",
+      "choices": [
+        {
+          "framework": "flutter",
+          "status": "planned",
+          "starter": "flutter-app@0.1.0",
+          "profile": { "flutter": { "stateManagement": "riverpod" } },
+          "modules": {
+            "booking": "booking-flutter@0.1.0",
+            "auth": "auth-flutter@0.1.0",
+            "notifications": "notifications-flutter@0.1.0",
+            "haptics": "haptics-flutter@0.1.0"
+          },
+          "examples": [{ "id": "booking-screens", "summary": "Unbranded availability, booking and my-bookings screens.", "default": true }]
+        },
+        {
+          "framework": "react-native",
+          "status": "planned",
+          "starter": "react-native-app@0.1.0",
+          "modules": {
+            "booking": "booking-react-native@0.1.0",
+            "auth": "auth-react-native@0.1.0",
+            "notifications": "notifications-react-native@0.1.0",
+            "haptics": "haptics-react-native@0.1.0"
+          },
+          "examples": [{ "id": "booking-screens", "summary": "Unbranded availability, booking and my-bookings screens.", "default": true }]
+        }
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "booking",
+      "required": true,
+      "contract": "booking/v1",
+      "roles": ["backend", "web", "mobile"],
+      "description": "Resources, availability, reservations with conflict-free holds, cancellation."
+    },
+    {
+      "id": "auth",
+      "required": true,
+      "contract": "auth/v1",
+      "roles": ["backend", "web", "mobile"],
+      "description": "Sign-in and the request identity that booking scopes reservations by."
+    },
+    {
+      "id": "notifications",
+      "required": false,
+      "default": false,
+      "contract": "notifications/v1",
+      "roles": ["backend", "mobile"],
+      "description": "Booking confirmations and reminders (push on mobile; delivery provider is app configuration)."
+    },
+    {
+      "id": "haptics",
+      "required": false,
+      "default": true,
+      "roles": ["mobile"],
+      "description": "Client-only feedback on booking actions. Skipped automatically when there is no mobile app."
+    }
+  ],
+  "assertions": [
+    { "when": "apps.web=none", "check": "apps.mobile!=none", "message": "Select at least one client: --web or --mobile." },
+    { "when": "capabilities.notifications=true", "check": "apps.mobile!=none", "message": "notifications 0.1 delivers push only; add a mobile app or leave it off." }
+  ],
+  "connections": [
+    { "from": "web", "to": "api", "contract": "booking/v1", "auth": "cookie" },
+    { "from": "mobile", "to": "api", "contract": "booking/v1", "auth": "bearer" }
+  ],
+  "environment": [
+    { "app": "api", "name": "DATABASE_URL", "required": true, "secret": true, "description": "Postgres connection string. Local development uses the dev database you start." },
+    { "app": "api", "name": "AUTH_SECRET", "required": true, "secret": true, "description": "Signing key for sessions and tokens. Generate per environment; never commit." },
+    { "app": "api", "name": "CORS_ORIGINS", "required": false, "secret": false, "description": "Comma-separated browser origins allowed to call the API.", "devValue": "{{apps.web.devUrl}}" },
+    { "app": "api", "name": "BOOKING_TIMEZONE", "required": true, "secret": false, "description": "IANA zone used to interpret opening hours.", "devValue": "UTC" }
+  ],
+  "presets": {
+    "ci": ["github-actions-standard@0.1.0"],
+    "infra": ["clouds-compose@0.1.0"]
+  },
+  "verify": [
+    { "kind": "app-profiles", "description": "doctor --verify in every generated app (node-typescript, flutter, …)." },
+    { "kind": "contract-compatibility", "description": "Every connection's provider and consumers implement the same contract major (booking/v1, auth/v1)." },
+    { "kind": "integration-smoke", "description": "Boot the API on its dev port with in-memory persistence; run each client's contract test against it." }
+  ],
+  "nextSteps": [
+    "Copy each .env.example to .env and supply the secrets listed there.",
+    "Start Postgres, run the API migrations, then `clouds-kit dev` (or each app's own dev command).",
+    "Replace the example screens with your design; they are app-owned and never upgraded."
+  ]
+}

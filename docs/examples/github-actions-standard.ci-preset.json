@@ -1,0 +1,84 @@
+{
+  "schema": "cloudstech.ci-preset/v1alpha1",
+  "$comment": "ILLUSTRATIVE — not released, not installable. Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
+  "id": "github-actions-standard",
+  "version": "0.1.0",
+  "status": "illustrative",
+  "summary": "Per-app checks and builds on pull requests, container release preparation on main, and an approval-gated manual deploy.",
+  "provider": "github-actions",
+  "supports": [
+    { "role": "backend", "framework": "nestjs" },
+    { "role": "backend", "framework": "express" },
+    { "role": "web", "framework": "nextjs" },
+    { "role": "web", "framework": "react" },
+    { "role": "mobile", "framework": "flutter" },
+    { "role": "mobile", "framework": "react-native" }
+  ],
+  "jobs": [
+    {
+      "id": "typescript",
+      "frameworks": ["nestjs", "express", "nextjs", "react", "react-native"],
+      "summary": "Install, typecheck, non-mutating lint and tests for one TypeScript app.",
+      "steps": ["pnpm install --frozen-lockfile", "pnpm --filter {{app.package}} typecheck", "pnpm --filter {{app.package}} lint (read-only; never --fix)", "pnpm --filter {{app.package}} test"],
+      "kind": "check"
+    },
+    {
+      "id": "web-build",
+      "frameworks": ["nextjs", "react"],
+      "summary": "Production build of the web app.",
+      "steps": ["pnpm --filter {{app.package}} build"],
+      "kind": "build"
+    },
+    {
+      "id": "flutter",
+      "frameworks": ["flutter"],
+      "summary": "Flutter analysis and tests with the app's own toolchain.",
+      "steps": ["subosito/flutter-action (version from the app's .flutter-version)", "flutter pub get", "flutter analyze", "flutter test"],
+      "kind": "check"
+    },
+    {
+      "id": "container-build",
+      "frameworks": ["nestjs", "express", "nextjs", "react"],
+      "summary": "Build each container image without pushing, so a broken Dockerfile fails the pull request.",
+      "steps": ["docker build -f infra/docker/Dockerfile.{{app.name}} ."],
+      "kind": "build",
+      "when": "presets.infra!=none"
+    },
+    {
+      "id": "container-release",
+      "frameworks": ["nestjs", "express", "nextjs", "react"],
+      "summary": "On main: build and push an image tagged with the commit SHA. Prepares a release; deploys nothing.",
+      "steps": ["docker login ghcr.io with GITHUB_TOKEN", "docker build and push ghcr.io/{{repository}}/{{app.name}}:{{sha}}"],
+      "kind": "release-prep",
+      "when": "presets.infra!=none",
+      "permissions": { "packages": "write" }
+    },
+    {
+      "id": "deploy",
+      "summary": "Manual: ask the server to run `clouds deploy` for the selected commit.",
+      "steps": ["ssh deploy@$DEPLOY_HOST with DEPLOY_SSH_KEY", "git fetch && git checkout {{sha}} in the project directory", "clouds deploy"],
+      "kind": "deploy",
+      "when": "options.deploy=true",
+      "environment": "production"
+    }
+  ],
+  "triggers": { "pullRequest": true, "push": ["main"], "workflowDispatch": true, "pathFilters": true },
+  "permissions": { "contents": "read" },
+  "permissionNotes": { "container-release.packages": "Pushes the release image to the repository's GHCR package." },
+  "secrets": [
+    { "name": "DEPLOY_SSH_KEY", "required": true, "usedBy": ["deploy"], "description": "Private key for the server's deploy user. Restrict it with a forced command where possible." }
+  ],
+  "variables": [{ "name": "DEPLOY_HOST", "description": "Server address the deploy job connects to." }],
+  "environments": [{ "name": "production", "requiredReviewers": true, "description": "Deploy jobs wait for a human reviewer configured on this GitHub environment." }],
+  "files": [
+    { "source": "workflows/app-ci.yml", "target": ".github/workflows/clouds-ci-{{app.name}}.yml", "ownership": "generated", "perApp": true },
+    { "source": "workflows/release.yml", "target": ".github/workflows/clouds-release.yml", "ownership": "generated", "when": "presets.infra!=none" },
+    { "source": "workflows/deploy.yml", "target": ".github/workflows/clouds-deploy.yml", "ownership": "generated", "when": "options.deploy=true" }
+  ],
+  "activation": [
+    "Create the `production` GitHub environment and add required reviewers.",
+    "Add DEPLOY_SSH_KEY as an environment secret and DEPLOY_HOST as a variable.",
+    "Protect `main` and require the clouds-ci-* checks.",
+    "Grant the server read access to GHCR packages (least privilege)."
+  ]
+}

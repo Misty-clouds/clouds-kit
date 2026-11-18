@@ -9,6 +9,6 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "release": "pnpm --filter @cloudstech/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release",
-    "catalog:check": "node packages/kit/dist/clouds-kit.cjs catalog check"
+    "release:check": "pnpm --filter @cloudstech/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release --check"
   }
 }
