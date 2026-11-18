@@ -1,0 +1,1 @@
+{ "id": "0194f0b2-9d2f-7e4b-8b62-3a7d4f2c8b21", "method": "PUT", "url": "https://storage.example.com/owners/acme/documents/0194f0b2-9d2f-7e4b-8b62-3a7d4f2c8b21?X-Amz-Signature=abc", "headers": { "Content-Type": "application/pdf", "If-None-Match": "*" }, "expiresAt": "2026-11-18T10:05:00.000Z" }

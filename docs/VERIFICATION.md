@@ -1,0 +1,63 @@
+# Pilot verification record — documents capability
+
+Recorded November 18, 2026 on macOS (arm64), Node 25.2, pnpm 10.20, npm (bundled), Flutter 3.44.2 /
+Dart 3.10, Docker 28. CHQ at `70f3e50` (`development`), LYMB `37a9a08`.
+
+## Toolkit
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine scenarios (12) | `pnpm --filter @cloudstech/clouds-kit test` | pass — add/patch/migration numbering, repeat no-op, repair, injected-failure rollback (byte-identical), crash → refuse → recover, incompatible framework/dependency/option, assertions, foreign-file blocker, release immutability, upgrade with update/conflict/create/new migration, undeclared upgrade path refused, template rendering |
+| Core tests (15) | `DOCUMENTS_TEST_DATABASE_URL=… pnpm --filter @cloudstech/documents-core test` | pass — two-phase upload, scope isolation, validation/limits/expiry, soft delete, fail-closed storage, filters, malformed ids, contract fixtures, client transport, optimistic remove + rollback (real `QueryClient`), shared prefetch key, `get` (0.2.0), **Kysely adapter on Postgres 16** (LIKE escaping, kind CASE parity, pending exclusion) |
+| Catalog integrity | `clouds-kit release --check` | pass |
+
+## Fresh application (`scripts/pilot.sh`) — all through the CLI
+
+| Stage | Result |
+| --- | --- |
+| A. `create nestjs-api` → `doctor --verify` → `kit add documents-nestjs@0.1.0 --dry-run` (no writes) → add → verify | pass (3 tests: health + generated HTTP lifecycle + validation) |
+| B. Repeat `kit add` | "Nothing to change", git tree clean |
+| C. `documents-next` into a NestJS app; conflicting `@aws-sdk/client-s3` range | both refused with blockers |
+| D. Injected failure at write 3 | rolled back, git tree clean |
+| D. Process killed at write 3 | journal left; `doctor` errors; `kit upgrade` refused; `kit recover` → git tree clean |
+| E. Upgrade 0.1.0 → 0.2.0 (unedited) | pass; verify passes incl. `GET /documents/:id` |
+| F. Upgrade over an edited generated controller | edit kept; `.kit-new` written; doctor flags edit and unresolved conflict; after manual merge verify passes |
+| F2. `create --set tenancy.mode=organization` + add | scope keyed by `user.organizationId`; verify passes |
+| G. Catalog from `git+file://…#v0.2.0` | cloned, artifacts checksum-verified |
+| H. `skills install` | 3 framework-matched skills with `agents/openai.yaml`; repeat is a no-op |
+
+## Existing application — CHQ (`scripts/pilot-existing-chq.sh`, throwaway worktree)
+
+| App | What ran | Result |
+| --- | --- | --- |
+| baseline | CHQ API typecheck, web `tsc`; mobile `flutter analyze` (1 pre-existing warning, 11 infos); mobile `flutter test` (pre-existing failure: default counter `widget_test.dart`) | recorded before any change |
+| `apps/api` | `profile init` (tenancy explicit), plan into `src/documents` | **refused**: CHQ's own `documents.controller.ts` is foreign |
+| `apps/api` | `kit add documents-nestjs@0.1.0` into `src/kit-documents` (Kysely via CHQ `DatabaseService`, `ops.kit_document`) → `doctor --verify` | typecheck, jest 13 suites / 60 tests, `nest build`: pass |
+| `apps/api` | CHQ migrations on disposable pgvector Postgres | `038_documents_table` up |
+| `apps/api` | Runtime smoke: Nest DI with CHQ `DatabaseModule`, generated scope, real Postgres | upload→complete→search (`100%`)→download→401 without user→soft delete: pass |
+| `apps/api` | `kit upgrade documents-nestjs` → verify → migrate → smoke incl. `GET /:id` | pass; `039_documents_subject_index` up; both migrations down + re-apply clean |
+| `apps/web` | `web.transport=custom` over `@chq/sdk` `request` (CHQ L6), `queryRoot=kit-documents` (avoids CHQ's `["documents","list",…]` keys) | typecheck, CHQ ESLint (raw-fetch ban) on new files, `next build`: pass |
+| `apps/mobile` | `documents-flutter` 0.1.0 with Riverpod providers | no analyzer errors, 9/9 tests pass — **but 4 new infos** (`use_null_aware_elements`): drift CHQ forbids |
+| `apps/mobile` | fixed as `documents-flutter` 0.1.1, applied with `kit upgrade` | whole-app analyze back to the 12-issue baseline; generated code 0 issues; 9/9 tests pass |
+
+## CHQ changes
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` (all packages) | pass |
+| `pnpm build` (turbo, all apps) | pass |
+| Lint `@chq/orchestrator`, `@chq/clouds-cli` | pass (full `pnpm lint` not run: the API's lint script uses `--fix`) |
+| `@chq/clouds-cli` tests | 8/8 pass; forwarding exercised with `CLOUDS_KIT_BIN`; missing toolkit → clear error |
+| `delegation:target-smoke` (new; disposable DB + repo) | pass — profile-driven design (none / missing → note / explicit override), `pnpm-workspace-package` and `flutter-app` selection, patch + manifest on success and failure, unsafe targets refused, `agents/` in snapshots |
+| `delegation:smoke`, `skills:smoke` (existing) | pass (`turborepo-scaffold` now snapshots 2 resources incl. `agents/openai.yaml`) |
+| `pnpm-workspace-package` profile in real Docker (`node:22-bookworm`, CHQ worktree, `apps/api`) | pass in 9m45s (exit 0): `pnpm install --frozen-lockfile` from the registry, dependency builds, then `apps/api` typecheck, jest and `nest build` — with the documents module installed |
+
+## Not verified
+
+- Real Cloudflare R2/S3 upload (no credentials used; storage was the in-memory adapter). CORS for
+  direct browser PUTs must be configured per bucket.
+- The `flutter-app` Docker profile (Flutter image not pulled) and a real OpenCode worker run.
+- Next.js hooks rendering in a browser page (behavior covered by `QueryClient` tests; CHQ build only
+  type-checks and bundles the module).
+- A remote git catalog over HTTPS (proven with `git+file://`).

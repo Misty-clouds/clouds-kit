@@ -1,0 +1,239 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "documents-nestjs",
+  "capability": "documents",
+  "version": "0.2.0",
+  "summary": "Documents API for NestJS: two-phase signed uploads to S3/R2, scoped listing, signed downloads, soft delete.",
+  "framework": {
+    "id": "nestjs",
+    "range": ">=10.0.0 <12.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@nestjs/common": ">=10.0.0",
+      "reflect-metadata": ">=0.1.13"
+    },
+    "profile": [
+      "tenancy.mode",
+      "persistence.engine"
+    ]
+  },
+  "assertions": [
+    {
+      "when": "profile.persistence.engine=kysely",
+      "check": "options.databaseService!=",
+      "message": "kysely persistence needs the injectable that owns your Kysely instance: --set databaseImport=<specifier> --set databaseService=<Class> [--set databaseProperty=db]"
+    }
+  ],
+  "options": [
+    {
+      "key": "route",
+      "description": "Controller mount path",
+      "default": "documents",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    },
+    {
+      "key": "directory",
+      "description": "Folder under paths.nestModules for the generated module",
+      "default": "documents",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    {
+      "key": "schema",
+      "description": "Postgres schema for the documents table (kysely persistence)",
+      "default": "profile:persistence.schema|public",
+      "pattern": "[a-z_][a-z0-9_]*"
+    },
+    {
+      "key": "table",
+      "description": "Documents table name (kysely persistence)",
+      "default": "document",
+      "pattern": "[a-z_][a-z0-9_]*"
+    },
+    {
+      "key": "maxMegabytes",
+      "description": "Largest accepted upload in MB",
+      "default": "25",
+      "pattern": "[1-9][0-9]{0,3}"
+    },
+    {
+      "key": "envPrefix",
+      "description": "Prefix of the S3/R2 environment variables",
+      "default": "DOCUMENTS_S3_",
+      "pattern": "[A-Z][A-Z0-9_]*_"
+    },
+    {
+      "key": "databaseImport",
+      "description": "Module specifier, from the documents folder, of the injectable that owns your Kysely instance",
+      "default": ""
+    },
+    {
+      "key": "databaseService",
+      "description": "Class name of that injectable (e.g. DatabaseService)",
+      "default": "",
+      "pattern": "|[A-Z][A-Za-z0-9]*"
+    },
+    {
+      "key": "databaseProperty",
+      "description": "Property holding the Kysely instance (e.g. db)",
+      "default": "db",
+      "pattern": "[a-zA-Z_][a-zA-Z0-9_]*"
+    },
+    {
+      "key": "tests",
+      "description": "Generate a node:test HTTP test (node) or none",
+      "default": "node",
+      "pattern": "node|none"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@cloudstech/documents-core",
+      "version": "0.2.0"
+    }
+  ],
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.700.0",
+    "@aws-sdk/s3-request-presigner": "^3.700.0"
+  },
+  "conditionalDependencies": [
+    {
+      "when": "profile.persistence.engine=kysely",
+      "dependencies": {
+        "kysely": ">=0.27.0 <0.30.0"
+      }
+    }
+  ],
+  "env": [
+    {
+      "name": "{{options.envPrefix}}BUCKET",
+      "required": true,
+      "secret": false,
+      "description": "Private bucket for documents"
+    },
+    {
+      "name": "{{options.envPrefix}}ACCESS_KEY_ID",
+      "required": true,
+      "secret": true,
+      "description": "Bucket-scoped access key"
+    },
+    {
+      "name": "{{options.envPrefix}}SECRET_ACCESS_KEY",
+      "required": true,
+      "secret": true,
+      "description": "Bucket-scoped secret key"
+    },
+    {
+      "name": "{{options.envPrefix}}ENDPOINT",
+      "required": false,
+      "secret": false,
+      "description": "S3-compatible endpoint, e.g. https://<account>.r2.cloudflarestorage.com"
+    },
+    {
+      "name": "{{options.envPrefix}}REGION",
+      "required": false,
+      "secret": false,
+      "description": "Region; R2 uses auto"
+    }
+  ],
+  "contracts": [
+    "documents.http/v1"
+  ],
+  "files": [
+    {
+      "source": "documents.tokens.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/documents.tokens.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents.controller.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/documents.controller.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents.module.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/documents.module.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents.providers.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/documents.providers.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "documents.scope.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/documents.scope.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "documents.e2e.test.ts",
+      "target": "test/documents.e2e.test.ts",
+      "ownership": "generated",
+      "when": "options.tests=node"
+    }
+  ],
+  "patches": [
+    {
+      "kind": "nest-module-import",
+      "target": "{{profile.paths.nestAppModule}}",
+      "symbol": "DocumentsModule",
+      "from": "./{{options.directory}}/documents.module"
+    }
+  ],
+  "migrations": [
+    {
+      "id": "documents-table",
+      "engine": "kysely",
+      "source": "migrations/kysely-documents-table.ts",
+      "dir": "{{profile.persistence.migrationsDir}}",
+      "name": "documents_table"
+    },
+    {
+      "id": "documents-subject-index",
+      "engine": "kysely",
+      "source": "migrations/kysely-documents-subject-index.ts",
+      "dir": "{{profile.persistence.migrationsDir}}",
+      "name": "documents_subject_index"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "upgrades": [
+    {
+      "from": "0.1.x",
+      "notes": "Adds GET /<route>/:id and an (owner_key, subject_type, subject_id) index; documents-core 0.1.0 → 0.2.0. Scaffold files are unchanged."
+    }
+  ],
+  "nextSteps": [
+    "Review documents.scope.ts: it is the only place a DocumentScope is built from a request.",
+    "Wire a DocumentAudit in documents.providers.ts if this app keeps an audit log.",
+    "Set the storage variables listed in .env.example (bucket-scoped credentials only)."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "lymb",
+        "commit": "37a9a08",
+        "paths": [
+          "apps/api/src/documents/documents.controller.ts",
+          "apps/api/src/storage/r2.service.ts",
+          "packages/db/src/migrations/011_ops_documents.ts"
+        ],
+        "notes": "Two-phase prepare/complete upload, scope-prefixed keys, uploader check, If-None-Match presign, soft delete."
+      },
+      {
+        "repository": "CHQ",
+        "commit": "70f3e50",
+        "paths": [
+          "apps/api/src/documents/documents.controller.ts",
+          "apps/api/src/documents/r2-storage.service.ts"
+        ],
+        "notes": "Filename sanitizing, RFC 6266 disposition, fail-closed storage configuration, size/type verification."
+      }
+    ]
+  }
+}

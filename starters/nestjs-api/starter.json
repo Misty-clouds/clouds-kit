@@ -1,0 +1,23 @@
+{
+  "schema": "cloudstech.starter/v1",
+  "id": "nestjs-api",
+  "version": "0.1.0",
+  "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test) ready for toolkit modules.",
+  "framework": { "id": "nestjs", "version": "11" },
+  "runtime": { "node": ">=22" },
+  "renames": { "gitignore": ".gitignore" },
+  "profile": {
+    "schema": "cloudstech.profile/v1",
+    "name": "{{app.name}}",
+    "tenancy": { "mode": "single", "ownerKey": "owner" },
+    "persistence": { "engine": "memory" },
+    "paths": { "nestModules": "src", "nestAppModule": "src/app.module.ts", "webLib": "lib", "flutterLib": "lib", "flutterTest": "test" },
+    "design": { "skill": null, "guidelines": [] },
+    "instructions": ["AGENTS.md"]
+  },
+  "verify": ["node-typescript"],
+  "nextSteps": [
+    "Review .cloudstech/profile.json — tenancy and persistence drive how modules are generated.",
+    "Add capabilities with `clouds-kit kit add <module>`; list them with `clouds-kit kit list`."
+  ]
+}

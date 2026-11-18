@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documents Integration"
+  short_description: "Add private document uploads to an app"
+  default_prompt: "Use $documents-integration to add the documents capability to this app and wire its scope, storage and audit."

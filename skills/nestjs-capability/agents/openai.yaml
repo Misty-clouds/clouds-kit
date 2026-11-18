@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Capability"
+  short_description: "Add capabilities to any NestJS app by its own rules"
+  default_prompt: "Use $nestjs-capability to add this feature to the NestJS API following its profile."

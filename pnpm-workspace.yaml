@@ -1,0 +1,3 @@
+packages:
+  - packages/*
+  - capabilities/*/packages/*

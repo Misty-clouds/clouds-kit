@@ -1,0 +1,17 @@
+{
+  "files": {
+    "SKILL.md": "---\nname: nestjs-capability\ndescription: Add or extend a capability in any NestJS API while honouring that application's own profile — tenancy, persistence, write boundaries, audit and API contract. Use for NestJS work in a client or internal application that is not covered by an app-specific skill.\nversion: 0.1.0\nframeworks: [nestjs]\nmodel_task: coding\nkind: coding\n---\n\n# NestJS capability (profile-driven)\n\nThis skill carries no application's rules. It tells you **where to find them** and how to apply\nthe toolkit's patterns within them.\n\n## Workflow\n\n1. Read the app's instruction files and `.cloudstech/profile.json`. Note: tenancy mode, persistence\n   engine and migration directory, audit requirements, response contract, and any write-ownership\n   rules (which process may write which schema).\n2. Prefer an existing toolkit module (`clouds-kit kit list`). Write new code only for what the app\n   uniquely needs.\n3. Tenancy:\n   - `single`: one owner. Do not add `organization_id`/`tenant_id` columns or parameters.\n   - `organization`: every business row carries the organization key; every repository method\n     takes the scope as its first parameter; the scope is built in one place from auth.\n   See [references/tenancy.md](references/tenancy.md).\n4. Persistence follows the app: if it uses Kysely, migrations live where the profile says, have\n   `up` and `down`, inline their literals and use schema-qualified tables. Never introduce a second\n   schema authority or an ORM the app does not already use.\n5. Controllers map domain rows to views; repositories stay pure. Follow the app's response shape\n   (bare payloads unless the app says otherwise) and its error mapping.\n6. Every consequential mutation writes the app's audit record if it has one.\n7. Verify with the app's own definition of done plus `clouds-kit doctor --verify`.\n",
+    "agents/openai.yaml": "interface:\n  display_name: \"NestJS Capability\"\n  short_description: \"Add capabilities to any NestJS app by its own rules\"\n  default_prompt: \"Use $nestjs-capability to add this feature to the NestJS API following its profile.\"\n",
+    "references/tenancy.md": "# Tenancy patterns\n\n| | single | organization |\n| --- | --- | --- |\n| Scope | `{ ownerKey: \"<constant>\", actorId }` | `{ ownerKey: organizationId, actorId }` |\n| Built in | one resolver reading the authenticated user | one request-scoped resolver fed by the auth guard |\n| Rows | no tenant column | tenant column `NOT NULL`, composite FKs on (tenant, id) |\n| Storage keys | `owners/<constant>/…` | `owners/<organizationId>/…` (or the app's prefix) |\n| Cross-scope reads | n/a | a separately named, audited method — never a flag |\n\nExamples in Cloudstech's own estate: CHQ is single-tenant (one owner, no tenant columns);\nLYMB is organization-scoped (`OrgScope` first parameter, `organization_id NOT NULL`).\n"
+  },
+  "id": "nestjs-capability",
+  "kind": "skill",
+  "manifest": {
+    "description": "Add or extend a capability in any NestJS API while honouring that application's own profile — tenancy, persistence, write boundaries, audit and API contract. Use for NestJS work in a client or internal application that is not covered by an app-specific skill.",
+    "frameworks": [
+      "nestjs"
+    ]
+  },
+  "schema": "cloudstech.artifact/v1",
+  "version": "0.1.0"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cloudstech-kit",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.20.0",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** --filter ./capabilities/** run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "release": "pnpm --filter @cloudstech/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release",
+    "catalog:check": "node packages/kit/dist/clouds-kit.cjs catalog check"
+  }
+}

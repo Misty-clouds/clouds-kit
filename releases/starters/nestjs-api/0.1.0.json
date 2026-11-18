@@ -1,0 +1,67 @@
+{
+  "files": {
+    "AGENTS.md": "# AGENTS.md — {{app.name}}\n\nCreated from the Cloudstech `{{starter.id}}` starter {{starter.version}}. This file is yours: extend it with\nthis application's own rules.\n\n1. **Read `.cloudstech/profile.json` first.** It records tenancy, persistence, paths and design\n   decisions. Toolkit modules are generated from it; change it deliberately, not in passing.\n2. **Toolkit-generated files are recorded in `.cloudstech/kit.lock.json`.** Files marked `generated`\n   are replaced by upgrades — customize the `scaffold` files next to them instead. Editing a\n   generated file is allowed but makes the next upgrade report a conflict (`*.kit-new`).\n3. **Add capabilities through the toolkit:** `clouds-kit kit list`, `clouds-kit kit info <module>`,\n   `clouds-kit kit add <module> --dry-run`, then without `--dry-run`.\n4. **Definition of done:** `clouds-kit doctor --verify` passes (typecheck, test, build).\n5. **No authentication is included.** Add an auth guard that sets `request.user` before exposing\n   any module that builds a scope from it; modules answer 401 without one.\n",
+    "README.md": "# {{app.name}}\n\nNestJS API created from the Cloudstech `{{starter.id}}` starter ({{starter.version}}).\n\n```bash\nnpm run typecheck && npm test && npm run build\nnpm start            # PORT=3000 by default; GET /health\n```\n\nAdd capabilities with the Cloudstech toolkit (`clouds-kit kit list`). See `AGENTS.md`.\n",
+    "gitignore": "node_modules/\ndist/\n.test-dist/\n.env\n",
+    "package.json": "{\n  \"name\": \"{{app.name}}\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"build\": \"tsc -p tsconfig.build.json\",\n    \"start\": \"node dist/main.js\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"tsc -p tsconfig.test.json && node --test \\\".test-dist/test/**/*.test.js\\\"\"\n  },\n  \"dependencies\": {\n    \"@nestjs/common\": \"^11.1.0\",\n    \"@nestjs/core\": \"^11.1.0\",\n    \"@nestjs/platform-express\": \"^11.1.0\",\n    \"reflect-metadata\": \"^0.2.2\",\n    \"rxjs\": \"^7.8.1\"\n  },\n  \"devDependencies\": {\n    \"@types/express\": \"^5.0.0\",\n    \"@types/node\": \"^22.10.7\",\n    \"typescript\": \"^5.7.3\"\n  },\n  \"engines\": {\n    \"node\": \">=22\"\n  }\n}\n",
+    "src/app.module.ts": "import { Module } from \"@nestjs/common\";\nimport { HealthController } from \"./health/health.controller\";\n\n@Module({\n  imports: [],\n  controllers: [HealthController],\n})\nexport class AppModule {}\n",
+    "src/health/health.controller.ts": "import { Controller, Get } from \"@nestjs/common\";\n\n@Controller(\"health\")\nexport class HealthController {\n  @Get()\n  health(): { status: \"ok\" } {\n    return { status: \"ok\" };\n  }\n}\n",
+    "src/main.ts": "import \"reflect-metadata\";\nimport { NestFactory } from \"@nestjs/core\";\nimport { AppModule } from \"./app.module\";\n\nasync function bootstrap(): Promise<void> {\n  const app = await NestFactory.create(AppModule);\n  app.enableShutdownHooks();\n  await app.listen(Number(process.env.PORT ?? 3000));\n}\n\nvoid bootstrap();\n",
+    "test/health.test.ts": "import \"reflect-metadata\";\nimport { strict as assert } from \"node:assert\";\nimport { test } from \"node:test\";\nimport { NestFactory } from \"@nestjs/core\";\nimport { AppModule } from \"../src/app.module\";\n\ntest(\"GET /health\", async () => {\n  const app = await NestFactory.create(AppModule, { logger: false });\n  await app.listen(0, \"127.0.0.1\");\n  try {\n    const response = await fetch(`${await app.getUrl()}/health`);\n    assert.equal(response.status, 200);\n    assert.deepEqual(await response.json(), { status: \"ok\" });\n  } finally {\n    await app.close();\n  }\n});\n",
+    "tsconfig.build.json": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": { \"rootDir\": \"src\", \"outDir\": \"dist\" },\n  \"include\": [\"src\"]\n}\n",
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2023\",\n    \"lib\": [\"ES2023\"],\n    \"module\": \"nodenext\",\n    \"moduleResolution\": \"nodenext\",\n    \"strict\": true,\n    \"noImplicitOverride\": true,\n    \"experimentalDecorators\": true,\n    \"emitDecoratorMetadata\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"sourceMap\": true,\n    \"outDir\": \"dist\"\n  },\n  \"include\": [\"src\", \"test\"]\n}\n",
+    "tsconfig.test.json": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": { \"rootDir\": \".\", \"outDir\": \".test-dist\" },\n  \"include\": [\"src\", \"test\"]\n}\n"
+  },
+  "id": "nestjs-api",
+  "kind": "starter",
+  "manifest": {
+    "framework": {
+      "id": "nestjs",
+      "version": "11"
+    },
+    "id": "nestjs-api",
+    "nextSteps": [
+      "Review .cloudstech/profile.json — tenancy and persistence drive how modules are generated.",
+      "Add capabilities with `clouds-kit kit add <module>`; list them with `clouds-kit kit list`."
+    ],
+    "profile": {
+      "design": {
+        "guidelines": [],
+        "skill": null
+      },
+      "instructions": [
+        "AGENTS.md"
+      ],
+      "name": "{{app.name}}",
+      "paths": {
+        "flutterLib": "lib",
+        "flutterTest": "test",
+        "nestAppModule": "src/app.module.ts",
+        "nestModules": "src",
+        "webLib": "lib"
+      },
+      "persistence": {
+        "engine": "memory"
+      },
+      "schema": "cloudstech.profile/v1",
+      "tenancy": {
+        "mode": "single",
+        "ownerKey": "owner"
+      }
+    },
+    "renames": {
+      "gitignore": ".gitignore"
+    },
+    "runtime": {
+      "node": ">=22"
+    },
+    "schema": "cloudstech.starter/v1",
+    "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test) ready for toolkit modules.",
+    "verify": [
+      "node-typescript"
+    ],
+    "version": "0.1.0"
+  },
+  "schema": "cloudstech.artifact/v1",
+  "version": "0.1.0"
+}

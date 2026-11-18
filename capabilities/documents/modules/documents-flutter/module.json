@@ -1,0 +1,101 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "documents-flutter",
+  "capability": "documents",
+  "version": "0.1.1",
+  "summary": "Documents client for Flutter: Dart models, transport interface, repository, optional Riverpod providers, contract tests. Headless.",
+  "framework": {
+    "id": "flutter",
+    "range": ">=3.3.0 <4.0.0"
+  },
+  "runtime": {
+    "dart": ">=3.3.0 <4.0.0"
+  },
+  "requires": {
+    "profile": [
+      "flutter.package"
+    ]
+  },
+  "assertions": [
+    {
+      "when": "profile.flutter.stateManagement=riverpod",
+      "check": "profile.flutter.package!=",
+      "message": "profile flutter.package must be the pubspec package name"
+    }
+  ],
+  "options": [
+    {
+      "key": "route",
+      "description": "Where the API mounted the documents routes",
+      "default": "documents",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    }
+  ],
+  "contracts": [
+    "documents.http/v1"
+  ],
+  "files": [
+    {
+      "source": "documents_models.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_models.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents_transport.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_transport.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents_repository.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_repository.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "documents_providers.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_providers.dart",
+      "ownership": "generated",
+      "when": "profile.flutter.stateManagement=riverpod"
+    },
+    {
+      "source": "documents_contract_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudstech/documents_contract_test.dart",
+      "ownership": "generated"
+    }
+  ],
+  "verify": [
+    "flutter"
+  ],
+  "nextSteps": [
+    "Implement DocumentsTransport over this app's HTTP client and auth (send: API JSON; putObject: signed storage PUT without app credentials).",
+    "With Riverpod: override documentsTransportProvider in ProviderScope; read documentsListProvider(filter) in widgets.",
+    "Build screens with this app's own theme — the module ships no widgets."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "CHQ",
+        "commit": "70f3e50",
+        "paths": [
+          "apps/mobile/lib",
+          "apps/mobile/pubspec.yaml"
+        ],
+        "notes": "No documents client existed; Riverpod + file_picker conventions only."
+      },
+      {
+        "repository": "lymb",
+        "commit": "37a9a08",
+        "paths": [
+          "apps/mobile/lib/features/projects/presentation/screens/project_document_tab.dart",
+          "packages/contracts/src/documents.ts"
+        ],
+        "notes": "Mock-data screen only; the Dart models are written to the documents.http/v1 contract and proven against its fixtures."
+      }
+    ]
+  },
+  "upgrades": [
+    {
+      "from": "0.1.0",
+      "notes": "DocumentFilter.toQuery no longer triggers use_null_aware_elements on Dart 3.8+; behavior unchanged."
+    }
+  ]
+}

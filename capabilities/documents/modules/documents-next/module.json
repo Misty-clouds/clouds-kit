@@ -1,0 +1,120 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "documents-next",
+  "capability": "documents",
+  "version": "0.1.0",
+  "summary": "Documents client for Next.js: typed transport, TanStack Query hooks, server prefetch helper. Headless — no UI.",
+  "framework": {
+    "id": "nextjs",
+    "range": ">=14.0.0 <17.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@tanstack/react-query": ">=5.0.0",
+      "react": ">=18.2.0"
+    },
+    "profile": [
+      "web.transport"
+    ]
+  },
+  "assertions": [
+    {
+      "when": "profile.web.transport=custom",
+      "check": "profile.web.requestImport!=",
+      "message": "profile web.transport is \"custom\": set web.requestImport to the module exporting `documentsRequest` (a DocumentsRequest over your API client)"
+    }
+  ],
+  "options": [
+    {
+      "key": "route",
+      "description": "Where the API mounted the documents routes",
+      "default": "documents",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    },
+    {
+      "key": "queryRoot",
+      "description": "Root segment of the documents query keys",
+      "default": "documents",
+      "pattern": "[a-zA-Z][a-zA-Z0-9-]*"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@cloudstech/documents-core",
+      "version": "0.1.0"
+    }
+  ],
+  "contracts": [
+    "documents.http/v1"
+  ],
+  "conditionalDependencies": [
+    {
+      "when": "profile.web.transport=fetch",
+      "dependencies": {
+        "server-only": "^0.0.1"
+      }
+    }
+  ],
+  "files": [
+    {
+      "source": "transport.ts",
+      "target": "{{profile.paths.webLib}}/documents/transport.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "server-transport.ts",
+      "target": "{{profile.paths.webLib}}/documents/server-transport.ts",
+      "ownership": "scaffold",
+      "when": "profile.web.transport=fetch"
+    },
+    {
+      "source": "keys.ts",
+      "target": "{{profile.paths.webLib}}/documents/keys.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "hooks.ts",
+      "target": "{{profile.paths.webLib}}/documents/hooks.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "server.ts",
+      "target": "{{profile.paths.webLib}}/documents/server.ts",
+      "ownership": "generated"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "nextSteps": [
+    "Client components: import { useDocuments, useUploadDocument, useRemoveDocument, useDocumentDownload } from the generated hooks.ts.",
+    "Server components: prefetchDocuments(queryClient, transport, filter) then render inside <HydrationBoundary state={dehydrate(queryClient)}>.",
+    "Build the UI with this app's own design system — the module ships no components."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "CHQ",
+        "commit": "70f3e50",
+        "paths": [
+          "packages/sdk/src/query-keys.ts",
+          "packages/sdk/src/resources/documents.ts",
+          "docs/FRONTEND-CACHE-PLAN.md"
+        ],
+        "notes": "Hierarchical query keys, keepPreviousData lists, optimistic mutation with rollback, RSC prefetch + hydration."
+      },
+      {
+        "repository": "lymb",
+        "commit": "37a9a08",
+        "paths": [
+          "packages/contracts/src/documents.ts",
+          "AGENTS.md"
+        ],
+        "notes": "Shared Zod contract validated at the client boundary."
+      }
+    ]
+  }
+}
