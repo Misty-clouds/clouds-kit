@@ -1,47 +1,67 @@
-import { resolve } from "node:path";
-import { openCatalog, resolveModule, resolveStarter } from "./catalog";
-import { createFromStarter, doctor, findProjectRoot, initProfile, installSkills } from "./commands";
+import { relative, resolve } from "node:path";
+import { openCatalog, resolveModule, resolveStarter, type OpenCatalog } from "./catalog";
+import { createFromStarter, doctor, initProfile, installSkills } from "./commands";
 import { applyInstall, describePlan, planInstall } from "./install";
-import { assertNoJournal, readLock, readProfile, recover } from "./project";
+import { PROFILE_FILE, inspectProject, readLock, readProfile } from "./project";
 import { release } from "./release";
-import { KitError, stableJson, toolkitVersion } from "./util";
+import { KitError, findUp, stableJson, toolkitVersion } from "./util";
+import {
+  assertQuiet,
+  findWorkspaceRoot,
+  initProject,
+  projectLevel,
+  primaryFramework,
+  projectDoctor,
+  readProjectLock,
+  readProjectManifest,
+  recoverAll,
+  refreshProjectLock,
+  resolveTarget,
+  syncProject,
+  type Target,
+} from "./workspace";
 
 const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
 
   create <starter> <dir> [--version <range>] [--set path=value]… [--pm pnpm|npm] [--no-install]
   kit list [--json]
-  kit info <module|capability|starter> [--version <range>] [--json]
-  kit add <module>[@<range>] [--set option=value]… [--dry-run] [--no-install] [--json]
-  kit upgrade <module> [--to <range>] [--dry-run] [--no-install] [--json]
-  kit recover
+  kit info <module|capability|starter> [--target <app>] [--version <range>] [--json]
+  kit add <module|capability>[@<range>] [--target <app>] [--module <id>] [--set option=value]… [--dry-run] [--no-install] [--json]
+  kit upgrade <module|capability> [--target <app>] [--to <range>] [--dry-run] [--no-install] [--json]
+  kit recover                            (at a project root: the root and every app)
   skills list
-  skills install [skill…] [--target .agents/skills] [--force]
+  skills install [skill…] [--dir .agents/skills] [--force]
   profile init [--set path=value]… [--force]
   profile show
-  doctor [--verify] [--json]
+  project init [--name <name>] [--app name=path]… [--force]
+  project show | project sync
+  doctor [--verify] [--json]             (at a project root: every app, and the project records)
   release [--check]                      (toolkit maintainers, from the toolkit root)
 
-Global: --cwd <project dir>  --catalog <dir | git+url#ref>  (or CLOUDS_KIT_CATALOG)
-Through the Cloudstech CLI the same commands are \`clouds create|kit|skills|profile|doctor …\`.`;
+--target <app>: an app name from .cloudstech/project.json, or an app directory.
+Global: --cwd <dir>  --catalog <dir | git+url#ref>  (or CLOUDS_KIT_CATALOG)
+Through the Cloudstech CLI the same commands are \`clouds create|kit|skills|profile|project|doctor …\`.`;
 
 interface Args {
   positional: string[];
   flags: Map<string, string | true>;
   sets: Record<string, string>;
+  apps: string[];
 }
 
 function parse(argv: string[]): Args {
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
   const sets: Record<string, string> = {};
-  const valued = new Set(["--cwd", "--catalog", "--version", "--to", "--pm", "--target", "--set"]);
+  const apps: string[] = [];
+  const valued = new Set(["--cwd", "--catalog", "--version", "--to", "--pm", "--target", "--dir", "--module", "--name", "--set", "--app"]);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (!arg.startsWith("--")) {
       positional.push(arg);
       continue;
     }
-    const [name, inline] = arg.includes("=") && !arg.startsWith("--set=") ? [arg.slice(0, arg.indexOf("=")), arg.slice(arg.indexOf("=") + 1)] : [arg, undefined];
+    const [name, inline] = arg.includes("=") && !arg.startsWith("--set=") && !arg.startsWith("--app=") ? [arg.slice(0, arg.indexOf("=")), arg.slice(arg.indexOf("=") + 1)] : [arg, undefined];
     if (name === "--set" || arg.startsWith("--set=")) {
       const value = arg.startsWith("--set=") ? arg.slice(6) : argv[++i];
       const eq = value?.indexOf("=") ?? -1;
@@ -49,13 +69,24 @@ function parse(argv: string[]): Args {
       sets[value.slice(0, eq)] = value.slice(eq + 1);
       continue;
     }
+    if (name === "--app" || arg.startsWith("--app=")) {
+      const value = arg.startsWith("--app=") ? arg.slice(6) : argv[++i];
+      if (!value || value.startsWith("--")) throw new KitError("--app expects name=path");
+      apps.push(value);
+      continue;
+    }
     if (valued.has(name!)) {
+      // A bare `--version` (no range after it) asks for the toolkit's own version.
+      if (name === "--version" && inline === undefined && (argv[i + 1] === undefined || argv[i + 1]!.startsWith("--"))) {
+        flags.set(name, true);
+        continue;
+      }
       const value = inline ?? argv[++i];
       if (value === undefined || value.startsWith("--")) throw new KitError(`${name} expects a value`);
       flags.set(name!, value);
     } else flags.set(name!, true);
   }
-  return { positional, flags, sets };
+  return { positional, flags, sets, apps };
 }
 
 // A closed stdout (e.g. `| head`) must never abort an operation half-way.
@@ -71,6 +102,44 @@ const str = (args: Args, name: string) => {
   return typeof value === "string" ? value : undefined;
 };
 
+/**
+ * `kit add|upgrade|info <capability>` → the module implementing it for the
+ * target app's framework. A module id passes through unchanged. Zero matches
+ * is a blocker; several require `--module` (ROADMAP M1).
+ */
+async function resolveModuleId(
+  open: OpenCatalog,
+  id: string,
+  target: Target,
+  kind: "add" | "upgrade" | "info",
+  chosen?: string
+): Promise<{ moduleId: string; note?: string }> {
+  const capability = open.catalog.capabilities.find((c) => c.id === id);
+  if (!capability || open.catalog.modules.some((m) => m.id === id)) return { moduleId: id };
+  const frameworkOf = (moduleId: string) => open.catalog.modules.find((m) => m.id === moduleId)?.framework.id ?? "unknown";
+  const list = capability.modules.map((m) => `${m} (${frameworkOf(m)})`).join(", ");
+  if (chosen) {
+    if (!capability.modules.includes(chosen)) throw new KitError(`${chosen} does not implement ${id}`, [`implementations: ${list}`]);
+    return { moduleId: chosen };
+  }
+  const where = target.workspace?.app ?? (relative(process.cwd(), target.appRoot) || ".");
+  if (kind === "upgrade") {
+    const installed = Object.entries((await readLock(target.appRoot)).modules).filter(([, m]) => m.capability === id).map(([moduleId]) => moduleId);
+    if (installed.length === 1) return { moduleId: installed[0]!, note: `${id} → ${installed[0]} (installed in ${where})` };
+    if (!installed.length) throw new KitError(`${id} is not installed in ${where}`, [`install it first: clouds-kit kit add ${id}${target.workspace ? ` --target ${where}` : ""}`]);
+    throw new KitError(`Several ${id} modules are installed in ${where}: choose one with --module`, installed);
+  }
+  const framework = target.workspace
+    ? target.workspace.manifest.apps[target.workspace.app]!.framework
+    : primaryFramework((await inspectProject(target.appRoot)).frameworks);
+  const matches = capability.modules.filter((m) => frameworkOf(m) === framework);
+  if (!matches.length) {
+    throw new KitError(`No ${id} implementation for ${framework ?? "this app (no supported framework detected)"} in ${where}`, [`implementations: ${list}`]);
+  }
+  if (matches.length > 1) throw new KitError(`Several ${id} implementations match ${framework}: choose one with --module`, matches);
+  return { moduleId: matches[0]!, note: `${id} → ${matches[0]} (${framework}, ${where})` };
+}
+
 async function main(argv: string[]): Promise<number> {
   const args = parse(argv);
   const [command, sub, ...rest] = args.positional;
@@ -78,13 +147,13 @@ async function main(argv: string[]): Promise<number> {
   const json = flag(args, "--json") === true;
   const catalog = () => openCatalog(str(args, "--catalog"));
 
+  if (!command && flag(args, "--version") === true) {
+    out(toolkitVersion);
+    return 0;
+  }
   if (!command || command === "help" || flag(args, "--help")) {
     out(USAGE);
     return command ? 0 : 1;
-  }
-  if (command === "--version" || flag(args, "--version") === true) {
-    out(toolkitVersion);
-    return 0;
   }
 
   if (command === "release") {
@@ -113,7 +182,7 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === "profile") {
-    const root = sub === "init" ? cwd : findProjectRoot(cwd);
+    const root = sub === "init" ? cwd : (findUp(cwd, [PROFILE_FILE]) ?? cwd);
     if (sub === "init") {
       await initProfile(root, args.sets, flag(args, "--force") === true, out);
       return 0;
@@ -125,10 +194,56 @@ async function main(argv: string[]): Promise<number> {
     throw new KitError("Usage: profile init|show");
   }
 
+  if (command === "project") {
+    if (sub === "init") {
+      const open = await catalog().catch(() => undefined);
+      await initProject({ root: cwd, name: str(args, "--name"), apps: args.apps, force: flag(args, "--force") === true, open, log: out });
+      if (!open) out("(catalog unavailable: the contract map is empty until `clouds-kit project sync` runs with one)");
+      return 0;
+    }
+    const ws = findWorkspaceRoot(cwd);
+    if (!ws) throw new KitError("No .cloudstech/project.json here or above", ["Run `clouds-kit project init` at the repository root."]);
+    if (sub === "show") {
+      const manifest = await readProjectManifest(ws);
+      const lock = await readProjectLock(ws);
+      if (json) {
+        out(JSON.stringify({ root: ws, manifest, lock }, null, 2));
+        return 0;
+      }
+      out(`project ${manifest.name} (${ws})`);
+      for (const [name, app] of Object.entries(manifest.apps)) {
+        const starter = lock?.apps[name]?.starter;
+        out(`  ${name.padEnd(12)} ${app.role.padEnd(8)} ${app.framework.padEnd(13)} ${app.path}${starter ? `  starter ${starter.id}@${starter.version}` : ""}`);
+      }
+      if (manifest.capabilities.length) out(`capabilities: ${manifest.capabilities.join(", ")}`);
+      for (const c of manifest.connections) out(`connection: ${c.from} → ${c.to} (${c.contract}, auth ${c.auth})`);
+      for (const [contract, entry] of Object.entries(lock?.contracts ?? {})) {
+        out(`contract ${contract}: provider ${entry.provider ?? "none"}; ${Object.entries(entry.implementations).map(([a, m]) => `${a} ${m}`).join(", ")}`);
+      }
+      if (!lock) out("no project.lock.json — run `clouds-kit project sync`");
+      return 0;
+    }
+    if (sub === "sync") {
+      const open = await catalog().catch(() => undefined);
+      if (!open) out("! catalog unavailable: app records refresh, the recorded contract map is kept");
+      await syncProject(ws, open, out);
+      return 0;
+    }
+    throw new KitError("Usage: project init|show|sync");
+  }
+
   if (command === "doctor") {
-    const root = findProjectRoot(cwd);
     const open = await catalog().catch(() => undefined);
-    const result = await doctor({ root, open, verify: flag(args, "--verify") === true, log: json ? () => {} : out });
+    const verify = flag(args, "--verify") === true;
+    const ws = projectLevel(cwd);
+    if (ws) {
+      const result = await projectDoctor({ root: ws, open, verify, log: json ? () => {} : out });
+      if (json) out(JSON.stringify(result, null, 2));
+      else for (const f of result.findings) out(`${f.level === "ok" ? "  ✓" : f.level === "warn" ? "  !" : "  ✗"} ${f.message}`);
+      return result.findings.some((f) => f.level === "error") ? 1 : 0;
+    }
+    const root = findUp(cwd, [PROFILE_FILE]) ?? cwd;
+    const result = await doctor({ root, open, verify, log: json ? () => {} : out });
     if (json) out(JSON.stringify(result, null, 2));
     else for (const f of result.findings) out(`${f.level === "ok" ? "  ✓" : f.level === "warn" ? "  !" : "  ✗"} ${f.message}`);
     return result.findings.some((f) => f.level === "error") ? 1 : 0;
@@ -143,13 +258,20 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     if (sub === "install") {
-      const root = findProjectRoot(cwd);
-      await assertNoJournal(root);
+      let dir = str(args, "--dir");
+      const legacy = str(args, "--target");
+      if (legacy !== undefined) {
+        // `--target` means "which app" everywhere else (ADR-0004); here it was a folder.
+        process.stderr.write("! skills install --target is deprecated: use --dir (it will select an app in a later version)\n");
+        dir ??= legacy;
+      }
+      const { appRoot: root } = await resolveTarget(cwd);
+      await assertQuiet(root);
       const installed = await installSkills({
         root,
         open,
         names: rest,
-        target: str(args, "--target") ?? ".agents/skills",
+        target: dir ?? ".agents/skills",
         force: flag(args, "--force") === true,
         log: out,
       });
@@ -161,9 +283,9 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === "kit") {
     if (sub === "recover") {
-      const root = findProjectRoot(cwd);
-      const restored = await recover(root);
-      out(restored ? `Restored ${restored.length} path(s) from the interrupted operation.` : "Nothing to recover.");
+      const results = await recoverAll(cwd);
+      if (!results.length) out("Nothing to recover.");
+      for (const r of results) out(`Restored ${r.restored.length} path(s) from the interrupted operation in ${r.root}.`);
       return 0;
     }
     const open = await catalog();
@@ -187,23 +309,27 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     if (sub === "info") {
-      const id = rest[0];
-      if (!id) throw new KitError("Usage: kit info <id>");
-      const capability = open.catalog.capabilities.find((c) => c.id === id);
-      if (capability) {
+      const spec = rest[0];
+      if (!spec) throw new KitError("Usage: kit info <id>");
+      const targetName = str(args, "--target");
+      const capability = open.catalog.capabilities.find((c) => c.id === spec);
+      if (capability && !targetName) {
         if (json) out(JSON.stringify(capability, null, 2));
         else out(`${capability.id}: ${capability.summary}\ncontract ${capability.contract}, status ${capability.status}\nimplementations: ${capability.modules.join(", ")}`);
         return 0;
       }
-      if (open.catalog.starters.some((s) => s.id === id)) {
-        const { manifest, entry } = await resolveStarter(open, id, str(args, "--version"));
+      if (open.catalog.starters.some((s) => s.id === spec)) {
+        const { manifest, entry } = await resolveStarter(open, spec, str(args, "--version"));
         out(json ? JSON.stringify({ manifest, artifact: entry }, null, 2) : stableJson(manifest).trimEnd());
         return 0;
       }
+      const target: Target = targetName ? await resolveTarget(cwd, targetName) : { appRoot: findUp(cwd, [PROFILE_FILE]) ?? cwd };
+      const { moduleId: id, note } = await resolveModuleId(open, spec, target, "info", str(args, "--module"));
+      if (note && !json) out(note);
       const { manifest, entry } = await resolveModule(open, id, str(args, "--version"));
       let compatibility: string[] | undefined;
       let installedNote: string | undefined;
-      const root = findProjectRoot(cwd);
+      const root = target.appRoot;
       const profile = await readProfile(root).catch(() => undefined);
       if (profile) {
         const resolved = await resolveModule(open, id, manifest.version);
@@ -241,10 +367,13 @@ async function main(argv: string[]): Promise<number> {
     }
     if (sub === "add" || sub === "upgrade") {
       const spec = rest[0];
-      if (!spec) throw new KitError(`Usage: kit ${sub} <module>`);
-      const [id, inlineRange] = spec.split("@") as [string, string?];
-      const root = findProjectRoot(cwd);
-      await assertNoJournal(root);
+      if (!spec) throw new KitError(`Usage: kit ${sub} <module|capability>`);
+      const [requested, inlineRange] = spec.split("@") as [string, string?];
+      const target = await resolveTarget(cwd, str(args, "--target"));
+      const root = target.appRoot;
+      await assertQuiet(root);
+      const { moduleId: id, note } = await resolveModuleId(open, requested, target, sub, str(args, "--module"));
+      if (note && !json) out(note);
       const resolved = await resolveModule(open, id, inlineRange ?? str(args, sub === "add" ? "--version" : "--to"));
       const plan = await planInstall({ root, open, resolved, kind: sub, overrides: args.sets });
       const dryRun = flag(args, "--dry-run") === true;
@@ -252,8 +381,16 @@ async function main(argv: string[]): Promise<number> {
       else for (const line of describePlan(plan)) out(line);
       if (plan.blockers.length) return 1;
       if (dryRun || plan.noop) return 0;
-      await applyInstall({ root, plan, install: flag(args, "--no-install") !== true, log: out });
-      if (!json) out(`\n${sub === "upgrade" ? "Upgraded" : "Installed"} ${plan.module.id}@${plan.module.version}. Run \`clouds-kit doctor --verify\` to prove it.`);
+      const ws = target.workspace;
+      await applyInstall({
+        root,
+        plan,
+        install: flag(args, "--no-install") !== true,
+        log: out,
+        // An app listed in project.json changes under one project-root journal, together with the project lock (ADR-0006).
+        ...(ws ? { journalRoot: ws.root, beforeCommit: async (journal) => void (await refreshProjectLock(journal, ws.root, open)) } : {}),
+      });
+      if (!json) out(`\n${sub === "upgrade" ? "Upgraded" : "Installed"} ${plan.module.id}@${plan.module.version}${ws ? ` in ${ws.app}` : ""}. Run \`clouds-kit doctor --verify\` to prove it.`);
       return 0;
     }
   }

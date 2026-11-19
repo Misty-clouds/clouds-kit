@@ -430,10 +430,14 @@ export async function applyInstall(input: {
   plan: InstallPlan;
   install: boolean;
   log: (line: string) => void;
+  /** Where the journal lives. Defaults to the app; a project-root journal covers every app (ADR-0006). */
+  journalRoot?: string;
+  /** Runs inside the transaction after the app lock is written, e.g. to refresh the project lock. */
+  beforeCommit?: (journal: Journal) => Promise<void>;
 }): Promise<void> {
   const { root, plan, log } = input;
   if (plan.blockers.length) throw new KitError(`Cannot install ${plan.module.id}`, plan.blockers);
-  const journal = await Journal.begin(root, `kit ${plan.kind} ${plan.module.id}@${plan.module.version}`);
+  const journal = await Journal.begin(input.journalRoot ?? root, `kit ${plan.kind} ${plan.module.id}@${plan.module.version}`);
   try {
     for (const file of plan.files) {
       const absolute = join(root, file.path);
@@ -506,6 +510,7 @@ export async function applyInstall(input: {
       updatedAt: now,
     };
     await writeLock(journal, root, lock);
+    if (input.beforeCommit) await input.beforeCommit(journal);
 
     const pm = (await inspectProject(root)).packageManager;
     if (packageChanged && input.install && pm) {

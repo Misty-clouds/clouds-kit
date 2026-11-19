@@ -96,6 +96,11 @@
       "summary": "Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.",
       "versions": [
         {
+          "artifact": "releases/skills/clouds-kit/0.2.0.json",
+          "sha256": "4d8cf007c62681c54c7cda8f5bca37f7869f932f9b62f6d2a773f3115fd7046d",
+          "version": "0.2.0"
+        },
+        {
           "artifact": "releases/skills/clouds-kit/0.1.0.json",
           "sha256": "f8f2c4667168df4bc4ff6f5a74916f3bb7b41ccdb46c342310984c5c7bbc99c0",
           "version": "0.1.0"

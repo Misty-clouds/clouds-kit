@@ -128,7 +128,7 @@ export function resolveComposition(blueprint: BlueprintManifest, selection: Comp
   if (blockers.length) return { project: undefined, assets, blockers, notes, buildable: false };
 
   const project = projectManifest.parse({
-    schema: "cloudstech.project/v1alpha1",
+    schema: "cloudstech.project/v1",
     name: selection.name,
     blueprint: `${blueprint.id}@${blueprint.version}`,
     apps,

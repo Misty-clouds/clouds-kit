@@ -78,3 +78,27 @@ illustrative examples (`docs/examples/`). The CLI and every released artifact ar
 
 Not re-run: `scripts/pilot.sh` and `scripts/pilot-existing-chq.sh`. No engine, module, starter or
 skill source changed, and the CLI bundle has no draft code.
+
+## M1 — Project records and app targeting (November 19, 2026)
+
+Toolkit 0.2.0: `project init|show|sync`, `cloudstech.project/v1` and `cloudstech.project-lock/v1`,
+`--target`, capability resolution, project-root journal, root `doctor`/`kit recover`
+([ADR-0012](adr/0012-project-aware-app-commands.md)). Released: skill `clouds-kit@0.2.0`. No module,
+starter or runtime package changed.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine, project and draft tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 35/35. 11 new project scenarios run through the real CLI: discovery (framework specificity, no descent into apps or `node_modules`, roles); `--app` validation; root without `--target` refused; capability → module per app with the contract map; no implementation is a blocker; `--module` validated; whole-project no-op; injected failure restores every path, including the project lock; a crash leaves one root journal, app- and project-level commands refuse, and recover from inside an app restores; an unlisted app keeps an app-level journal; root `doctor` (framework mismatch, stale lock, `project sync`); `upgrade <capability>`; `skills install --target` deprecation. |
+| Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (Postgres adapter test; `documents-core` unchanged) |
+| Catalog integrity | `pnpm release` then `pnpm release:check` | pass. Only `skill clouds-kit@0.2.0` released. |
+| Bundle isolation | `grep v1alpha1 packages/kit/dist/clouds-kit.cjs` | no matches |
+| **M1 acceptance 1–2** | `scripts/pilot-project.sh "$(mktemp -d)"` | pass, P1–P6. Real apps: `nestjs-api` starter, Next.js 15.5.29 / React 19, `flutter create` on Flutter 3.44.2. `project init` found all three with correct roles. `kit add documents --target api\|web\|apps/mobile` installed `documents-nestjs@0.1.0`, `documents-next@0.1.0`, `documents-flutter@0.1.1`. Contract `documents.http/v1`: provider api, consumers mobile and web. Root `doctor --verify` ran api `typecheck`/`test`/`build`, web `typecheck` + `next build`, mobile `flutter analyze` + `flutter test`, all exit 0. Repeat add left a clean git tree. Injected failure left a clean tree. A crash left only the root journal; root `doctor` and an app-level command in another app refused; root `kit recover` left a clean tree. `kit upgrade documents --target api` → 0.2.0 and root verification passed again. |
+| **M1 acceptance 3** | `scripts/pilot.sh "$(mktemp -d)"` | pass, stages A–H unchanged |
+| Existing application, engine regression | `scripts/pilot-existing-chq.sh` (throwaway CHQ worktree at HEAD, disposable `pgvector/pgvector:pg16`) | pass. With no `project.json`, the engine behaves as before: it refuses CHQ's own documents slice; the API passes typecheck, jest and nest build; migrations apply and roll back; the HTTP lifecycle works; the upgrade 0.1.0 → 0.2.0 works; web passes typecheck, ESLint (no raw fetch) and next build; Flutter analyze and tests pass. |
+| CHQ forwarding | `pnpm typecheck` and `pnpm test` in CHQ `tools/clouds-cli` (`project` added to `KIT_COMMANDS`) | pass, 8/8 |
+| Documentation links | Script over every `*.md` (relative paths) | 118 links, 0 broken |
+
+Not verified: a TTY prompt flow (none exists yet), React Native/Express apps in `project init`
+(no modules exist for them yet), and `project init` against CHQ's own repository. CHQ has not adopted a
+project manifest, and adopting one is the team's decision.

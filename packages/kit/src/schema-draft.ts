@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { frameworkIds } from "./schema";
+import { appRole, appRoles, assetRef, frameworkIds } from "./schema";
+
+export { appRole, appRoles, assetRef };
 
 /**
  * DRAFT manifests for assets that do not exist yet: application blueprints,
@@ -24,10 +26,6 @@ const relPath = z
   .refine((p) => !p.startsWith("/") && !/^[a-zA-Z]:/.test(p) && !p.split("/").includes(".."), "Paths must be relative and stay inside the project");
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 const envName = z.string().regex(/^[A-Z][A-Z0-9_]*$/, "Use an upper-case environment variable name");
-/** A pinned asset reference: `<id>@<exact version>`. Blueprints never use ranges (ADR-0003). */
-export const assetRef = z
-  .string()
-  .regex(/^[a-z][a-z0-9-]*@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "Pin an exact version: <id>@<x.y.z>");
 /** Plan-time rule in the engine's existing condition syntax (`path=value` / `path!=value`). */
 const assertion = z.object({ when: z.string().optional(), check: z.string(), message: z.string() }).strict();
 
@@ -38,8 +36,6 @@ const assertion = z.object({ when: z.string().optional(), check: z.string(), mes
  */
 export const lifecycle = z.enum(["illustrative", "planned", "pilot", "stable", "deprecated"]);
 
-export const appRoles = ["backend", "web", "mobile"] as const;
-export const appRole = z.enum(appRoles);
 export type AppRole = (typeof appRoles)[number];
 
 const frameworkOrNone = z.union([z.enum(frameworkIds), z.literal("none")]);
@@ -393,87 +389,10 @@ export type InfraPresetManifest = z.infer<typeof infraPresetManifest>;
 // ─── Project manifest and lock (multi-application composition) ────────────────
 
 /**
- * `.cloudstech/project.json` at the project root: the team's intent. Owned by
- * the application team, like `profile.json`. Each app still has its own
- * `profile.json` and `kit.lock.json` (ADR-0002).
+ * The project manifest and lock moved to `schema.ts` as `v1` in M1 (ADR-0002).
+ * They are re-exported here so draft code and tests keep one import site.
  */
-export const projectManifest = z
-  .object({
-    schema: z.literal("cloudstech.project/v1alpha1"),
-    $comment: comment,
-    name: id,
-    /** The blueprint the project was created from; null for hand-assembled projects. */
-    blueprint: assetRef.nullable(),
-    apps: z.record(
-      id,
-      z
-        .object({
-          role: appRole,
-          path: relPath,
-          framework: z.enum(frameworkIds),
-          devPort: z.number().int().min(1024).max(65535).optional(),
-        })
-        .strict()
-    ),
-    capabilities: z.array(id).default([]),
-    connections: z
-      .array(z.object({ from: id, to: id, contract: z.string(), auth: z.enum(["none", "bearer", "cookie", "app-defined"]) }).strict())
-      .default([]),
-    presets: z
-      .object({ ci: assetRef.nullable(), infra: assetRef.nullable() })
-      .strict()
-      .default({ ci: null, infra: null }),
-  })
-  .strict()
-  .superRefine((project, ctx) => {
-    const names = new Set(Object.keys(project.apps));
-    const paths = Object.values(project.apps).map((a) => a.path);
-    if (new Set(paths).size !== paths.length) ctx.addIssue({ code: "custom", path: ["apps"], message: "app paths must be unique" });
-    for (const [i, c] of project.connections.entries()) {
-      if (!names.has(c.from) || !names.has(c.to)) ctx.addIssue({ code: "custom", path: ["connections", i], message: "connections reference declared apps" });
-    }
-  });
-export type ProjectManifest = z.infer<typeof projectManifest>;
+export { projectLock, projectManifest, type ProjectLock, type ProjectManifest } from "./schema";
 
 /** Ownership for files the toolkit writes, extended with app-owned examples (ADR-0005). */
 export const draftOwnership = z.enum(["generated", "scaffold", "example", "starter", "migration"]);
-
-const resolvedAsset = z.object({ id, version: semverText, sha256 }).strict();
-
-/** `.cloudstech/project.lock.json`: toolkit-owned record of what was resolved and written at the root. */
-export const projectLock = z
-  .object({
-    schema: z.literal("cloudstech.project-lock/v1alpha1"),
-    $comment: comment,
-    toolkit: semverText,
-    catalog: z.object({ source: z.string(), ref: z.string().optional(), sha256 }).strict(),
-    blueprint: resolvedAsset.nullable(),
-    apps: z.record(
-      id,
-      z
-        .object({
-          path: relPath,
-          framework: z.enum(frameworkIds),
-          starter: resolvedAsset.nullable(),
-          /** The app's own lock; module versions and per-file records live there, not here. */
-          lock: relPath,
-        })
-        .strict()
-    ),
-    presets: z
-      .object({ ci: resolvedAsset.nullable(), infra: resolvedAsset.nullable() })
-      .strict(),
-    /** Contract id → which app provides it and which apps consume it, with the version each pins. */
-    contracts: z.record(
-      z.string(),
-      z.object({ provider: id, consumers: z.array(id), implementations: z.record(id, assetRef) }).strict()
-    ),
-    /** Root-level files only (workflows, infra, contracts, root README); app files are in each app's lock. */
-    files: z.array(z.object({ path: relPath, sha256, ownership: draftOwnership, source: assetRef }).strict()),
-    /** Steps that run after the file transaction commits (dependency installs) and did not finish. */
-    pending: z.array(z.object({ app: id.optional(), step: z.string(), reason: z.string() }).strict()).default([]),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-  })
-  .strict();
-export type ProjectLock = z.infer<typeof projectLock>;

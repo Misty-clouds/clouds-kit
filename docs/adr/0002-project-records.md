@@ -1,6 +1,6 @@
 # ADR-0002 — Project records beside per-app records
 
-Status: Accepted (draft schema `v1alpha1`) · 2026-11-19
+Status: Accepted · 2026-11-19 · implemented as `v1` in M1; one consequence refined by [ADR-0012](0012-project-aware-app-commands.md)
 
 ## Context
 `profile.json` and `kit.lock.json` live in each app (`findProjectRoot` finds the nearest profile).

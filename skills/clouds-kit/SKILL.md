@@ -1,7 +1,7 @@
 ---
 name: clouds-kit
 description: Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.
-version: 0.1.0
+version: 0.2.0
 frameworks: [any]
 model_task: coding
 kind: coding
@@ -20,22 +20,29 @@ business rules and boundaries. Never trade an application rule for toolkit conve
    inferred tenancy, persistence and design values to a human before installing anything.**
    Tenancy is an authorization decision — never guess it.
 3. Run `clouds-kit doctor`. Resolve any error first (an unfinished operation → `clouds-kit kit recover`).
+4. **Multi-app repository?** If `.cloudstech/project.json` exists at the root, read it: it names each
+   app, its role and framework. Run `clouds-kit doctor` at the root to check every app and the
+   project records together. Without one, `clouds-kit project init` proposes it from the apps it
+   finds; show it to a human before relying on it.
 
 ## Choosing an asset
 
 - `clouds-kit kit list` — capabilities and their framework implementations.
-- `clouds-kit kit info <module>` — compatibility, options, files and ownership, migrations,
+- `clouds-kit kit info <module> [--target <app>]` — compatibility, options, files and ownership, migrations,
   environment, provenance; inside a project it also says whether *this* project is compatible.
-- Install the implementation for the framework you are changing (a NestJS API gets
-  `<capability>-nestjs`, a Next.js app `<capability>-next`, a Flutter app `<capability>-flutter`).
-  Each app in a monorepo has its own profile and lock — run commands with `--cwd <app>`.
+- Install the implementation for the framework you are changing. `kit add <capability> --target <app>`
+  picks it for you (a NestJS API gets `<capability>-nestjs`, a Next.js app `<capability>-next`, a
+  Flutter app `<capability>-flutter`); "no implementation" means the toolkit has none for that
+  framework — do not force another one. `<app>` is a name from `project.json` or the app directory.
+- Each app has its own profile and lock. Without `project.json`, use `--cwd <app>` as before.
 
 ## Installing
 
-1. `clouds-kit kit add <module> --dry-run` and read the whole plan: files, migrations, patches,
+1. `clouds-kit kit add <module|capability> [--target <app>] --dry-run` and read the whole plan: files, migrations, patches,
    dependencies, environment, warnings. Blockers are real incompatibilities — fix the project or
    pick another module; do not work around them.
-2. Apply without `--dry-run`. A failed step rolls back automatically.
+2. Apply without `--dry-run`. A failed step rolls back automatically. In a project, the change and
+   the project lock commit together under one journal at the project root.
 3. Follow the printed next steps. They are not optional.
 
 ## Ownership — what you may edit
@@ -52,7 +59,7 @@ business rules and boundaries. Never trade an application rule for toolkit conve
 
 ## Done means verified
 
-Run `clouds-kit doctor --verify`. It runs the verification profiles recorded for the starter and
+Run `clouds-kit doctor --verify` (in the app, or at the project root for every app). It runs the verification profiles recorded for the starter and
 every installed module and writes `.cloudstech/verification.json`. Report failures with their
 output. Then apply the application's own definition of done (its `AGENTS.md`).
 

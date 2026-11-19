@@ -318,3 +318,115 @@ export const catalog = z.object({
   packages: z.array(z.object({ name: z.string(), version: z.string(), artifact: z.string(), sha256: z.string().length(64) })),
 });
 export type Catalog = z.infer<typeof catalog>;
+
+// ─── Project level (multi-app repositories, ADR-0002) ─────────────────────────
+
+/** A pinned asset reference: `<id>@<exact version>`. Compositions never use ranges (ADR-0003). */
+export const assetRef = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]*@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "Pin an exact version: <id>@<x.y.z>");
+
+export const appRoles = ["backend", "web", "mobile"] as const;
+export const appRole = z.enum(appRoles);
+export type AppRole = z.infer<typeof appRole>;
+
+/** A path inside the project: relative, no `..`. */
+const projectPath = z
+  .string()
+  .min(1)
+  .refine(
+    (p) => !p.startsWith("/") && !/^[a-zA-Z]:/.test(p) && !p.split("/").includes("..") && p !== ".",
+    "Paths must be relative, below the project root, and stay inside it"
+  );
+const hash = z.string().regex(/^[0-9a-f]{64}$/);
+
+/**
+ * `.cloudstech/project.json` — the team's record of a multi-app project: which
+ * apps exist, their roles and frameworks, and how they connect. Team-owned;
+ * the toolkit writes it once (`project init` or a blueprint) and never edits
+ * it afterwards. Single-app repositories do not need one.
+ */
+export const projectManifest = z
+  .object({
+    schema: z.literal("cloudstech.project/v1"),
+    $comment: z.string().optional(),
+    name: id,
+    /** The blueprint the project was created from; null for adopted or hand-assembled projects. */
+    blueprint: assetRef.nullable().default(null),
+    apps: z.record(
+      id,
+      z
+        .object({
+          role: appRole,
+          path: projectPath,
+          framework: z.enum(frameworkIds),
+          devPort: z.number().int().min(1024).max(65535).optional(),
+        })
+        .strict()
+    ),
+    capabilities: z.array(id).default([]),
+    connections: z
+      .array(z.object({ from: id, to: id, contract: z.string(), auth: z.enum(["none", "bearer", "cookie", "app-defined"]) }).strict())
+      .default([]),
+    presets: z
+      .object({ ci: assetRef.nullable(), infra: assetRef.nullable() })
+      .strict()
+      .default({ ci: null, infra: null }),
+  })
+  .strict()
+  .superRefine((project, ctx) => {
+    const names = new Set(Object.keys(project.apps));
+    const paths = Object.values(project.apps).map((a) => a.path);
+    if (new Set(paths).size !== paths.length) ctx.addIssue({ code: "custom", path: ["apps"], message: "app paths must be unique" });
+    for (const [i, a] of paths.entries()) {
+      for (const b of paths.slice(i + 1)) {
+        if (a.startsWith(b + "/") || b.startsWith(a + "/")) ctx.addIssue({ code: "custom", path: ["apps"], message: `apps may not be nested: ${a}, ${b}` });
+      }
+    }
+    for (const [i, c] of project.connections.entries()) {
+      if (!names.has(c.from) || !names.has(c.to)) ctx.addIssue({ code: "custom", path: ["connections", i], message: "connections reference declared apps" });
+    }
+  });
+export type ProjectManifest = z.infer<typeof projectManifest>;
+
+const resolvedAsset = z.object({ id, version: semverText, sha256: hash }).strict();
+
+/**
+ * `.cloudstech/project.lock.json` — the toolkit's record of what it resolved
+ * and wrote at the project root. Toolkit-owned. It points to each app's
+ * `kit.lock.json` and never copies module versions or per-file records.
+ */
+export const projectLock = z
+  .object({
+    schema: z.literal("cloudstech.project-lock/v1"),
+    $comment: z.string().optional(),
+    toolkit: z.string(),
+    /** The catalog the last project-level operation resolved against; null when none was needed. */
+    catalog: z.object({ source: z.string(), ref: z.string().optional(), sha256: hash }).strict().nullable(),
+    blueprint: resolvedAsset.nullable(),
+    apps: z.record(
+      id,
+      z
+        .object({
+          path: projectPath,
+          framework: z.enum(frameworkIds),
+          starter: resolvedAsset.nullable(),
+          lock: projectPath,
+        })
+        .strict()
+    ),
+    presets: z.object({ ci: resolvedAsset.nullable(), infra: resolvedAsset.nullable() }).strict(),
+    /** Contract id → the backend app providing it, the apps consuming it, and the module each app pins. */
+    contracts: z.record(
+      z.string(),
+      z.object({ provider: id.nullable(), consumers: z.array(id), implementations: z.record(id, assetRef) }).strict()
+    ),
+    /** Root-level files only (workflows, infra, contracts map); app files are in each app's lock. */
+    files: z.array(z.object({ path: projectPath, sha256: hash, ownership: z.enum(["generated", "scaffold"]), source: assetRef }).strict()),
+    /** Steps that run after a file transaction commits (dependency installs) and did not finish. */
+    pending: z.array(z.object({ app: id.optional(), step: z.string(), reason: z.string() }).strict()).default([]),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict();
+export type ProjectLock = z.infer<typeof projectLock>;

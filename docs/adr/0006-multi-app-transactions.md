@@ -1,6 +1,6 @@
 # ADR-0006 — Multi-app operations: plan everything, one journal, installs after commit
 
-Status: Proposed · 2026-11-19
+Status: Accepted · 2026-11-19 · parts 2–3 (one project-root journal, both levels checked) implemented in M1 ([ADR-0012](0012-project-aware-app-commands.md)); parts 1 and 4 land with M3
 
 ## Context
 The journal gives each app atomicity and crash recovery (pilot stages D and F). A blueprint

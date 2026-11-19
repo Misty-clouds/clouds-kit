@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.project-lock/v1alpha1",
+  "schema": "cloudstech.project-lock/v1",
   "$comment": "ILLUSTRATIVE — lamat/.cloudstech/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today; module versions and per-file records for each app live in that app's .cloudstech/kit.lock.json.",
   "toolkit": "0.2.0",
   "catalog": { "source": "git+https://example.invalid/clouds-kit.git", "ref": "v0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },

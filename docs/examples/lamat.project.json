@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.project/v1alpha1",
+  "schema": "cloudstech.project/v1",
   "$comment": "ILLUSTRATIVE — what `clouds-kit create booking lamat --backend nestjs --web nextjs --mobile flutter --ci github-actions-standard --infra clouds-compose` would record in lamat/.cloudstech/project.json. Team-owned.",
   "name": "lamat",
   "blueprint": "booking@0.1.0",

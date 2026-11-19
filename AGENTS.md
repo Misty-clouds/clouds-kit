@@ -13,12 +13,14 @@ Where this file and a prompt disagree, ask. Don't guess.
 
 The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
-- Only **Works** commands exist: `create <starter>`, `kit list|info|add|upgrade|recover`,
-  `skills list|install`, `profile init|show`, `doctor`, `release`.
-- Blueprints, CI presets, infrastructure presets, `--target`, `project|app|ci|infra|dev` are **not
+- Only **Works** commands exist: `create <starter>`, `kit list|info|add|upgrade|recover` (with
+  `--target <app>` and capability names), `skills list|install`, `profile init|show`,
+  `project init|show|sync`, `doctor`, `release`.
+- Blueprints, CI presets, infrastructure presets, `create <blueprint>`, `app|ci|infra|dev` are **not
   implemented**. Never run them, tell a user they work, or write a skill that uses them.
 - `schema-draft.ts` and `compose-draft.ts` are tested **drafts**. No command may import them until
-  their milestone moves them into `schema.ts` (ROADMAP M1/M3/M6/M7).
+  their milestone moves them into `schema.ts` (ROADMAP M3/M6/M7). The project manifest and lock
+  moved to `schema.ts` as `v1` in M1.
 
 ## 1. Boundaries — do not cross
 
@@ -33,7 +35,7 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 | T7 | **Blueprints compose; they never contain functionality** ([ADR-0001](docs/adr/0001-asset-model.md)). | Booking or auth logic inside a blueprint, instead of a capability module. A blueprint that pins a range or an unreleased version. |
 | T8 | **Generation is not activation** ([ADR-0007](docs/adr/0007-ci-presets.md)). | Calling the GitHub API, setting secrets, creating environments, or enabling deploys from the toolkit. A deploy job without an approval-gated environment. |
 | T9 | **Secrets never get values.** | A secret with a default or dev value in a manifest, `.env.example`, workflow or example. |
-| T10 | **Never infer tenancy or presets.** | Guessing `tenancy.mode` from keywords. Selecting a CI or infrastructure preset the user did not choose. |
+| T10 | **Never infer tenancy or presets.** | Guessing `tenancy.mode` from keywords. Selecting a CI or infrastructure preset the user did not choose. Picking a module when several implement a capability for the same framework. |
 | T11 | **Illustrative assets stay out of releases.** | Putting `docs/examples/*` content in `blueprints/`, `presets/`, `capabilities/` or `releases/`, or releasing anything whose status is `illustrative` or `planned`. |
 
 ## 2. Changing an asset
@@ -57,6 +59,7 @@ pnpm typecheck && pnpm test                                    # engine scenario
 DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test
 pnpm release && pnpm release:check                             # immutable artifacts + catalog
 scripts/pilot.sh "$(mktemp -d)"                                # fresh-app proof through the CLI
+scripts/pilot-project.sh "$(mktemp -d)"                        # multi-app proof (engine changes)
 ```
 
 - **A module change** must also be proven in an existing application (`scripts/pilot-existing-chq.sh`),

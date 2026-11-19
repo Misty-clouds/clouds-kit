@@ -24,7 +24,7 @@ Each requirement has one home. Link to it rather than restating it.
 | --- | --- |
 | Rules and definition of done | [AGENTS.md](AGENTS.md) |
 | Asset model, flows, ownership, versioning, presets, CHQ boundary | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| File formats | Zod: `packages/kit/src/schema.ts` (works), `schema-draft.ts` (draft); summary in [docs/MANIFESTS.md](docs/MANIFESTS.md) |
+| File formats | Zod: `packages/kit/src/schema.ts` (works, including the project manifest and lock), `schema-draft.ts` (draft); summary in [docs/MANIFESTS.md](docs/MANIFESTS.md) |
 | Why a decision was made | [docs/adr/](docs/adr/README.md) |
 | What comes next, and when it counts as done | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | What has been proven | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
@@ -50,7 +50,7 @@ Every released asset has its own exact semver. `release` refuses to overwrite a 
 Always run these:
 
 ```bash
-pnpm typecheck && pnpm test          # engine scenarios, draft schemas/examples, capability tests
+pnpm typecheck && pnpm test          # engine and project scenarios, draft schemas/examples, capability tests
 pnpm release:check                   # catalog and released artifacts match source
 ```
 
@@ -59,6 +59,7 @@ Then, by change type:
 | Change | Also run |
 | --- | --- |
 | Engine, module, starter or skill | `pnpm release` (creates the new versions), then `scripts/pilot.sh "$(mktemp -d)"` |
+| Project level (`workspace.ts`, `--target`, journals) | `scripts/pilot-project.sh "$(mktemp -d)"` (NestJS + Next.js + Flutter; needs Flutter) |
 | Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test` (use a disposable database) |
 | Module that existing apps use | `scripts/pilot-existing-chq.sh` (a throwaway CHQ worktree and a disposable pgvector database) |
 | Flutter module | `flutter analyze` (zero new issues) and `flutter test` in a pilot app |

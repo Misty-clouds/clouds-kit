@@ -214,11 +214,12 @@ async function restore(root: string, data: JournalData): Promise<string[]> {
   return restored;
 }
 
-export async function assertNoJournal(root: string): Promise<void> {
+/** `where` names the journal's directory when it is not the one the user is working in. */
+export async function assertNoJournal(root: string, where?: string): Promise<void> {
   if (existsSync(join(root, JOURNAL_FILE))) {
     const data = journalSchema.parse(JSON.parse(await readFile(join(root, JOURNAL_FILE), "utf8")));
-    throw new KitError(`An earlier \`${data.command}\` (started ${data.startedAt}) did not finish.`, [
-      "Run `clouds-kit kit recover` to restore every file it touched, then retry.",
+    throw new KitError(`An earlier \`${data.command}\`${where ? ` in ${where}` : ""} (started ${data.startedAt}) did not finish.`, [
+      `Run \`clouds-kit kit recover\`${where ? ` (at the project root it restores every app)` : ""} to restore every file it touched, then retry.`,
     ]);
   }
 }

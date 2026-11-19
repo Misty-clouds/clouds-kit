@@ -1,12 +1,12 @@
 {
   "name": "@cloudstech/clouds-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clouds Kit CLI: starters, capability modules, agent skills, installation records and verification.",
   "license": "UNLICENSED",
   "private": true,
   "bin": { "clouds-kit": "dist/clouds-kit.cjs" },
   "scripts": {
-    "build": "esbuild src/cli.ts --bundle --platform=node --target=node20 --format=cjs --banner:js='#!/usr/bin/env node' --define:KIT_VERSION='\"0.1.0\"' --outfile=dist/clouds-kit.cjs && chmod +x dist/clouds-kit.cjs",
+    "build": "esbuild src/cli.ts --bundle --platform=node --target=node20 --format=cjs --banner:js='#!/usr/bin/env node' --define:KIT_VERSION='\"0.2.0\"' --outfile=dist/clouds-kit.cjs && chmod +x dist/clouds-kit.cjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/*.test.ts"
   },

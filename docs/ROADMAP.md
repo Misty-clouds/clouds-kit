@@ -23,7 +23,7 @@ Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable arti
 
 ---
 
-## M0 — Documented foundation · **Done (this change)**
+## M0 — Documented foundation · **Done**
 
 - [x] Architecture, manifests, ADRs, roadmap, contributor and agent instructions describe the direction.
   Every command and asset is labelled works, draft, proposed or future.
@@ -33,26 +33,33 @@ Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable arti
 - [x] Illustrative examples validate against the drafts. The five `create` variants from the brief
   resolve as documented. No illustrative id appears in the release catalog (`schema-draft.test.ts`).
 
-## M1 — Project records and app targeting
+## M1 — Project records and app targeting · **Done** (toolkit 0.2.0, [ADR-0012](adr/0012-project-aware-app-commands.md))
 
-- `.cloudstech/project.json` and `project.lock.json` move to `schema.ts` as `v1`.
-- `clouds-kit project init` adopts an existing multi-app repository. It writes `project.json` for
-  review and infers nothing about tenancy.
-- `--target <app name|path>` on `kit add|upgrade|info`. `skills install --target` is renamed to
+- [x] `.cloudstech/project.json` and `project.lock.json` moved to `schema.ts` as `v1`.
+- [x] `clouds-kit project init` adopts an existing multi-app repository. It discovers apps by
+  framework (or takes `--app name=path`), writes `project.json` for review, and infers nothing about
+  tenancy. `project show` and `project sync` were added.
+- [x] `--target <app name|path>` on `kit add|upgrade|info`. `skills install --target` is renamed to
   `--dir`, with a deprecation warning.
-- `kit add <capability>` resolves to the target's framework module. It is a blocker when none matches,
-  and needs `--module` when several do.
-- Project-root journal (ADR-0006). Commands refuse while a journal exists at either level, and
+- [x] `kit add <capability>` resolves to the target's framework module. It is a blocker when none
+  matches, and needs `--module` when several do. `kit upgrade <capability>` resolves to the
+  installed module.
+- [x] Project-root journal (ADR-0006). Commands refuse while a journal exists at either level, and
   `kit recover` at the root restores.
-- `doctor` at the root reconciles project and app locks.
+- [x] `doctor` at the root reconciles project and app locks, and `--verify` verifies every app.
 
-**Acceptance:**
-1. In a throwaway copy of the pilot's fresh-app layout (`apps/api` NestJS, `apps/web` Next.js,
-   `apps/mobile` Flutter), `project init` and then `kit add documents --target <each app>` install the
-   NestJS, Next.js and Flutter modules respectively, and `doctor --verify` passes at the root.
-2. `kit add documents --target apps/api` repeated is a no-op. Injected failure and crash scenarios
-   (pilot stage D) pass at the project root.
-3. All existing pilot stages A–H still pass unchanged.
+**Acceptance** (proof: [VERIFICATION.md](VERIFICATION.md#m1--project-records-and-app-targeting-november-19-2026)):
+1. [x] In a throwaway three-app layout (`apps/api` NestJS, `apps/web` Next.js, `apps/mobile`
+   Flutter), `project init` and then `kit add documents --target <each app>` install the NestJS,
+   Next.js and Flutter modules respectively, and `doctor --verify` passes at the root
+   (`scripts/pilot-project.sh` P1–P3).
+2. [x] `kit add documents --target apps/api` repeated is a no-op. Injected failure and crash scenarios
+   (pilot stage D) pass at the project root (P4–P5).
+3. [x] All existing pilot stages A–H still pass unchanged (`scripts/pilot.sh`).
+
+**Deferred by design:** interactive prompts on ambiguity (M3, with `create` prompting), and
+provides/consumes in module manifests (ADR-0010). Until then, the contract map treats the backend app
+as the provider.
 
 ## M2 — Framework starters for composition
 
