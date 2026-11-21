@@ -1,23 +1,54 @@
 {
   "schema": "cloudstech.starter/v1",
   "id": "nestjs-api",
-  "version": "0.1.0",
-  "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test) ready for toolkit modules.",
-  "framework": { "id": "nestjs", "version": "11" },
-  "runtime": { "node": ">=22" },
-  "renames": { "gitignore": ".gitignore" },
+  "version": "0.3.0",
+  "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test): typed env config, CORS from env, port from the profile, dependency-free watch mode.",
+  "framework": {
+    "id": "nestjs",
+    "version": "11"
+  },
+  "runtime": {
+    "node": ">=22"
+  },
+  "renames": {
+    "gitignore": ".gitignore",
+    "env.example": ".env.example"
+  },
   "profile": {
     "schema": "cloudstech.profile/v1",
     "name": "{{app.name}}",
-    "tenancy": { "mode": "single", "ownerKey": "owner" },
-    "persistence": { "engine": "memory" },
-    "paths": { "nestModules": "src", "nestAppModule": "src/app.module.ts", "webLib": "lib", "flutterLib": "lib", "flutterTest": "test" },
-    "design": { "skill": null, "guidelines": [] },
-    "instructions": ["AGENTS.md"]
+    "tenancy": {
+      "mode": "single",
+      "ownerKey": "owner"
+    },
+    "persistence": {
+      "engine": "memory"
+    },
+    "paths": {
+      "nestModules": "src",
+      "nestAppModule": "src/app.module.ts",
+      "webLib": "lib",
+      "flutterLib": "lib",
+      "flutterTest": "test"
+    },
+    "design": {
+      "skill": null,
+      "guidelines": []
+    },
+    "instructions": [
+      "AGENTS.md"
+    ],
+    "server": {
+      "port": 3000,
+      "corsOriginsEnv": "CORS_ORIGINS"
+    }
   },
-  "verify": ["node-typescript"],
+  "verify": [
+    "node-typescript"
+  ],
   "nextSteps": [
     "Review .cloudstech/profile.json — tenancy and persistence drive how modules are generated.",
-    "Add capabilities with `clouds-kit kit add <module>`; list them with `clouds-kit kit list`."
+    "Copy .env.example to .env (read by `npm run dev`); set {{profile.server.corsOriginsEnv}} to your web app origin when a browser calls this API.",
+    "Add capabilities with `clouds-kit kit add <capability>`; list them with `clouds-kit kit list`."
   ]
 }

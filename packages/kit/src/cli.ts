@@ -1,4 +1,8 @@
 import { relative, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { createFromBlueprint, describeBlueprintPlan, installProject, type Prompter } from "./blueprint";
+import { planDev, runDev } from "./dev";
+import type { AppRole } from "./schema";
 import { openCatalog, resolveModule, resolveStarter, type OpenCatalog } from "./catalog";
 import { createFromStarter, doctor, initProfile, installSkills } from "./commands";
 import { applyInstall, describePlan, planInstall } from "./install";
@@ -24,6 +28,10 @@ import {
 const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
 
   create <starter> <dir> [--version <range>] [--set path=value]… [--pm pnpm|npm] [--no-install]
+  create <blueprint> <name> [--backend <fw|none>] [--web <fw|none>] [--mobile <fw|none>] [--yes]
+         [--with <capability>]… [--without <capability>]… [--dir <dir>] [--set [app:]path=value]…
+         [--no-examples] [--pm npm|pnpm] [--no-install] [--dry-run] [--json] [--dev]
+  dev [--only app,app] [--print]          (at a project root: each app's own dev command, wired)
   kit list [--json]
   kit info <module|capability|starter> [--target <app>] [--version <range>] [--json]
   kit add <module|capability>[@<range>] [--target <app>] [--module <id>] [--set option=value]… [--dry-run] [--no-install] [--json]
@@ -34,7 +42,7 @@ const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
   profile init [--set path=value]… [--force]
   profile show
   project init [--name <name>] [--app name=path]… [--force]
-  project show | project sync
+  project show | project sync | project install [--all]
   doctor [--verify] [--json]             (at a project root: every app, and the project records)
   release [--check]                      (toolkit maintainers, from the toolkit root)
 
@@ -47,6 +55,7 @@ interface Args {
   flags: Map<string, string | true>;
   sets: Record<string, string>;
   apps: string[];
+  lists: Map<string, string[]>;
 }
 
 function parse(argv: string[]): Args {
@@ -54,7 +63,9 @@ function parse(argv: string[]): Args {
   const flags = new Map<string, string | true>();
   const sets: Record<string, string> = {};
   const apps: string[] = [];
-  const valued = new Set(["--cwd", "--catalog", "--version", "--to", "--pm", "--target", "--dir", "--module", "--name", "--set", "--app"]);
+  const lists = new Map<string, string[]>();
+  const valued = new Set(["--cwd", "--catalog", "--version", "--to", "--pm", "--target", "--dir", "--module", "--name", "--set", "--app", "--backend", "--web", "--mobile", "--only"]);
+  const repeated = new Set(["--with", "--without"]);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (!arg.startsWith("--")) {
@@ -75,6 +86,12 @@ function parse(argv: string[]): Args {
       apps.push(value);
       continue;
     }
+    if (repeated.has(name!)) {
+      const value = inline ?? argv[++i];
+      if (!value || value.startsWith("--")) throw new KitError(`${name} expects a capability id`);
+      lists.set(name!, [...(lists.get(name!) ?? []), ...value.split(",").filter(Boolean)]);
+      continue;
+    }
     if (valued.has(name!)) {
       // A bare `--version` (no range after it) asks for the toolkit's own version.
       if (name === "--version" && inline === undefined && (argv[i + 1] === undefined || argv[i + 1]!.startsWith("--"))) {
@@ -86,7 +103,7 @@ function parse(argv: string[]): Args {
       flags.set(name!, value);
     } else flags.set(name!, true);
   }
-  return { positional, flags, sets, apps };
+  return { positional, flags, sets, apps, lists };
 }
 
 // A closed stdout (e.g. `| head`) must never abort an operation half-way.
@@ -166,9 +183,63 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === "create") {
     const [starter, dir] = [sub, rest[0]];
-    if (!starter || !dir) throw new KitError("Usage: create <starter> <dir>");
+    if (!starter || !dir) throw new KitError("Usage: create <starter> <dir> | create <blueprint> <name>");
+    const open = await catalog();
+    if (open.catalog.blueprints.some((b) => b.id === starter)) {
+      const roles: Partial<Record<AppRole, string>> = {};
+      for (const role of ["backend", "web", "mobile"] as const) {
+        const value = str(args, `--${role}`);
+        if (value !== undefined) roles[role] = value;
+      }
+      const interactive = !json && process.stdin.isTTY === true && process.stdout.isTTY === true;
+      const rl = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : undefined;
+      const prompter: Prompter | undefined = rl ? { ask: (q) => rl.question(q) } : undefined;
+      const dryRun = flag(args, "--dry-run") === true;
+      let result;
+      try {
+        result = await createFromBlueprint({
+          open,
+          blueprint: starter,
+          version: str(args, "--version"),
+          name: dir,
+          dir: resolve(cwd, str(args, "--dir") ?? dir),
+          selection: { roles, with: args.lists.get("--with") ?? [], without: args.lists.get("--without") ?? [], yes: flag(args, "--yes") === true },
+          sets: args.sets,
+          examples: flag(args, "--no-examples") !== true,
+          packageManager: str(args, "--pm"),
+          install: flag(args, "--no-install") !== true && !dryRun,
+          dryRun,
+          prompter,
+          log: json ? () => {} : out,
+        });
+      } finally {
+        rl?.close();
+      }
+      if (json) {
+        out(JSON.stringify(result, null, 2));
+        return 0;
+      }
+      if (dryRun) {
+        for (const line of describeBlueprintPlan(result.plan)) out(line);
+        out("\nDry run: nothing was written.");
+        return 0;
+      }
+      const where = relative(process.cwd(), result.plan.root) || ".";
+      out(`\nCreated ${result.plan.name} (${result.plan.writes} files, ${result.plan.apps.map((a) => `${a.name}: ${a.framework}`).join(", ")}).`);
+      for (const p of result.pending) out(`  ! pending in ${p.app}: ${p.step} — ${p.reason}`);
+      out("Next steps:");
+      for (const step of [...result.plan.nextSteps, `Prove it: clouds-kit doctor --verify --cwd ${where}`]) out(`  • ${step}`);
+      if (flag(args, "--dev") === true) {
+        if (result.pending.length) throw new KitError("Not starting dev processes: install steps are pending", ["Run `clouds-kit project install`, then `clouds-kit dev`."]);
+        const manifest = await readProjectManifest(result.plan.root);
+        const plan = await planDev(result.plan.root, manifest);
+        for (const note of plan.notes) out(`  • ${note}`);
+        return runDev(plan.processes, out);
+      }
+      return 0;
+    }
     const result = await createFromStarter({
-      open: await catalog(),
+      open,
       starter,
       version: str(args, "--version"),
       dir: resolve(cwd, dir),
@@ -223,13 +294,36 @@ async function main(argv: string[]): Promise<number> {
       if (!lock) out("no project.lock.json — run `clouds-kit project sync`");
       return 0;
     }
+    if (sub === "install") {
+      const remaining = await installProject(ws, flag(args, "--all") === true, out);
+      return remaining.length ? 1 : 0;
+    }
     if (sub === "sync") {
       const open = await catalog().catch(() => undefined);
       if (!open) out("! catalog unavailable: app records refresh, the recorded contract map is kept");
       await syncProject(ws, open, out);
       return 0;
     }
-    throw new KitError("Usage: project init|show|sync");
+    throw new KitError("Usage: project init|show|sync|install");
+  }
+
+  if (command === "dev") {
+    const ws = findWorkspaceRoot(cwd);
+    if (!ws) throw new KitError("No .cloudstech/project.json here or above", ["clouds-kit dev runs at a project root (created from a blueprint or adopted with `project init`)."]);
+    const manifest = await readProjectManifest(ws);
+    const only = str(args, "--only")?.split(",").filter(Boolean);
+    const plan = await planDev(ws, manifest, only);
+    if (json || flag(args, "--print") === true) {
+      if (json) out(JSON.stringify(plan, null, 2));
+      else {
+        for (const p of plan.processes) out(`${p.app}: (cd ${relative(cwd, p.cwd) || "."} && ${Object.entries(p.env).map(([k, v]) => `${k}=${v} `).join("")}${p.argv.join(" ")})`);
+        for (const note of plan.notes) out(`  • ${note}`);
+      }
+      return 0;
+    }
+    for (const note of plan.notes) out(`  • ${note}`);
+    if (!plan.processes.length) throw new KitError("Nothing to start");
+    return runDev(plan.processes, out);
   }
 
   if (command === "doctor") {

@@ -1,0 +1,25 @@
+{
+  "schema": "cloudstech.starter/v1",
+  "id": "flutter-app",
+  "version": "0.1.0",
+  "summary": "Minimal native Flutter app (Dart 3.8+, flutter_lints, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
+  "framework": { "id": "flutter", "version": "3" },
+  "runtime": { "dart": ">=3.8.0 <4.0.0" },
+  "renames": { "gitignore": ".gitignore" },
+  "profile": {
+    "schema": "cloudstech.profile/v1",
+    "name": "{{app.name}}",
+    "tenancy": { "mode": "single", "ownerKey": "owner" },
+    "persistence": { "engine": "none" },
+    "paths": { "nestModules": "src", "nestAppModule": "src/app.module.ts", "webLib": "lib", "flutterLib": "lib", "flutterTest": "test" },
+    "flutter": { "package": "{{app.dartName}}", "stateManagement": "none", "apiBaseDefine": "API_BASE_URL" },
+    "design": { "skill": null, "guidelines": [] },
+    "instructions": ["AGENTS.md"]
+  },
+  "verify": ["flutter"],
+  "nextSteps": [
+    "Add platform runners when you need them: `flutter create --platforms=ios,android .` (keeps existing files).",
+    "Run against your API: `flutter run --dart-define={{profile.flutter.apiBaseDefine}}=http://localhost:3000`.",
+    "Add capabilities with `clouds-kit kit add <capability>`; build screens with your own design system."
+  ]
+}

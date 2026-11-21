@@ -17,7 +17,7 @@ import {
   readProfile,
   writeLock,
 } from "./project";
-import { lockFile, projectProfile, type ProjectProfile } from "./schema";
+import { lockFile, projectProfile, type LockFile, type ProjectProfile, type StarterManifest } from "./schema";
 import { render } from "./template";
 import { runVerification } from "./verify";
 import { KitError, findUp, resolveInside, setPath, sha256, stableJson, toPosix, toolkitVersion } from "./util";
@@ -56,6 +56,92 @@ function validProfile(raw: unknown): ProjectProfile {
 
 // ─── create ───────────────────────────────────────────────────────────────────
 
+/** Merge plain objects recursively; arrays and scalars in `source` replace. */
+export function mergeDeep(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
+  for (const [key, value] of Object.entries(source)) {
+    const current = target[key];
+    if (value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current)) {
+      mergeDeep(current as Record<string, unknown>, value as Record<string, unknown>);
+    } else target[key] = structuredClone(value);
+  }
+  return target;
+}
+
+export function appNameFromDir(dir: string): string {
+  return resolve(dir).split(/[\\/]/).pop()!.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
+}
+
+export interface RenderedStarter {
+  manifest: StarterManifest;
+  entry: { version: string; artifact: string; sha256: string };
+  /** Path relative to the app → content, in artifact order. */
+  files: [string, string][];
+  profile: ProjectProfile;
+  lock: LockFile;
+  nextSteps: string[];
+}
+
+/**
+ * Render a starter in memory: profile = starter profile ← `profile` overrides ← `--set` values,
+ * validated, then every file rendered with that final profile. Nothing is written.
+ */
+export async function renderStarter(input: {
+  open: OpenCatalog;
+  starter: string;
+  version?: string;
+  name: string;
+  profile?: Record<string, unknown>;
+  sets: Record<string, string>;
+}): Promise<RenderedStarter> {
+  const { manifest, artifact, entry } = await resolveStarter(input.open, input.starter, input.version);
+  const { name } = input;
+  const context = { app: { name, dartName: name.replace(/-/g, "_") }, starter: { id: manifest.id, version: manifest.version } };
+  const profile = structuredClone(manifest.profile) as Record<string, unknown>;
+  profile.name = name;
+  if (input.profile) mergeDeep(profile, input.profile);
+  applySets(profile, input.sets);
+  const validated = validProfile(JSON.parse(render(JSON.stringify(profile), context, "starter profile")));
+  // Files see the final profile, so `--set server.port=4000` at creation reaches the generated code.
+  const fileContext = { ...context, profile: validated };
+  const files: [string, string][] = [];
+  for (const [source, content] of Object.entries(artifact.files)) {
+    const renamed = manifest.renames[source] ?? source;
+    files.push([render(renamed, fileContext, `starter path ${source}`), render(content, fileContext, `${manifest.id}/${source}`)]);
+  }
+  const lock = lockFile.parse({
+    schema: "cloudstech.lock/v1",
+    toolkit: toolkitVersion,
+    starter: { id: manifest.id, version: manifest.version, sha256: entry.sha256, createdAt: new Date().toISOString(), verify: manifest.verify },
+  });
+  const nextSteps = manifest.nextSteps.map((step) => render(step, fileContext, "next step"));
+  return { manifest: manifest as StarterManifest, entry, files, profile: validated, lock, nextSteps };
+}
+
+/** Install an app's dependencies after its files are committed. Throws a KitError naming the command. */
+export async function installAppDependencies(root: string, packageManager: string | undefined, log: Log): Promise<string | undefined> {
+  if (existsSync(join(root, "package.json"))) {
+    const pm = packageManager ?? "npm";
+    log(`Installing dependencies with ${pm} in ${root}…`);
+    try {
+      await execFileAsync(pm, ["install"], { cwd: root, timeout: 600_000, maxBuffer: 32 * 1024 * 1024 });
+    } catch (error) {
+      const e = error as { stderr?: string; message: string };
+      throw new KitError(`${pm} install failed`, (e.stderr ?? e.message).trim().split("\n").slice(-10));
+    }
+    return `${pm} install`;
+  }
+  if (existsSync(join(root, "pubspec.yaml"))) {
+    log(`Fetching Dart packages in ${root}…`);
+    try {
+      await execFileAsync("flutter", ["pub", "get"], { cwd: root, timeout: 600_000 });
+    } catch (error) {
+      throw new KitError("flutter pub get failed", [(error as Error).message.split("\n")[0]!]);
+    }
+    return "flutter pub get";
+  }
+  return undefined;
+}
+
 export async function createFromStarter(input: {
   open: OpenCatalog;
   starter: string;
@@ -66,35 +152,21 @@ export async function createFromStarter(input: {
   install: boolean;
   log: Log;
 }): Promise<{ root: string; files: string[] }> {
-  const { manifest, artifact, entry } = await resolveStarter(input.open, input.starter, input.version);
   const root = resolve(input.dir);
   if (existsSync(root) && (await readdir(root)).length) throw new KitError(`${root} exists and is not empty`);
-  const name = root.split(/[\\/]/).pop()!.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
-  const context = { app: { name, dartName: name.replace(/-/g, "_") }, starter: { id: manifest.id, version: manifest.version } };
-
-  const profile = structuredClone(manifest.profile) as Record<string, unknown>;
-  profile.name = name;
-  applySets(profile, input.sets);
-  const validated = validProfile(JSON.parse(render(JSON.stringify(profile), context, "starter profile")));
+  const rendered = await renderStarter({ open: input.open, starter: input.starter, version: input.version, name: appNameFromDir(root), sets: input.sets });
 
   const createdRoot = !existsSync(root);
   await mkdir(root, { recursive: true });
-  const journal = await Journal.begin(root, `create ${manifest.id}@${manifest.version}`);
+  const journal = await Journal.begin(root, `create ${rendered.manifest.id}@${rendered.manifest.version}`);
   const written: string[] = [];
   try {
-    for (const [source, content] of Object.entries(artifact.files)) {
-      const renamed = manifest.renames[source] ?? source;
-      const path = render(renamed, context, `starter path ${source}`);
-      await journal.write(resolveInside(root, path, root), render(content, context, `${manifest.id}/${source}`));
+    for (const [path, content] of rendered.files) {
+      await journal.write(resolveInside(root, path, root), content);
       written.push(path);
     }
-    await journal.write(join(root, PROFILE_FILE), stableJson(validated));
-    const lock = lockFile.parse({
-      schema: "cloudstech.lock/v1",
-      toolkit: toolkitVersion,
-      starter: { id: manifest.id, version: manifest.version, sha256: entry.sha256, createdAt: new Date().toISOString(), verify: manifest.verify },
-    });
-    await writeLock(journal, root, lock);
+    await journal.write(join(root, PROFILE_FILE), stableJson(rendered.profile));
+    await writeLock(journal, root, rendered.lock);
     await journal.commit();
   } catch (error) {
     await journal.rollback();
@@ -102,23 +174,15 @@ export async function createFromStarter(input: {
     throw error;
   }
 
-  if (input.install && existsSync(join(root, "package.json"))) {
-    const pm = input.packageManager ?? "npm";
-    input.log(`Installing dependencies with ${pm}…`);
+  if (input.install) {
     try {
-      await execFileAsync(pm, ["install"], { cwd: root, timeout: 600_000, maxBuffer: 32 * 1024 * 1024 });
+      await installAppDependencies(root, input.packageManager, input.log);
     } catch (error) {
-      const e = error as { stderr?: string; message: string };
-      throw new KitError(`Created ${root}, but ${pm} install failed. Fix the cause and run \`${pm} install\` there.`, (e.stderr ?? e.message).trim().split("\n").slice(-10));
+      const e = error as KitError;
+      throw new KitError(`Created ${root}, but ${e.message}. Fix the cause and re-run it there.`, e.details);
     }
   }
-  if (input.install && existsSync(join(root, "pubspec.yaml"))) {
-    input.log("Fetching Dart packages…");
-    await execFileAsync("flutter", ["pub", "get"], { cwd: root, timeout: 600_000 }).catch((error: Error) => {
-      throw new KitError(`Created ${root}, but flutter pub get failed`, [error.message.split("\n")[0]!]);
-    });
-  }
-  for (const step of manifest.nextSteps) input.log(`  • ${step}`);
+  for (const step of rendered.nextSteps) input.log(`  • ${step}`);
   return { root, files: written };
 }
 

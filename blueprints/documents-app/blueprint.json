@@ -1,0 +1,102 @@
+{
+  "schema": "cloudstech.blueprint/v1",
+  "id": "documents-app",
+  "version": "0.1.0",
+  "status": "pilot",
+  "summary": "Proof blueprint (M3): a NestJS API with private document storage, plus a Next.js web client and/or a Flutter mobile client.",
+  "apps": {
+    "api": {
+      "role": "backend",
+      "path": "apps/api",
+      "required": true,
+      "default": "nestjs",
+      "choices": [
+        {
+          "framework": "nestjs",
+          "status": "pilot",
+          "starter": "nestjs-api@0.3.0",
+          "profile": { "persistence": { "engine": "memory" }, "server": { "corsOriginsEnv": "CORS_ORIGINS" } },
+          "modules": { "documents": "documents-nestjs@0.2.0" },
+          "devPort": 3000
+        }
+      ]
+    },
+    "web": {
+      "role": "web",
+      "path": "apps/web",
+      "required": false,
+      "default": "nextjs",
+      "choices": [
+        {
+          "framework": "nextjs",
+          "status": "pilot",
+          "starter": "nextjs-web@0.1.0",
+          "modules": { "documents": "documents-next@0.1.0" },
+          "examples": [
+            {
+              "id": "documents-page",
+              "summary": "Unbranded /documents page listing documents through the generated hooks.",
+              "default": true,
+              "files": [{ "source": "web/documents-page.tsx", "target": "app/documents/page.tsx" }]
+            }
+          ],
+          "devPort": 3001
+        }
+      ]
+    },
+    "mobile": {
+      "role": "mobile",
+      "path": "apps/mobile",
+      "required": false,
+      "default": "flutter",
+      "choices": [
+        {
+          "framework": "flutter",
+          "status": "pilot",
+          "starter": "flutter-app@0.1.0",
+          "modules": { "documents": "documents-flutter@0.1.1" },
+          "examples": [
+            {
+              "id": "documents-screen",
+              "summary": "Unbranded documents list screen, a dart:io bearer transport, and a widget test.",
+              "default": true,
+              "files": [
+                { "source": "mobile/http_documents_transport.dart", "target": "lib/documents/http_documents_transport.dart" },
+                { "source": "mobile/documents_screen.dart", "target": "lib/documents/documents_screen.dart" },
+                { "source": "mobile/documents_screen_test.dart", "target": "test/documents_screen_test.dart" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "documents",
+      "required": true,
+      "contract": "documents.http/v1",
+      "roles": ["backend", "web", "mobile"],
+      "description": "Private file storage: two-phase signed uploads, scoped listing, signed downloads, soft delete."
+    }
+  ],
+  "assertions": [
+    { "when": "apps.web=none", "check": "apps.mobile!=none", "message": "Select at least one client: --web nextjs or --mobile flutter." }
+  ],
+  "connections": [
+    { "from": "web", "to": "api", "contract": "documents.http/v1", "auth": "cookie" },
+    { "from": "mobile", "to": "api", "contract": "documents.http/v1", "auth": "bearer" }
+  ],
+  "files": [
+    { "source": "README.md", "target": "README.md", "ownership": "scaffold" },
+    { "source": "gitignore", "target": ".gitignore", "ownership": "scaffold" }
+  ],
+  "verify": [
+    { "kind": "app-profiles", "description": "doctor --verify in every generated app (node-typescript, flutter)." },
+    { "kind": "contract-compatibility", "description": "The API and every client pin modules of the same contract major (documents.http/v1)." }
+  ],
+  "nextSteps": [
+    "Run it: `clouds-kit dev` starts the API{{#if apps.web.present=true}} and the web app{{/if}} with the connections wired.",
+    "Before real uploads: set the DOCUMENTS_S3_* variables in apps/api/.env (bucket-scoped credentials) and adapt apps/api/src/documents/documents.scope.ts to your auth; until then the API answers 401."
+  ]
+}

@@ -213,10 +213,24 @@ export const projectProfile = z
       })
       .strict()
       .optional(),
+    /**
+     * How the app serves HTTP (added in toolkit 0.3.0, M2). Starters render `port` as the default
+     * and read CORS origins from `corsOriginsEnv`; blueprints set both when wiring apps together.
+     */
+    server: z
+      .object({
+        // Coerced: `--set server.port=4000` arrives as a string.
+        port: z.coerce.number().int().min(1).max(65535),
+        corsOriginsEnv: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+      })
+      .strict()
+      .optional(),
     flutter: z
       .object({
         package: z.string(),
         stateManagement: z.enum(["riverpod", "none"]).default("none"),
+        /** The --dart-define that carries the API base URL (added in 0.3.0, M2). */
+        apiBaseDefine: z.string().regex(/^[A-Z][A-Z0-9_]*$/).default("API_BASE_URL"),
       })
       .strict()
       .optional(),
@@ -279,7 +293,7 @@ export type ModuleLock = LockFile["modules"][string];
 
 export const artifact = z.object({
   schema: z.literal("cloudstech.artifact/v1"),
-  kind: z.enum(["module", "starter", "skill"]),
+  kind: z.enum(["module", "starter", "skill", "blueprint"]),
   id: z.string(),
   version: z.string(),
   manifest: z.unknown(),
@@ -290,8 +304,9 @@ export type Artifact = z.infer<typeof artifact>;
 
 const versionEntry = z.object({ version: z.string(), artifact: z.string(), sha256: z.string().length(64) });
 
+/** v2 (toolkit 0.4.0, M3) adds blueprints; v1 catalogs are still read, with no blueprints. */
 export const catalog = z.object({
-  schema: z.literal("cloudstech.catalog/v1"),
+  schema: z.enum(["cloudstech.catalog/v1", "cloudstech.catalog/v2"]),
   capabilities: z.array(
     z.object({ id: z.string(), summary: z.string(), contract: z.string(), status: z.string(), modules: z.array(z.string()) })
   ),
@@ -316,6 +331,9 @@ export const catalog = z.object({
     z.object({ id: z.string(), summary: z.string(), frameworks: z.array(z.string()), versions: z.array(versionEntry) })
   ),
   packages: z.array(z.object({ name: z.string(), version: z.string(), artifact: z.string(), sha256: z.string().length(64) })),
+  blueprints: z
+    .array(z.object({ id: z.string(), summary: z.string(), status: z.string(), apps: z.array(z.string()), versions: z.array(versionEntry) }))
+    .default([]),
 });
 export type Catalog = z.infer<typeof catalog>;
 
@@ -421,8 +439,11 @@ export const projectLock = z
       z.string(),
       z.object({ provider: id.nullable(), consumers: z.array(id), implementations: z.record(id, assetRef) }).strict()
     ),
-    /** Root-level files only (workflows, infra, contracts map); app files are in each app's lock. */
-    files: z.array(z.object({ path: projectPath, sha256: hash, ownership: z.enum(["generated", "scaffold"]), source: assetRef }).strict()),
+    /**
+     * Files written at the project level: root files (README, contracts map; later workflows and infra)
+     * and blueprint example files inside apps. Module files stay in each app's own lock.
+     */
+    files: z.array(z.object({ path: projectPath, sha256: hash, ownership: z.enum(["generated", "scaffold", "example"]), source: assetRef }).strict()),
     /** Steps that run after a file transaction commits (dependency installs) and did not finish. */
     pending: z.array(z.object({ app: id.optional(), step: z.string(), reason: z.string() }).strict()).default([]),
     createdAt: z.string(),
@@ -430,3 +451,148 @@ export const projectLock = z
   })
   .strict();
 export type ProjectLock = z.infer<typeof projectLock>;
+
+// ─── Blueprint (M3, ADR-0003, ADR-0004, ADR-0006) ─────────────────────────────
+
+/**
+ * Lifecycle of a blueprint or of one framework choice inside it. Only `pilot`, `stable` and
+ * `deprecated` can be released; `illustrative` and `planned` stay documentation (ADR-0003).
+ */
+export const lifecycle = z.enum(["illustrative", "planned", "pilot", "stable", "deprecated"]);
+export const RELEASABLE = new Set(["pilot", "stable", "deprecated"]);
+
+const blueprintFile = z
+  .object({
+    /** Under the blueprint's files/ folder. Rendered with the project, app and profile context. */
+    source: relPath,
+    target: projectPath,
+    /** Condition over the template context, e.g. `apps.web.present=true`. */
+    when: z.string().optional(),
+  })
+  .strict();
+
+const blueprintChoice = z
+  .object({
+    framework: z.enum(frameworkIds),
+    status: lifecycle,
+    starter: assetRef,
+    /** Profile values merged over the starter's profile. */
+    profile: z.record(z.string(), z.unknown()).default({}),
+    /** Capability id → the pinned module implementing it for this framework. */
+    modules: z.record(id, assetRef).default({}),
+    /** App-owned starter screens (ownership `example`, ADR-0005). Targets are relative to the app. */
+    examples: z
+      .array(z.object({ id, summary: z.string(), default: z.boolean(), files: z.array(blueprintFile).min(1) }).strict())
+      .default([]),
+    /** Local development port; becomes `profile.server.port`. */
+    devPort: z.number().int().min(1024).max(65535).optional(),
+  })
+  .strict();
+
+export const blueprintManifest = z
+  .object({
+    schema: z.literal("cloudstech.blueprint/v1"),
+    $comment: z.string().optional(),
+    id,
+    version: semverText,
+    status: lifecycle,
+    summary: z.string().min(1),
+    apps: z.record(
+      id,
+      z
+        .object({
+          role: appRole,
+          path: projectPath,
+          required: z.boolean(),
+          default: z.union([z.enum(frameworkIds), z.literal("none")]),
+          choices: z.array(blueprintChoice).min(1),
+        })
+        .strict()
+    ),
+    capabilities: z
+      .array(
+        z
+          .object({
+            id,
+            required: z.boolean(),
+            default: z.boolean().optional(),
+            contract: z.string().optional(),
+            roles: z.array(appRole).min(1),
+            description: z.string(),
+          })
+          .strict()
+      )
+      .default([]),
+    assertions: z.array(z.object({ when: z.string().optional(), check: z.string(), message: z.string() }).strict()).default([]),
+    connections: z
+      .array(z.object({ from: id, to: id, contract: z.string(), auth: z.enum(["none", "bearer", "cookie", "app-defined"]) }).strict())
+      .default([]),
+    /** Variables documented in an app's `.env.example`. Secrets never carry a value. */
+    environment: z
+      .array(
+        z
+          .object({
+            app: id,
+            name: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
+            required: z.boolean(),
+            secret: z.boolean(),
+            description: z.string(),
+            devValue: z.string().optional(),
+          })
+          .strict()
+      )
+      .default([]),
+    presets: z
+      .object({ ci: z.array(assetRef).default([]), infra: z.array(assetRef).default([]) })
+      .strict()
+      .default({ ci: [], infra: [] }),
+    /** Project-root files (README, .gitignore), rendered once. */
+    files: z.array(blueprintFile.extend({ ownership: z.enum(["generated", "scaffold"]) }).strict()).default([]),
+    verify: z
+      .array(z.object({ kind: z.enum(["app-profiles", "contract-compatibility"]), description: z.string() }).strict())
+      .min(1),
+    nextSteps: z.array(z.string()).default([]),
+  })
+  .strict()
+  .superRefine((bp, ctx) => {
+    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
+    const roles = Object.values(bp.apps).map((a) => a.role);
+    if (new Set(roles).size !== roles.length) issue(["apps"], "at most one app per role (role flags select apps)");
+    const capIds = new Set(bp.capabilities.map((c) => c.id));
+    for (const [name, app] of Object.entries(bp.apps)) {
+      const frameworks = app.choices.map((c) => c.framework);
+      if (new Set(frameworks).size !== frameworks.length) issue(["apps", name, "choices"], "each framework may appear once per app");
+      if (app.default === "none" && app.required) issue(["apps", name, "default"], "a required app cannot default to none");
+      if (app.default !== "none" && !frameworks.includes(app.default)) issue(["apps", name, "default"], `default ${app.default} is not one of the choices`);
+      for (const [i, choice] of app.choices.entries()) {
+        for (const capability of Object.keys(choice.modules)) {
+          if (!capIds.has(capability)) issue(["apps", name, "choices", i, "modules", capability], "capability is not declared by the blueprint");
+        }
+        for (const cap of bp.capabilities.filter((c) => c.required && c.roles.includes(app.role))) {
+          if (!choice.modules[cap.id]) issue(["apps", name, "choices", i, "modules"], `required capability ${cap.id} has no ${choice.framework} module`);
+        }
+      }
+    }
+    for (const [i, c] of bp.connections.entries()) {
+      for (const end of ["from", "to"] as const) if (!bp.apps[c[end]]) issue(["connections", i, end], `unknown app ${c[end]}`);
+      if (bp.apps[c.to] && bp.apps[c.to]!.role !== "backend") issue(["connections", i, "to"], "connections point at a backend app");
+    }
+    for (const [i, v] of bp.environment.entries()) {
+      if (!bp.apps[v.app]) issue(["environment", i, "app"], `unknown app ${v.app}`);
+      if (v.secret && v.devValue !== undefined) issue(["environment", i, "devValue"], "secrets never carry a value");
+    }
+  });
+export type BlueprintManifest = z.infer<typeof blueprintManifest>;
+
+/** `contracts/contracts.json` — generated from the app locks; which app provides and consumes each contract (ADR-0010). */
+export const contractsFile = z
+  .object({
+    schema: z.literal("cloudstech.contracts/v1"),
+    $comment: z.string().optional(),
+    contracts: z.record(
+      z.string(),
+      z.object({ provider: id.nullable(), consumers: z.array(id), implementations: z.record(id, assetRef) }).strict()
+    ),
+  })
+  .strict();
+export type ContractsFile = z.infer<typeof contractsFile>;

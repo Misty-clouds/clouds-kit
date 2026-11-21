@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import semver from "semver";
 import {
   artifact as artifactSchema,
+  blueprintManifest,
   catalog as catalogSchema,
   moduleManifest,
   starterManifest,
@@ -142,4 +143,14 @@ export function packageEntry(open: OpenCatalog, name: string, version: string) {
   const entry = open.catalog.packages.find((pkg) => pkg.name === name && pkg.version === version);
   if (!entry) throw new KitError(`Package ${name}@${version} is not in the catalog`);
   return entry;
+}
+
+export async function resolveBlueprint(open: OpenCatalog, id: string, version?: string) {
+  const listed = open.catalog.blueprints.find((blueprint) => blueprint.id === id);
+  if (!listed) {
+    throw new KitError(`Unknown blueprint: ${id}`, [`available: ${open.catalog.blueprints.map((b) => b.id).join(", ") || "none"}`]);
+  }
+  const entry = pickVersion(listed.versions, version, id);
+  const { artifact } = await loadArtifact(open, entry);
+  return { manifest: blueprintManifest.parse(artifact.manifest), artifact, entry };
 }

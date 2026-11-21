@@ -434,10 +434,14 @@ export async function applyInstall(input: {
   journalRoot?: string;
   /** Runs inside the transaction after the app lock is written, e.g. to refresh the project lock. */
   beforeCommit?: (journal: Journal) => Promise<void>;
+  /** False for blueprint staging, which is a scratch build and never the injected failure point. */
+  failpoints?: boolean;
 }): Promise<void> {
   const { root, plan, log } = input;
   if (plan.blockers.length) throw new KitError(`Cannot install ${plan.module.id}`, plan.blockers);
-  const journal = await Journal.begin(input.journalRoot ?? root, `kit ${plan.kind} ${plan.module.id}@${plan.module.version}`);
+  const journal = await Journal.begin(input.journalRoot ?? root, `kit ${plan.kind} ${plan.module.id}@${plan.module.version}`, {
+    failpoints: input.failpoints,
+  });
   try {
     for (const file of plan.files) {
       const absolute = join(root, file.path);

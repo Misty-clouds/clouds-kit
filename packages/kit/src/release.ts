@@ -6,11 +6,14 @@ import { basename, dirname, join, relative } from "node:path";
 import { promisify } from "node:util";
 import semver from "semver";
 import {
+  RELEASABLE,
   artifact as artifactSchema,
+  blueprintManifest,
   capabilityManifest,
   moduleManifest,
   starterManifest,
   type Artifact,
+  type BlueprintManifest,
   type Catalog,
 } from "./schema";
 import { KitError, readJson, sha256, stableJson, toPosix } from "./util";
@@ -73,6 +76,55 @@ function frontmatter(content: string): Record<string, string> {
       .filter((m): m is RegExpMatchArray => !!m)
       .map((m) => [m[1]!, m[2]!.replace(/^(['"])(.*)\1$/, "$2")])
   );
+}
+
+export interface KnownAssets {
+  modules: Map<string, Map<string, { framework: string; capability: string }>>;
+  starters: Map<string, Map<string, { framework: string }>>;
+  /** Capability id → contract id. */
+  capabilities: Map<string, string>;
+}
+
+/**
+ * Release-time checks for a blueprint (ADR-0003): a releasable lifecycle for it and every choice,
+ * pins that exist at exactly that version, frameworks and capabilities that agree, declared
+ * capability contracts that match the capability, and every referenced template present.
+ */
+export function checkBlueprint(bp: BlueprintManifest, known: KnownAssets, files: Record<string, string>): string[] {
+  const problems: string[] = [];
+  const split = (ref: string) => ref.split("@") as [string, string];
+  if (!RELEASABLE.has(bp.status)) problems.push(`status is ${bp.status}; only pilot, stable or deprecated blueprints are released`);
+  if (known.starters.has(bp.id) || known.modules.has(bp.id)) problems.push(`id ${bp.id} is already used by a starter or module (create takes either)`);
+  for (const capability of bp.capabilities) {
+    const contract = known.capabilities.get(capability.id);
+    if (contract === undefined) problems.push(`capability ${capability.id} does not exist in this catalog`);
+    else if (capability.contract && capability.contract !== contract) problems.push(`capability ${capability.id} declares contract ${capability.contract}; the capability's is ${contract}`);
+  }
+  for (const [name, app] of Object.entries(bp.apps)) {
+    for (const choice of app.choices) {
+      const where = `apps.${name} ${choice.framework}`;
+      if (!RELEASABLE.has(choice.status)) problems.push(`${where} is ${choice.status}; a released blueprint offers only built choices`);
+      const [starterId, starterVersion] = split(choice.starter);
+      const starter = known.starters.get(starterId)?.get(starterVersion);
+      if (!starter) problems.push(`${where} pins starter ${choice.starter}, which is not released`);
+      else if (starter.framework !== choice.framework) problems.push(`${where} pins starter ${choice.starter}, which is ${starter.framework}`);
+      for (const [capability, ref] of Object.entries(choice.modules)) {
+        const [moduleId, moduleVersion] = split(ref);
+        const module = known.modules.get(moduleId)?.get(moduleVersion);
+        if (!module) problems.push(`${where} pins module ${ref}, which is not released`);
+        else {
+          if (module.framework !== choice.framework) problems.push(`${where} pins module ${ref}, which is ${module.framework}`);
+          if (module.capability !== capability) problems.push(`${where} pins ${ref} for ${capability}, but it implements ${module.capability}`);
+        }
+      }
+      for (const example of choice.examples) {
+        for (const file of example.files) if (!(file.source in files)) problems.push(`${where} example ${example.id}: missing files/${file.source}`);
+      }
+    }
+  }
+  for (const file of bp.files) if (!(file.source in files)) problems.push(`missing files/${file.source}`);
+  for (const preset of [...bp.presets.ci, ...bp.presets.infra]) problems.push(`declares preset ${preset}; presets cannot be released yet (M6, M7)`);
+  return problems;
 }
 
 export interface ReleaseReport {
@@ -158,6 +210,22 @@ export async function release(root: string, options: { check: boolean }): Promis
     }
   }
 
+  // What blueprints may pin: released artifacts plus what this run releases (ADR-0003).
+  const known: KnownAssets = { modules: new Map(), starters: new Map(), capabilities: new Map() };
+  const knowModule = (m: { id: string; version: string; framework: { id: string }; capability: string }) =>
+    void (known.modules.get(m.id) ?? known.modules.set(m.id, new Map()).get(m.id)!).set(m.version, { framework: m.framework.id, capability: m.capability });
+  const knowStarter = (m: { id: string; version: string; framework: { id: string } }) =>
+    void (known.starters.get(m.id) ?? known.starters.set(m.id, new Map()).get(m.id)!).set(m.version, { framework: m.framework.id });
+  for (const { artifact } of await releasedArtifacts(root, "modules")) knowModule(moduleManifest.parse(artifact.manifest));
+  for (const { artifact } of await releasedArtifacts(root, "starters")) knowStarter(starterManifest.parse(artifact.manifest));
+  for (const capability of await subdirs(join(root, "capabilities"))) {
+    const path = join(root, "capabilities", capability, "capability.json");
+    if (existsSync(path)) {
+      const manifest = await readJson(path, capabilityManifest, `${capability}/capability.json`);
+      known.capabilities.set(manifest.id, manifest.contract);
+    }
+  }
+
   // Modules.
   for (const capability of await subdirs(join(root, "capabilities"))) {
     const capabilityRoot = join(root, "capabilities", capability);
@@ -175,6 +243,7 @@ export async function release(root: string, options: { check: boolean }): Promis
       for (const source of [...manifest.files.map((f) => f.source), ...manifest.migrations.map((m) => m.source)]) {
         if (!(source in files)) report.errors.push(`${manifest.id}: declared source missing: files/${source}`);
       }
+      knowModule(manifest);
       const art: Artifact = { schema: "cloudstech.artifact/v1", kind: "module", id: manifest.id, version: manifest.version, manifest, files };
       await stage(join("releases", "modules", manifest.id, `${manifest.version}.json`), stableJson(art), `${manifest.id}@${manifest.version}`);
     }
@@ -185,6 +254,7 @@ export async function release(root: string, options: { check: boolean }): Promis
     const dir = join(root, "starters", starterDir);
     const manifest = await readJson(join(dir, "starter.json"), starterManifest, `${starterDir}/starter.json`);
     if (manifest.id !== starterDir) report.errors.push(`${starterDir}: starter id must match its folder`);
+    knowStarter(manifest);
     const art: Artifact = {
       schema: "cloudstech.artifact/v1",
       kind: "starter",
@@ -194,6 +264,27 @@ export async function release(root: string, options: { check: boolean }): Promis
       files: await collect(join(dir, "files")),
     };
     await stage(join("releases", "starters", manifest.id, `${manifest.version}.json`), stableJson(art), `${manifest.id}@${manifest.version}`);
+  }
+
+  // Blueprints: only releasable lifecycles, and only pins that are released (or released by this run).
+  for (const blueprintDir of await subdirs(join(root, "blueprints"))) {
+    const dir = join(root, "blueprints", blueprintDir);
+    let manifest: BlueprintManifest;
+    try {
+      manifest = await readJson(join(dir, "blueprint.json"), blueprintManifest, `blueprints/${blueprintDir}/blueprint.json`);
+    } catch (error) {
+      report.errors.push(`${(error as Error).message}: ${((error as { details?: string[] }).details ?? []).join("; ")}`);
+      continue;
+    }
+    if (manifest.id !== blueprintDir) report.errors.push(`${blueprintDir}: blueprint id must match its folder`);
+    const files = await collect(join(dir, "files"));
+    const problems = checkBlueprint(manifest, known, files);
+    if (problems.length) {
+      report.errors.push(...problems.map((p) => `${manifest.id}@${manifest.version}: ${p}`));
+      continue;
+    }
+    const art: Artifact = { schema: "cloudstech.artifact/v1", kind: "blueprint", id: manifest.id, version: manifest.version, manifest, files };
+    await stage(join("releases", "blueprints", manifest.id, `${manifest.version}.json`), stableJson(art), `blueprint ${manifest.id}@${manifest.version}`);
   }
 
   // Skills: every file in the folder, including agents/ metadata.
@@ -333,6 +424,22 @@ export async function buildCatalog(root: string): Promise<Catalog> {
     });
   }
 
+  const blueprints = new Map<string, Catalog["blueprints"][number]>();
+  for (const { artifact, path, sha } of await releasedArtifacts(root, "blueprints")) {
+    const manifest = blueprintManifest.parse(artifact.manifest);
+    const existing = blueprints.get(manifest.id);
+    const entry = { version: manifest.version, artifact: path, sha256: sha };
+    if (!existing || semver.gt(manifest.version, existing.versions[0]!.version)) {
+      blueprints.set(manifest.id, {
+        id: manifest.id,
+        summary: manifest.summary,
+        status: manifest.status,
+        apps: Object.keys(manifest.apps),
+        versions: byVersion([entry, ...(existing?.versions ?? [])]),
+      });
+    } else existing.versions = byVersion([...existing.versions, entry]);
+  }
+
   const capabilities: Catalog["capabilities"] = [];
   for (const capability of await subdirs(join(root, "capabilities"))) {
     const path = join(root, "capabilities", capability, "capability.json");
@@ -348,7 +455,8 @@ export async function buildCatalog(root: string): Promise<Catalog> {
   }
 
   return {
-    schema: "cloudstech.catalog/v1",
+    schema: "cloudstech.catalog/v2",
+    blueprints: [...blueprints.values()].sort((a, b) => a.id.localeCompare(b.id)),
     capabilities,
     modules: [...modules.values()].sort((a, b) => a.id.localeCompare(b.id)),
     starters: [...starters.values()].sort((a, b) => a.id.localeCompare(b.id)),

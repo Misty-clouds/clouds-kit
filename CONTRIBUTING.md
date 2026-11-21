@@ -41,7 +41,8 @@ Every released asset has its own exact semver. `release` refuses to overwrite a 
 | A wire contract | Contract major (`<capability>/v2`), the package, and every module (major) | Fixtures, Zod and Dart models in the same change ([ADR-0010](docs/adr/0010-contracts.md)). |
 | A starter | That starter | Existing apps are unaffected, because starters are a one-time copy. |
 | A skill (any file in its folder, including `agents/`) | `version:` in `SKILL.md` | |
-| A blueprint or preset *(when implemented)* | That asset | Pins must reference released versions ([ADR-0003](docs/adr/0003-pinned-composition.md)). Preset majors when adding secrets, write permissions or environments. |
+| A blueprint (`blueprint.json` or `files/`) | That blueprint | Pins must be released at exactly that version, and every choice `pilot` or `stable`; `release` checks both ([ADR-0003](docs/adr/0003-pinned-composition.md)). A new module or starter reaches new projects through a new blueprint version. |
+| A preset *(when implemented)* | That preset | Preset majors when adding secrets, write permissions or environments. |
 | The engine (`packages/kit/src`) | `packages/kit` version (`package.json` and the `KIT_VERSION` define) when behavior changes | Scenario tests in `install.test.ts`. |
 | Only docs, or `docs/examples/` | Nothing | Keep the status labels accurate. |
 
@@ -59,7 +60,9 @@ Then, by change type:
 | Change | Also run |
 | --- | --- |
 | Engine, module, starter or skill | `pnpm release` (creates the new versions), then `scripts/pilot.sh "$(mktemp -d)"` |
+| Starter | `pnpm release`, then `scripts/pilot-starters.sh "$(mktemp -d)"` (and `scripts/pilot.sh` for `nestjs-api`) |
 | Project level (`workspace.ts`, `--target`, journals) | `scripts/pilot-project.sh "$(mktemp -d)"` (NestJS + Next.js + Flutter; needs Flutter) |
+| Blueprint engine, a blueprint, or a starter or module a blueprint pins | `pnpm release`, then `scripts/pilot-blueprint.sh "$(mktemp -d)"` (every flag combination verified, rollback, crash recovery, release refusal, `dev`; needs Flutter and free ports 4310–4311) |
 | Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test` (use a disposable database) |
 | Module that existing apps use | `scripts/pilot-existing-chq.sh` (a throwaway CHQ worktree and a disposable pgvector database) |
 | Flutter module | `flutter analyze` (zero new issues) and `flutter test` in a pilot app |
@@ -101,19 +104,36 @@ verified.
 ### A starter
 `starters/<id>/starter.json` plus `files/`. It must pass `clouds-kit doctor --verify` straight after
 `create`. It must expose what blueprints configure (port, API base variable, CORS), and its profile
-must set tenancy explicitly.
+must set tenancy explicitly. Files and `nextSteps` are templates: use `{{app.name}}`, `{{app.dartName}}`,
+`{{starter.version}}` and `{{profile.<path>}}` rather than hard-coding values a blueprint may change.
+Dotfiles are stored without the dot and listed in `renames` (npm strips some dotfiles). Artifacts are
+text-only, so binary assets (icons, platform runners) are not shipped. `starters.test.ts` renders
+every released starter; `scripts/pilot-starters.sh` proves create → verify → `kit add` → verify.
 
 ### A skill
 `skills/<name>/SKILL.md` with `name` (equal to the folder), `description`, `version`, `frameworks`,
 plus `references/` and `agents/`. Skills carry no application's rules. They point agents at the
 target's instructions and profile, and describe only commands that work.
 
-### A blueprint, CI preset or infrastructure preset *(not implemented yet)*
-The asset kinds are designed ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §5, §10, §11) with draft
-schemas, but `release` can't publish them yet. Until their milestone (ROADMAP M3, M6, M7):
+### A blueprint
+`blueprints/<id>/blueprint.json` (`cloudstech.blueprint/v1`, [MANIFESTS](docs/MANIFESTS.md)) plus `files/`.
+A blueprint composes released assets and holds no functionality (AGENTS T7):
+- One app per role. Each choice pins a released starter and one released module per capability, at
+  exact versions. Profile overrides and `devPort` wire the apps; connections say which client calls
+  which backend, over which contract and auth style.
+- `files/` holds root templates (`README.md`, `gitignore`) and **example** files: unbranded,
+  app-owned screens that must pass the app's verification (Flutter: `flutter analyze --fatal-infos`).
+  Templates see `project`, `blueprint`, `apps.<name>.{present,path,framework,devUrl}`, and in examples
+  `app` and the app's final `profile`.
+- Prove every flag combination: extend `scripts/pilot-blueprint.sh` or add a stage for the new
+  blueprint. `blueprint.test.ts` covers selection, release checks and the transaction.
+
+### A CI preset or infrastructure preset *(not implemented yet)*
+The asset kinds are designed ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §10, §11) with draft
+schemas, but `release` can't publish them yet. Until their milestone (ROADMAP M6, M7):
 - Change the design in `schema-draft.ts`, the examples, MANIFESTS.md and an ADR **together**.
-- Keep examples in `docs/examples/`, marked `ILLUSTRATIVE`. Never put them in `blueprints/`,
-  `presets/` or `releases/`.
+- Keep examples in `docs/examples/`, marked `ILLUSTRATIVE` (including the booking blueprint design).
+  Never put them in `blueprints/`, `presets/` or `releases/`.
 
 ## Documentation rules
 

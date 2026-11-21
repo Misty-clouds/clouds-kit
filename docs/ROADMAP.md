@@ -61,117 +61,41 @@ Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable arti
 provides/consumes in module manifests (ADR-0010). Until then, the contract map treats the backend app
 as the provider.
 
-## M2 — Framework starters for composition
+## M2 — Framework starters for composition · **Done** (toolkit 0.3.0)
 
-- `nestjs-api` 0.2.0: config module, CORS origins from env, port from profile.
-- New `nextjs-web` and `flutter-app` starters (Flutter is native: `pubspec`, analyzer and tests).
-- Profile additions: `server.port`, `server.corsOriginsEnv`, `flutter.apiBaseDefine`.
+- [x] `nestjs-api` 0.2.0: typed env config (`src/config.ts`), CORS origins from env, port from profile.
+- [x] New `nextjs-web` (Next.js 16, TanStack Query) and `flutter-app` starters. Flutter is native:
+  `pubspec`, `flutter_lints`, analyzer and tests. Platform runners are added later with
+  `flutter create .`, because artifacts are text-only.
+- [x] Profile additions: `server.port`, `server.corsOriginsEnv`, `flutter.apiBaseDefine`. Starter files
+  are rendered with the final profile, so values set at `create` reach the code.
 
-**Acceptance:**
-1. Each starter passes `doctor --verify` straight after `create`.
-2. `kit add documents-next` and `kit add documents-flutter` install into the new starters and verify.
-3. `flutter analyze` reports zero issues on the generated Flutter app.
+**Acceptance** (proof: [VERIFICATION.md](VERIFICATION.md#m2--framework-starters-november-20-2026)):
+1. [x] Each starter passes `doctor --verify` straight after `create` (`scripts/pilot-starters.sh` S1).
+2. [x] `kit add documents` installs `documents-next` and `documents-flutter` (and `documents-nestjs`)
+   into the new starters, and each verifies (S3).
+3. [x] `flutter analyze` with fatal infos reports zero issues on the generated app, after documents,
+   and after `flutter create .` adds platform runners (S2–S4).
 
-## M3 — Blueprint engine (proven with documents)
+## M3 — Blueprint engine (proven with documents) · **Done** (toolkit 0.4.0, [ADR-0013](adr/0013-blueprint-engine.md))
 
-- `cloudstech.blueprint/v1`, catalog/v2, and `release` support for blueprints, with pins checked.
-- `create <blueprint> <name>`: role flags, `--with/--without`, `--yes`, TTY prompts, `--dry-run`,
-  `--json`.
-- Connections and env wiring. Root workspace files, `contracts/contracts.json`, `example` ownership.
-- `clouds-kit dev` and `create --dev`.
-- A small **`documents-app` blueprint** (NestJS + Next.js + Flutter + documents) as the proof asset.
+- [x] `cloudstech.blueprint/v1`, catalog/v2, and `release` support for blueprints, with pins checked.
+- [x] `create <blueprint> <name>`: role flags, `--with/--without`, `--yes`, TTY prompts, `--dry-run`,
+  `--json`, plus `--set <app>:path=value` and `--no-examples`.
+- [x] Connections and env wiring. Root files (README, .gitignore), generated `contracts/contracts.json`,
+  `example` ownership (recorded in the project lock). A root package workspace is deferred (ADR-0013).
+- [x] `clouds-kit dev` and `create --dev`. `nestjs-api` 0.3.0 adds the `dev` script it runs.
+- [x] Installs after commit with `pending` and `clouds-kit project install` (ADR-0006 part 4).
+- [x] A small **`documents-app` blueprint** (NestJS + Next.js + Flutter + documents) as the proof asset.
 
-**Acceptance:**
-1. Every flag combination of `documents-app` creates a project whose `doctor --verify` passes,
-   including the cross-app `contract-compatibility` step.
-2. A non-TTY `create` without choices fails and lists the flags, and `--yes` succeeds.
-3. A failure injected into the last app's files rolls back the whole project (byte-identical). A
-   crash followed by `kit recover` leaves nothing.
-4. Blocked combinations (no client, unsupported framework) fail before any write.
-5. `release` refuses a blueprint that pins an unreleased or `planned` asset.
+**Acceptance** (proof: [VERIFICATION.md](VERIFICATION.md#m3--blueprint-engine-november-21-2026)):
+1. [x] Every flag combination of `documents-app` (web + mobile, web only, mobile only) creates a
+   project whose `doctor --verify` passes, including the cross-app `contract-compatibility` step
+   (`scripts/pilot-blueprint.sh` B1).
+2. [x] A non-TTY `create` without choices fails and lists the flags, and `--yes` succeeds (B2).
+3. [x] A failure injected into the last app's files rolls back the whole project: no directory, or a
+   pre-existing empty one left empty. A crash followed by `kit recover` leaves nothing (B3).
+4. [x] Blocked combinations (no client, unsupported framework, a required capability turned off)
+   fail before any write (B4, `blueprint.test.ts`).
+5. [x] `release` refuses a blueprint that pins an unreleased or `planned` asset (B5, `blueprint.test.ts`).
 
-## M4 — Auth capability
-
-Extracted from CHQ's cookie and bearer model, with LYMB's organization-scoped variant as a
-profile-driven option.
-
-**Acceptance:**
-1. Contract `auth/v1` fixtures pass in TypeScript and Dart.
-2. Login, refresh rotation, replay revocation and logout are proven on real Postgres.
-3. Next.js uses httpOnly cookies, and Flutter uses bearer tokens with secure storage.
-4. Installed into the M3 project, `doctor --verify` passes. Tenancy comes from the profile and is
-   never inferred.
-
-## M5 — Booking capability, booking blueprint, Lamat
-
-This is an authored capability ([ADR-0011](adr/0011-authored-capabilities.md)).
-
-**Acceptance:**
-1. Contract `booking/v1` (resources, availability, hold, confirm, cancel, list) has fixtures that pass
-   in TypeScript and Dart.
-2. On real Postgres:
-   - concurrent bookings for one slot produce exactly one confirmation
-   - time-zone and cancellation-window rules are tested
-3. Modules `booking-nestjs`, `booking-next` and `booking-flutter` each verify in a fresh app.
-4. `booking` blueprint 0.1.0 (NestJS / Next.js / Flutter choices only) creates **Lamat** with every
-   combination from the brief that uses those frameworks, and every app verifies.
-5. Example screens are `example`-owned and unbranded, and Lamat runs locally from its README.
-6. `provenance` records Lamat's proving commit.
-
-## M6 — GitHub Actions presets
-
-**Acceptance:**
-1. `cloudstech.ci-preset/v1`; `ci add` and `create --ci` generate `clouds-ci-<app>.yml` only for apps
-   that exist. A hosted runner's first pull request passes on the M3 and M5 projects. Running that
-   proof needs authorization for a sandbox remote.
-2. Repeat is a no-op, and an edited workflow on upgrade produces `.kit-new`. A foreign workflow file
-   is never touched, and a name clash is a blocker.
-3. Permissions default to `contents: read`. The deploy workflow exists only with `options.deploy`, is
-   manual, and uses a reviewer-gated environment. The activation checklist is printed and nothing is
-   activated.
-
-## M7 — Infrastructure presets
-
-Depends on I1 for pre-deploy migrations. Until then, migrations run at app start.
-
-**Acceptance:**
-1. `cloudstech.infra-preset/v1`; `infra add clouds-compose` generates files that pass local checks
-   (`docker compose config`, every service on `chq-apps`, no published ports, a healthcheck each).
-2. On a disposable Clouds-managed host, with authorization: `clouds deploy` of Lamat is healthy,
-   `clouds status` lists every service, and the existing `clouds` commands behave exactly as before.
-3. Secrets exist only in the server env file and are never in the repository.
-
-## M8 — Framework expansion
-
-Starters and modules for **Express**, **React** (Vite) and **React Native**; booking, auth and
-documents implementations for each; a `react-native` verification profile; client-only capabilities
-`haptics` (Flutter and React Native) and `notifications`.
-
-**Acceptance:** every remaining combination from the brief (for example
-`--backend express --web react --mobile react-native`) creates a project that verifies.
-`kit add haptics --target apps/mobile` works for both mobile frameworks.
-
----
-
-## Independent tracks
-
-### D1 — Distribution *(requires separate authorization)*
-- Hosted private remote and signed tags. Teams pin `--catalog git+https://…#vX.Y.Z`.
-- **Acceptance:** pilot stage G passes against the hosted remote over HTTPS, and a tampered artifact
-  fails its checksum.
-
-### C1 — CHQ durable coding artifacts *(CHQ repository)*
-[ARCHITECTURE §12](ARCHITECTURE.md#12-chq-integration-and-storage-domains), [ADR-0009](adr/0009-storage-domains.md).
-
-**Acceptance:**
-1. The patch and manifest land on a mounted persistent volume.
-2. They are uploaded to a private, dedicated R2 bucket with write-only credentials, verified by size
-   and checksum.
-3. Location and checksum are recorded on the delegation by an orchestrator migration.
-4. An injected upload failure keeps the local files and marks the delegation for retry. The retry
-   succeeds from those files.
-
-### I1 — `clouds` pre-deploy job *(CHQ infrastructure tooling)*
-**Acceptance:** `clouds deploy` can run a declared one-shot service, such as migrations, before
-switching routes. A failure leaves the previous version serving, and existing projects without the
-declaration behave exactly as before.

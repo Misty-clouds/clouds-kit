@@ -1,3 +1,4 @@
+14ace96eb55a4cfa87bd5345bfafce2d89f867f710d4f85e0a91fab1670525d9  blueprints/documents-app/0.1.0.json
 1c9fb1dd92a3e4f08eca62315e58211f9538e69c76f3fbbb85a18855358f3839  modules/documents-flutter/0.1.0.json
 6639ed40192b0ad00545b69edf2c318e3bb3cea463c014a1e4ff53c900b2f2ac  modules/documents-flutter/0.1.1.json
 c56e37768445d47b402f8470b7dedd449a1f6ef3915620bbdbce0fa6872624f5  modules/documents-nestjs/0.1.0.json
@@ -9,6 +10,11 @@ c2ec3557c60df69627d7992eae7112edd126b1c18b43157f00ce972bf4a4a9a9  modules/docume
 55bea8a833a18aeba60247812d76acadc163a65f993c20b3cd401808e250cf31  packages/cloudstech-documents-core-0.2.0.tgz
 f8f2c4667168df4bc4ff6f5a74916f3bb7b41ccdb46c342310984c5c7bbc99c0  skills/clouds-kit/0.1.0.json
 4d8cf007c62681c54c7cda8f5bca37f7869f932f9b62f6d2a773f3115fd7046d  skills/clouds-kit/0.2.0.json
+19e35710f947f66b091a2840ba869b1eaf1282c2c21e203958283cdc397b186c  skills/clouds-kit/0.3.0.json
 5807c47003cecea5f9860ce4937588515f81f4b58f4c6152d2a56db44aab58d0  skills/documents-integration/0.1.0.json
 d010833c620f24ee0c44b3b4bf6b024d6cdb837e9d801da14385e810d42f2856  skills/nestjs-capability/0.1.0.json
+448cad0f7354d6703872cb758c33c5bc96a3820152d6accad6876a08213ba985  starters/flutter-app/0.1.0.json
 04b6494d977312c4eaf04f931a4979281d393a447dcfcb20787e73b7a188eeba  starters/nestjs-api/0.1.0.json
+45d9ecb55803e19cecbdec9ae2e5a94f23d607c68c7fec17d827eb9e74ae783c  starters/nestjs-api/0.2.0.json
+5bb1d7b3be12889987044aa478972923ff40dfb29886b88901055cb8ed626638  starters/nestjs-api/0.3.0.json
+cd68266da8cd28640ae71c82609bdefbaefd0b281bbc9d14d582e5d034229f29  starters/nextjs-web/0.1.0.json

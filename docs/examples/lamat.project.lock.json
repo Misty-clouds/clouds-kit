@@ -1,6 +1,6 @@
 {
   "schema": "cloudstech.project-lock/v1",
-  "$comment": "ILLUSTRATIVE — lamat/.cloudstech/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today; module versions and per-file records for each app live in that app's .cloudstech/kit.lock.json.",
+  "$comment": "ILLUSTRATIVE — lamat/.cloudstech/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today (the three starters, since M2); module versions and per-file records for each app live in that app's .cloudstech/kit.lock.json.",
   "toolkit": "0.2.0",
   "catalog": { "source": "git+https://example.invalid/clouds-kit.git", "ref": "v0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
   "blueprint": { "id": "booking", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
@@ -8,19 +8,19 @@
     "api": {
       "path": "apps/api",
       "framework": "nestjs",
-      "starter": { "id": "nestjs-api", "version": "0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "starter": { "id": "nestjs-api", "version": "0.2.0", "sha256": "45d9ecb55803e19cecbdec9ae2e5a94f23d607c68c7fec17d827eb9e74ae783c" },
       "lock": "apps/api/.cloudstech/kit.lock.json"
     },
     "web": {
       "path": "apps/web",
       "framework": "nextjs",
-      "starter": { "id": "nextjs-web", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "starter": { "id": "nextjs-web", "version": "0.1.0", "sha256": "cd68266da8cd28640ae71c82609bdefbaefd0b281bbc9d14d582e5d034229f29" },
       "lock": "apps/web/.cloudstech/kit.lock.json"
     },
     "mobile": {
       "path": "apps/mobile",
       "framework": "flutter",
-      "starter": { "id": "flutter-app", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "starter": { "id": "flutter-app", "version": "0.1.0", "sha256": "448cad0f7354d6703872cb758c33c5bc96a3820152d6accad6876a08213ba985" },
       "lock": "apps/mobile/.cloudstech/kit.lock.json"
     }
   },

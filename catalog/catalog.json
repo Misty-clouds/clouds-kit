@@ -1,4 +1,23 @@
 {
+  "blueprints": [
+    {
+      "apps": [
+        "api",
+        "mobile",
+        "web"
+      ],
+      "id": "documents-app",
+      "status": "pilot",
+      "summary": "Proof blueprint (M3): a NestJS API with private document storage, plus a Next.js web client and/or a Flutter mobile client.",
+      "versions": [
+        {
+          "artifact": "releases/blueprints/documents-app/0.1.0.json",
+          "sha256": "14ace96eb55a4cfa87bd5345bfafce2d89f867f710d4f85e0a91fab1670525d9",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  ],
   "capabilities": [
     {
       "contract": "documents.http/v1",
@@ -86,15 +105,20 @@
       "version": "0.2.0"
     }
   ],
-  "schema": "cloudstech.catalog/v1",
+  "schema": "cloudstech.catalog/v2",
   "skills": [
     {
       "frameworks": [
         "any"
       ],
       "id": "clouds-kit",
-      "summary": "Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.",
+      "summary": "Select, install, customize and verify Clouds Kit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.",
       "versions": [
+        {
+          "artifact": "releases/skills/clouds-kit/0.3.0.json",
+          "sha256": "19e35710f947f66b091a2840ba869b1eaf1282c2c21e203958283cdc397b186c",
+          "version": "0.3.0"
+        },
         {
           "artifact": "releases/skills/clouds-kit/0.2.0.json",
           "sha256": "4d8cf007c62681c54c7cda8f5bca37f7869f932f9b62f6d2a773f3115fd7046d",
@@ -141,15 +165,55 @@
   "starters": [
     {
       "framework": {
+        "id": "flutter",
+        "version": "3"
+      },
+      "id": "flutter-app",
+      "summary": "Minimal native Flutter app (Dart 3.8+, flutter_lints, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
+      "versions": [
+        {
+          "artifact": "releases/starters/flutter-app/0.1.0.json",
+          "sha256": "448cad0f7354d6703872cb758c33c5bc96a3820152d6accad6876a08213ba985",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "framework": {
         "id": "nestjs",
         "version": "11"
       },
       "id": "nestjs-api",
-      "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test) ready for toolkit modules.",
+      "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test): typed env config, CORS from env, port from the profile, dependency-free watch mode.",
       "versions": [
+        {
+          "artifact": "releases/starters/nestjs-api/0.3.0.json",
+          "sha256": "5bb1d7b3be12889987044aa478972923ff40dfb29886b88901055cb8ed626638",
+          "version": "0.3.0"
+        },
+        {
+          "artifact": "releases/starters/nestjs-api/0.2.0.json",
+          "sha256": "45d9ecb55803e19cecbdec9ae2e5a94f23d607c68c7fec17d827eb9e74ae783c",
+          "version": "0.2.0"
+        },
         {
           "artifact": "releases/starters/nestjs-api/0.1.0.json",
           "sha256": "04b6494d977312c4eaf04f931a4979281d393a447dcfcb20787e73b7a188eeba",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "framework": {
+        "id": "nextjs",
+        "version": "16"
+      },
+      "id": "nextjs-web",
+      "summary": "Minimal Next.js 16 App Router web app (React 19, strict TypeScript, TanStack Query provider, node:test), unbranded and ready for toolkit modules.",
+      "versions": [
+        {
+          "artifact": "releases/starters/nextjs-web/0.1.0.json",
+          "sha256": "cd68266da8cd28640ae71c82609bdefbaefd0b281bbc9d14d582e5d034229f29",
           "version": "0.1.0"
         }
       ]

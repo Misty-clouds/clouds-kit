@@ -1,0 +1,26 @@
+{
+  "schema": "cloudstech.starter/v1",
+  "id": "nextjs-web",
+  "version": "0.1.0",
+  "summary": "Minimal Next.js 16 App Router web app (React 19, strict TypeScript, TanStack Query provider, node:test), unbranded and ready for toolkit modules.",
+  "framework": { "id": "nextjs", "version": "16" },
+  "runtime": { "node": ">=20.19" },
+  "renames": { "gitignore": ".gitignore", "env.example": ".env.example" },
+  "profile": {
+    "schema": "cloudstech.profile/v1",
+    "name": "{{app.name}}",
+    "tenancy": { "mode": "single", "ownerKey": "owner" },
+    "persistence": { "engine": "none" },
+    "paths": { "nestModules": "src", "nestAppModule": "src/app.module.ts", "webLib": "lib", "flutterLib": "lib", "flutterTest": "test" },
+    "server": { "port": 3001 },
+    "web": { "transport": "fetch", "apiBaseEnv": "NEXT_PUBLIC_API_URL", "importAlias": "@/" },
+    "design": { "skill": null, "guidelines": [] },
+    "instructions": ["AGENTS.md"]
+  },
+  "verify": ["node-typescript"],
+  "nextSteps": [
+    "Review .cloudstech/profile.json — tenancy and web.transport drive how modules are generated.",
+    "Copy .env.example to .env.local and point {{profile.web.apiBaseEnv}} at your API.",
+    "Add capabilities with `clouds-kit kit add <capability>`; build screens with your own design system."
+  ]
+}

@@ -1,6 +1,6 @@
 # ADR-0004 — Command design for composition
 
-Status: Proposed · 2026-11-19 · `--target`, `--dir` and capability resolution implemented in M1 ([ADR-0012](0012-project-aware-app-commands.md)); blueprint `create` and prompts remain proposed
+Status: Accepted · 2026-11-19 · `--target`, `--dir` and capability resolution implemented in M1 ([ADR-0012](0012-project-aware-app-commands.md)); blueprint `create`, prompts and `dev` in M3 ([ADR-0013](0013-blueprint-engine.md)); `app add`, a TTY prompt for `--module`, `--ci` and `--infra` remain proposed
 
 ## Context
 The intended experience includes `clouds create booking lamat [--backend …] [--web …] [--mobile …]`

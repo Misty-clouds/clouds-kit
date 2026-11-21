@@ -1,0 +1,78 @@
+{
+  "files": {
+    "AGENTS.md": "# AGENTS.md — {{app.name}}\n\nCreated from the Clouds Kit `{{starter.id}}` starter {{starter.version}}. This file is yours: extend it with\nthis application's own rules.\n\n1. **Read `.cloudstech/profile.json` first.** `web.transport` decides how toolkit modules call the\n   API (`fetch`, or `custom` with your own client in `web.requestImport`).\n2. **Toolkit-generated files are recorded in `.cloudstech/kit.lock.json`.** Files marked `generated`\n   are replaced by upgrades — customize the `scaffold` files next to them instead.\n3. **Server state lives in TanStack Query** (`app/providers.tsx`). Do not cache API data in component\n   state or a global store.\n4. **Public configuration** is read in `lib/config.ts`. Only `NEXT_PUBLIC_*` values reach the browser;\n   never put a secret in one.\n5. **No design system is included.** Screens use the app's own components; toolkit modules are headless.\n6. **Definition of done:** `clouds-kit doctor --verify` passes (typecheck, test, build).\n",
+    "README.md": "# {{app.name}}\n\nNext.js web app created from the Clouds Kit `{{starter.id}}` starter ({{starter.version}}).\n\n```bash\ncp .env.example .env.local     # {{profile.web.apiBaseEnv}} → your API\nnpm run dev                    # http://localhost:{{profile.server.port}}\nnpm run typecheck && npm test && npm run build\n```\n\nUnbranded on purpose: bring your own design system. Add capabilities with Clouds Kit\n(`clouds-kit kit list`). See `AGENTS.md`.\n",
+    "app/layout.tsx": "import type { Metadata } from \"next\";\nimport type { ReactNode } from \"react\";\nimport { Providers } from \"./providers\";\n\nexport const metadata: Metadata = {\n  title: \"{{app.name}}\",\n};\n\nexport default function RootLayout({ children }: { children: ReactNode }) {\n  return (\n    <html lang=\"en\">\n      <body>\n        <Providers>{children}</Providers>\n      </body>\n    </html>\n  );\n}\n",
+    "app/page.tsx": "export default function Home() {\n  return (\n    <main>\n      <h1>{{app.name}}</h1>\n      <p>Created with Clouds Kit. Replace this page with your own design.</p>\n    </main>\n  );\n}\n",
+    "app/providers.tsx": "\"use client\";\n\nimport { QueryClient, QueryClientProvider } from \"@tanstack/react-query\";\nimport { useState, type ReactNode } from \"react\";\n\n/** One QueryClient per browser session; server state lives in TanStack Query, not component state. */\nexport function Providers({ children }: { children: ReactNode }) {\n  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }));\n  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;\n}\n",
+    "env.example": "# Copy to .env.local. Public values only: NEXT_PUBLIC_* is inlined into browser bundles.\n{{profile.web.apiBaseEnv}}=http://localhost:3000\n",
+    "gitignore": "node_modules/\n.next/\nout/\n*.tsbuildinfo\nnext-env.d.ts\n.env*.local\n.env\n",
+    "lib/config.ts": "/**\n * Public runtime configuration. `process.env.{{profile.web.apiBaseEnv}}` must be written literally so\n * Next.js can inline it into browser bundles at build time.\n */\nexport function apiBaseUrl(value: string | undefined = process.env.{{profile.web.apiBaseEnv}}): string {\n  const base = (value ?? \"\").trim();\n  if (!base) return \"\";\n  let parsed: URL;\n  try {\n    parsed = new URL(base);\n  } catch {\n    throw new Error(`{{profile.web.apiBaseEnv}} must be an absolute URL, got \"${base}\"`);\n  }\n  return parsed.href.replace(/\\/+$/, \"\");\n}\n",
+    "next.config.ts": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  reactStrictMode: true,\n};\n\nexport default nextConfig;\n",
+    "package.json": "{\n  \"name\": \"{{app.name}}\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"next dev --port {{profile.server.port}}\",\n    \"build\": \"next build\",\n    \"start\": \"next start --port {{profile.server.port}}\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"tsx --test \\\"test/**/*.test.ts\\\"\"\n  },\n  \"dependencies\": {\n    \"@tanstack/react-query\": \"^5.90.0\",\n    \"next\": \"^16.4.0\",\n    \"react\": \"^19.2.0\",\n    \"react-dom\": \"^19.2.0\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^22.10.7\",\n    \"@types/react\": \"^19.2.0\",\n    \"@types/react-dom\": \"^19.2.0\",\n    \"tsx\": \"^4.20.0\",\n    \"typescript\": \"^5.7.3\"\n  },\n  \"engines\": {\n    \"node\": \">=20.19\"\n  }\n}\n",
+    "test/config.test.ts": "import { strict as assert } from \"node:assert\";\nimport { test } from \"node:test\";\nimport { apiBaseUrl } from \"../lib/config\";\n\ntest(\"API base: unset means same-origin, trailing slashes are dropped\", () => {\n  assert.equal(apiBaseUrl(undefined), \"\");\n  assert.equal(apiBaseUrl(\"http://localhost:3000/\"), \"http://localhost:3000\");\n  assert.equal(apiBaseUrl(\"https://api.example.com/v1//\"), \"https://api.example.com/v1\");\n});\n\ntest(\"API base: a relative or malformed value fails loudly\", () => {\n  assert.throws(() => apiBaseUrl(\"/api\"), /absolute URL/);\n});\n",
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    \"allowJs\": false,\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"noEmit\": true,\n    \"esModuleInterop\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"jsx\": \"react-jsx\",\n    \"incremental\": true,\n    \"plugins\": [{ \"name\": \"next\" }],\n    \"paths\": { \"@/*\": [\"./*\"] }\n  },\n  \"include\": [\"next-env.d.ts\", \"**/*.ts\", \"**/*.tsx\", \".next/types/**/*.ts\"],\n  \"exclude\": [\"node_modules\"]\n}\n"
+  },
+  "id": "nextjs-web",
+  "kind": "starter",
+  "manifest": {
+    "framework": {
+      "id": "nextjs",
+      "version": "16"
+    },
+    "id": "nextjs-web",
+    "nextSteps": [
+      "Review .cloudstech/profile.json — tenancy and web.transport drive how modules are generated.",
+      "Copy .env.example to .env.local and point {{profile.web.apiBaseEnv}} at your API.",
+      "Add capabilities with `clouds-kit kit add <capability>`; build screens with your own design system."
+    ],
+    "profile": {
+      "design": {
+        "guidelines": [],
+        "skill": null
+      },
+      "instructions": [
+        "AGENTS.md"
+      ],
+      "name": "{{app.name}}",
+      "paths": {
+        "flutterLib": "lib",
+        "flutterTest": "test",
+        "nestAppModule": "src/app.module.ts",
+        "nestModules": "src",
+        "webLib": "lib"
+      },
+      "persistence": {
+        "engine": "none"
+      },
+      "schema": "cloudstech.profile/v1",
+      "server": {
+        "port": 3001
+      },
+      "tenancy": {
+        "mode": "single",
+        "ownerKey": "owner"
+      },
+      "web": {
+        "apiBaseEnv": "NEXT_PUBLIC_API_URL",
+        "importAlias": "@/",
+        "transport": "fetch"
+      }
+    },
+    "renames": {
+      "env.example": ".env.example",
+      "gitignore": ".gitignore"
+    },
+    "runtime": {
+      "node": ">=20.19"
+    },
+    "schema": "cloudstech.starter/v1",
+    "summary": "Minimal Next.js 16 App Router web app (React 19, strict TypeScript, TanStack Query provider, node:test), unbranded and ready for toolkit modules.",
+    "verify": [
+      "node-typescript"
+    ],
+    "version": "0.1.0"
+  },
+  "schema": "cloudstech.artifact/v1",
+  "version": "0.1.0"
+}

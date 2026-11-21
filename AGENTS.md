@@ -13,14 +13,16 @@ Where this file and a prompt disagree, ask. Don't guess.
 
 The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
-- Only **Works** commands exist: `create <starter>`, `kit list|info|add|upgrade|recover` (with
-  `--target <app>` and capability names), `skills list|install`, `profile init|show`,
-  `project init|show|sync`, `doctor`, `release`.
-- Blueprints, CI presets, infrastructure presets, `create <blueprint>`, `app|ci|infra|dev` are **not
-  implemented**. Never run them, tell a user they work, or write a skill that uses them.
-- `schema-draft.ts` and `compose-draft.ts` are tested **drafts**. No command may import them until
-  their milestone moves them into `schema.ts` (ROADMAP M3/M6/M7). The project manifest and lock
-  moved to `schema.ts` as `v1` in M1.
+- Only **Works** commands exist: `create <starter|blueprint>`, `kit list|info|add|upgrade|recover`
+  (with `--target <app>` and capability names), `skills list|install`, `profile init|show`,
+  `project init|show|sync|install`, `dev`, `doctor`, `release`. One blueprint is released:
+  `documents-app` (M3).
+- CI presets, infrastructure presets, `app|ci|infra` commands, `create --ci/--infra`, and the
+  `booking` and `auth` capabilities are **not implemented**. Never run them, tell a user they work, or
+  write a skill that uses them. Agents always pass role flags or `--yes` to `create <blueprint>`.
+- `schema-draft.ts` is a tested **draft** for CI and infrastructure presets (and the illustrative
+  `v1alpha1` booking blueprint). No command may import it until M6/M7 move them into `schema.ts`.
+  Blueprints moved to `schema.ts` as `v1` in M3; `compose.ts` is the live selection resolver.
 
 ## 1. Boundaries — do not cross
 
@@ -60,6 +62,7 @@ DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/
 pnpm release && pnpm release:check                             # immutable artifacts + catalog
 scripts/pilot.sh "$(mktemp -d)"                                # fresh-app proof through the CLI
 scripts/pilot-project.sh "$(mktemp -d)"                        # multi-app proof (engine changes)
+scripts/pilot-blueprint.sh "$(mktemp -d)"                      # blueprint proof (engine, starter or blueprint changes)
 ```
 
 - **A module change** must also be proven in an existing application (`scripts/pilot-existing-chq.sh`),

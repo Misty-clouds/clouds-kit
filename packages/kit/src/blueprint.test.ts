@@ -1,0 +1,239 @@
+import { strict as assert } from "node:assert";
+import { existsSync, statSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { createFromBlueprint, resolveSelection, type BlueprintSelection } from "./blueprint";
+import { openCatalog, resolveBlueprint, type OpenCatalog } from "./catalog";
+import { compareContracts } from "./contracts";
+import { Journal, recover } from "./project";
+import { checkBlueprint, type KnownAssets } from "./release";
+import type { BlueprintManifest } from "./schema";
+import { KitError } from "./util";
+
+/**
+ * M3 engine checks that need no package manager: selection rules, release pin
+ * checks, contract comparison, journal directory cleanup, and the blueprint
+ * transaction (dry run, blockers before any write, injected failure).
+ * scripts/pilot-blueprint.sh installs, verifies and runs the generated projects.
+ */
+
+const repoRoot = join(__dirname, "..", "..", "..");
+let open: OpenCatalog;
+let bp: BlueprintManifest;
+let base: string;
+
+before(async () => {
+  open = await openCatalog(repoRoot);
+  bp = (await resolveBlueprint(open, "documents-app")).manifest;
+  base = await mkdtemp(join(tmpdir(), "kit-blueprint-"));
+});
+after(() => rm(base, { recursive: true, force: true }));
+
+const selection = (over: Partial<BlueprintSelection> = {}): BlueprintSelection => ({ roles: {}, with: [], without: [], yes: false, ...over });
+
+const create = (dir: string, over: Partial<BlueprintSelection>, extra: { dryRun?: boolean } = {}) =>
+  createFromBlueprint({
+    open,
+    blueprint: "documents-app",
+    name: dir,
+    dir: join(base, dir),
+    selection: selection(over),
+    sets: {},
+    examples: true,
+    install: false,
+    dryRun: extra.dryRun ?? false,
+    log: () => {},
+  });
+
+/** Match against the message and the details, where blockers are listed. */
+const fullText = (pattern: RegExp) => (error: KitError) => (assert.match([error.message, ...(error.details ?? [])].join("\n"), pattern), true);
+
+async function tree(dir: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    out.push(path);
+    if (entry.isDirectory()) out.push(...(await tree(path)));
+  }
+  return out.sort();
+}
+
+describe("selections", () => {
+  test("without a terminal, a missing app choice fails and lists the flags", async () => {
+    await assert.rejects(resolveSelection(bp, selection()), (error: KitError) => {
+      assert.match(error.message, /choose every app/);
+      const details = error.details.join("\n");
+      for (const flag of ["--backend nestjs", "--web nextjs|none", "--mobile flutter|none", "or --yes"]) assert.ok(details.includes(flag), flag);
+      return true;
+    });
+  });
+
+  test("--yes takes the defaults; flags win over them; prompts fill the rest", async () => {
+    assert.deepEqual((await resolveSelection(bp, selection({ yes: true }))).apps, { api: "nestjs", web: "nextjs", mobile: "flutter" });
+    assert.deepEqual((await resolveSelection(bp, selection({ yes: true, roles: { web: "none" } }))).apps, { api: "nestjs", web: "none", mobile: "flutter" });
+    const asked: string[] = [];
+    const answers = ["", "bogus", "none", ""];
+    const chosen = await resolveSelection(bp, selection(), { ask: async (q) => (asked.push(q), answers.shift() ?? "") });
+    assert.deepEqual(chosen.apps, { api: "nestjs", web: "none", mobile: "flutter" });
+    assert.equal(asked.length, 4, "an invalid answer is asked again");
+  });
+
+  test("a role the blueprint does not have is refused", async () => {
+    const noMobile = structuredClone(bp);
+    delete (noMobile.apps as Record<string, unknown>).mobile;
+    await assert.rejects(resolveSelection(noMobile, selection({ roles: { mobile: "flutter" } })), /has no mobile app/);
+  });
+});
+
+describe("release checks", () => {
+  const known = (): KnownAssets => ({
+    modules: new Map([
+      ["documents-nestjs", new Map([["0.2.0", { framework: "nestjs", capability: "documents" }]])],
+      ["documents-next", new Map([["0.1.0", { framework: "nextjs", capability: "documents" }]])],
+      ["documents-flutter", new Map([["0.1.1", { framework: "flutter", capability: "documents" }]])],
+    ]),
+    starters: new Map([
+      ["nestjs-api", new Map([["0.3.0", { framework: "nestjs" }]])],
+      ["nextjs-web", new Map([["0.1.0", { framework: "nextjs" }]])],
+      ["flutter-app", new Map([["0.1.0", { framework: "flutter" }]])],
+    ]),
+    capabilities: new Map([["documents", "documents.http/v1"]]),
+  });
+  const files = async () => (await resolveBlueprint(open, "documents-app")).artifact.files;
+
+  test("the released documents-app passes", async () => {
+    assert.deepEqual(checkBlueprint(bp, known(), await files()), []);
+  });
+
+  test("planned or illustrative status, unreleased pins and mismatches are refused", async () => {
+    const broken = structuredClone(bp);
+    broken.status = "planned";
+    broken.apps.web!.choices[0]!.status = "planned";
+    broken.apps.web!.choices[0]!.modules.documents = "documents-next@0.9.0";
+    broken.apps.mobile!.choices[0]!.starter = "nextjs-web@0.1.0";
+    broken.apps.api!.choices[0]!.modules.documents = "documents-next@0.1.0";
+    const problems = checkBlueprint(broken, known(), await files()).join("\n");
+    assert.match(problems, /status is planned/);
+    assert.match(problems, /apps\.web nextjs is planned/);
+    assert.match(problems, /documents-next@0\.9\.0, which is not released/);
+    assert.match(problems, /starter nextjs-web@0\.1\.0, which is nextjs/);
+    assert.match(problems, /module documents-next@0\.1\.0, which is nextjs/);
+    const illustrative = { ...structuredClone(bp), status: "illustrative" as const };
+    assert.match(checkBlueprint(illustrative, known(), await files()).join("\n"), /status is illustrative/);
+  });
+
+  test("a missing example template and an id taken by a starter are refused", async () => {
+    const { ["web/documents-page.tsx"]: _gone, ...rest } = await files();
+    const k = known();
+    k.starters.set("documents-app", new Map());
+    const problems = checkBlueprint(bp, k, rest).join("\n");
+    assert.match(problems, /missing files\/web\/documents-page\.tsx/);
+    assert.match(problems, /already used by a starter or module/);
+  });
+});
+
+describe("contract compatibility", () => {
+  const contracts = {
+    "documents.http/v1": { provider: "api", consumers: ["web"], implementations: { api: "documents-nestjs@0.2.0", web: "documents-next@0.1.0" } },
+  };
+  test("same major passes; a different major or a missing declaration fails", () => {
+    assert.equal(compareContracts(contracts, { api: { "documents-nestjs@0.2.0": ["documents.http/v1"] }, web: { "documents-next@0.1.0": ["documents.http/v1"] } })[0]!.level, "ok");
+    const v2 = compareContracts(contracts, { api: { "documents-nestjs@0.2.0": ["documents.http/v2"] }, web: { "documents-next@0.1.0": ["documents.http/v1"] } })[0]!;
+    assert.equal(v2.level, "error");
+    assert.match(v2.message, /api pins documents-nestjs@0\.2\.0, which implements documents\.http\/v2/);
+    assert.match(compareContracts(contracts, { api: { "documents-nestjs@0.2.0": [] }, web: { "documents-next@0.1.0": ["documents.http/v1"] } })[0]!.message, /does not declare/);
+  });
+});
+
+describe("journal", () => {
+  test("restore removes the directories the operation created, and a created root", async () => {
+    const root = join(base, "journal-root");
+    await mkdir(join(root, "keep"), { recursive: true });
+    await writeFile(join(root, "keep", "file.txt"), "kept");
+    const before = await tree(root);
+    const journal = await Journal.begin(root, "test", { failpoints: false });
+    await journal.write(join(root, "a", "b", "c.txt"), "new");
+    await journal.write(join(root, "keep", "d.txt"), "new");
+    await journal.rollback();
+    assert.deepEqual(await tree(root), before);
+
+    const fresh = join(base, "journal-fresh");
+    await mkdir(fresh);
+    const second = await Journal.begin(fresh, "test", { createdRoot: true, failpoints: false });
+    await second.write(join(fresh, "x", "y.txt"), "new");
+    // A crash: the journal stays; `recover` restores from disk.
+    assert.ok(existsSync(join(fresh, ".cloudstech", "journal.json")));
+    await recover(fresh);
+    assert.ok(!existsSync(fresh), "the created root is gone");
+  });
+});
+
+describe("create <blueprint>", () => {
+  test("dry run plans every app and writes nothing", async () => {
+    const { plan } = await create("dry", { yes: true }, { dryRun: true });
+    assert.deepEqual(plan.apps.map((a) => a.name), ["api", "web", "mobile"]);
+    assert.ok(plan.writes > 50);
+    assert.ok(plan.apps.find((a) => a.name === "web")!.files.some((f) => f.path === "apps/web/app/documents/page.tsx" && f.ownership === "example"));
+    assert.ok(!existsSync(join(base, "dry")));
+  });
+
+  test("blocked combinations fail before any write", async () => {
+    await assert.rejects(create("blocked1", { roles: { backend: "nestjs", web: "none", mobile: "none" } }), fullText(/Select at least one client/));
+    await assert.rejects(create("blocked2", { yes: true, roles: { web: "react" } }), fullText(/react is not a supported web/));
+    await assert.rejects(create("blocked3", { yes: true, without: ["documents"] }), fullText(/documents is required/));
+    await assert.rejects(create("blocked4", { yes: true, with: ["payments"] }), fullText(/has no capability "payments"/));
+    for (const dir of ["blocked1", "blocked2", "blocked3", "blocked4"]) assert.ok(!existsSync(join(base, dir)), dir);
+  });
+
+  test("files, records and wiring for a web-only project", async () => {
+    const { plan, pending } = await create("webonly", { roles: { backend: "nestjs", web: "nextjs", mobile: "none" } });
+    const root = join(base, "webonly");
+    assert.ok(!existsSync(join(root, "apps", "mobile")));
+    assert.deepEqual(pending.map((p) => [p.app, p.step]), [["api", "npm install"], ["web", "npm install"]]);
+    const project = JSON.parse(await readFile(join(root, ".cloudstech", "project.json"), "utf8"));
+    assert.equal(project.blueprint, "documents-app@0.1.0");
+    assert.deepEqual(project.connections, [{ auth: "cookie", contract: "documents.http/v1", from: "web", to: "api" }]);
+    assert.equal(project.apps.api.devPort, 3000);
+    const lock = JSON.parse(await readFile(join(root, ".cloudstech", "project.lock.json"), "utf8"));
+    assert.equal(lock.blueprint.id, "documents-app");
+    assert.deepEqual(lock.contracts["documents.http/v1"].consumers, ["web"]);
+    assert.ok(lock.files.some((f: { path: string; ownership: string }) => f.path === "apps/web/app/documents/page.tsx" && f.ownership === "example"));
+    assert.equal(lock.pending.length, 2);
+    const readme = await readFile(join(root, "README.md"), "utf8");
+    assert.match(readme, /\| web \| `apps\/web` \| nextjs \| http:\/\/localhost:3001 \|/);
+    assert.doesNotMatch(readme, /mobile/);
+    assert.match(await readFile(join(root, "apps", "web", "app", "documents", "page.tsx"), "utf8"), /from "@\/lib\/documents\/hooks"/);
+    assert.equal(plan.writes, (await tree(root)).filter((p) => statSync(p).isFile()).length, "every planned write, and nothing else");
+  });
+
+  test("an injected failure in the last app's files leaves nothing behind", async () => {
+    const { plan } = await create("failing", { yes: true }, { dryRun: true });
+    const appFiles = plan.apps.reduce((n, a) => n + a.files.length, 0);
+    process.env.CLOUDS_KIT_TEST_FAIL_AT = String(appFiles); // the last file of the last app
+    try {
+      await assert.rejects(create("failing", { yes: true }), /Injected failure at write \d+ — rolled back \d+ path\(s\); nothing was created/);
+    } finally {
+      delete process.env.CLOUDS_KIT_TEST_FAIL_AT;
+    }
+    assert.ok(!existsSync(join(base, "failing")));
+
+    // An existing empty directory stays exactly as it was.
+    await mkdir(join(base, "failing-empty"));
+    process.env.CLOUDS_KIT_TEST_FAIL_AT = String(appFiles);
+    try {
+      await assert.rejects(create("failing-empty", { yes: true }), /nothing was created/);
+    } finally {
+      delete process.env.CLOUDS_KIT_TEST_FAIL_AT;
+    }
+    assert.deepEqual(await readdir(join(base, "failing-empty")), []);
+  });
+
+  test("a create inside an existing project is refused", async () => {
+    await assert.rejects(
+      createFromBlueprint({ open, blueprint: "documents-app", name: "nested", dir: join(base, "webonly", "nested"), selection: selection({ yes: true }), sets: {}, examples: true, install: false, dryRun: true, log: () => {} }),
+      /inside an existing Clouds Kit project/
+    );
+  });
+});

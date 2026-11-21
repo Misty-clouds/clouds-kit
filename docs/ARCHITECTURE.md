@@ -53,7 +53,7 @@ Supported or planned frameworks: NestJS, Express, Next.js, React, Flutter, and R
 
 | Concept | Responsibility | Source in this repo | Released as | Status |
 | --- | --- | --- | --- | --- |
-| **Framework starter** | A runnable foundation for one application. | `starters/<id>/` | `releases/starters/<id>/<v>.json` | **Works** (`nestjs-api` only) |
+| **Framework starter** | A runnable foundation for one application. | `starters/<id>/` | `releases/starters/<id>/<v>.json` | **Works** (`nestjs-api`, `nextjs-web`, `flutter-app`) |
 | **Capability** | Reusable functionality, its contract and fixtures, and optionally a framework-free runtime package. | `capabilities/<id>/` | catalog entry + `releases/packages/*.tgz` | **Works** (`documents`) |
 | **Framework integration** | The module that wires a capability into one framework. | `capabilities/<id>/modules/<module>/` | `releases/modules/<id>/<v>.json` | **Works** (NestJS, Next.js, Flutter) |
 | **Application blueprint** | A versioned composition of starters, capabilities, connections and optional example screens. | `blueprints/<id>/` *(future dir)* | `releases/blueprints/…` | **Draft** schema; [example](examples/booking.blueprint.json) |
@@ -90,22 +90,21 @@ and connects released assets, and adds composition files and optional example sc
 | --- | --- | --- | --- |
 | Framework ids | `frameworkIds` already lists all six frameworks. Detection covers `@nestjs/core`, `express`, `next`, `react`, `react-native`, and `flutter`. | Yes. | **Done (M1):** `primaryFramework` picks the most specific (Next.js over React, NestJS over Express, React Native over React). A `-react` module in a Next.js app still needs `--module`. |
 | Module manifest (`cloudstech.module/v1`) | Framework range, requires, options, files, patches, migrations, `contracts: string[]`. | Mostly. | `contracts` should say whether a module **provides** or **consumes** a contract (module/v2), so cross-app compatibility can be checked. New patch kinds for other frameworks: Express router registration, Next.js provider wiring, Flutter `main.dart` provider scope. |
-| Starter manifest | One framework, profile defaults, verification. | Yes, per app. | Starters must expose what blueprints configure: dev port, API base env/define, CORS origins. `nestjs-api` 0.1.0 has no CORS or config module, so it needs 0.2.0. |
-| Catalog (`cloudstech.catalog/v1`) | Capabilities, modules, starters, skills, packages. | No blueprints or presets. | catalog/v2: add `blueprints`, `ciPresets`, `infraPresets`. Ids are unique across starters and blueprints, because `create` takes either ([ADR-0004](adr/0004-command-design.md)). |
-| Release | Scans `capabilities/`, `starters/`, `skills/` only. | No new kinds. | Collect `blueprints/` and `presets/`. A blueprint may only reference versions that are already released (checked at release). Assets with `status: illustrative` or `planned` are refused. |
-| Profile (`cloudstech.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | Add `server.port`, `server.corsOriginsEnv`, and `flutter.apiBaseDefine`, so connections can be wired from profiles rather than hard-coded. |
-| Lock (`cloudstech.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). File ownership gains `example` later ([ADR-0005](adr/0005-ownership-extensions.md)). |
-| Journal | Per root. Records original bytes before the first write. Supports rollback and `kit recover`. | Yes. All app paths are inside the project root. | **Done (M1):** changes to apps listed in `project.json` run under **one** journal at the project root, and every command checks both levels ([ADR-0006](adr/0006-multi-app-transactions.md), [ADR-0012](adr/0012-project-aware-app-commands.md)). Multi-app *creation* uses the same journal in M3. |
-| CLI | `create <starter> <dir>`; `kit add <module\|capability> --target <app>`; `project init\|show\|sync`; `--cwd`; `skills install --dir`. | App targeting and capability resolution, yes. No blueprints. | **Done (M1):** `--target`, capability resolution, `skills install --dir` (`--target` deprecated). Blueprint `create` is proposed in §4. |
-| Verification | `node-typescript`, `flutter`. | Per app. | Add blueprint-level `contract-compatibility` and `integration-smoke` steps, plus a `react-native` profile. |
+| Starter manifest | One framework, profile defaults, verification. | Yes, per app. | **Done (M2):** starters render with the final profile, so `server.port`, `server.corsOriginsEnv`, `web.apiBaseEnv` and `flutter.apiBaseDefine` set at `create` reach the code. `nestjs-api` 0.2.0 adds typed env config and CORS. |
+| Catalog (`cloudstech.catalog/v2`) | Capabilities, modules, starters, skills, packages, blueprints. | Presets still missing. | **Done (M3):** catalog/v2 adds `blueprints` (v1 is still read). Ids are unique across starters, modules and blueprints, because `create` takes either. `ciPresets` and `infraPresets` come with M6/M7. |
+| Release | Scans `capabilities/`, `starters/`, `blueprints/`, `skills/`. | Presets still missing. | **Done (M3):** blueprints are released only when they and every choice are `pilot`/`stable`, and every pin exists at exactly that version with the right framework and capability ([ADR-0013](adr/0013-blueprint-engine.md)). `presets/` comes with M6/M7. |
+| Profile (`cloudstech.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | **Done (M2):** `server.port`, `server.corsOriginsEnv` and `flutter.apiBaseDefine` (optional; older profiles stay valid). |
+| Lock (`cloudstech.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). **Done (M3):** `example` files are recorded in the project lock, not the app lock ([ADR-0005](adr/0005-ownership-extensions.md), [ADR-0013](adr/0013-blueprint-engine.md)). |
+| Journal | Per root. Records original bytes before the first write. Supports rollback and `kit recover`. | Yes. All app paths are inside the project root. | **Done (M1):** changes to apps listed in `project.json` run under **one** journal at the project root, and every command checks both levels ([ADR-0006](adr/0006-multi-app-transactions.md), [ADR-0012](adr/0012-project-aware-app-commands.md)). **Done (M3):** blueprint creation copies a staged build under the same root journal, which now also records and removes the directories it creates. |
+| CLI | `create <starter\|blueprint>`; `kit add <module\|capability> --target <app>`; `project init\|show\|sync\|install`; `dev`; `--cwd`; `skills install --dir`. | Yes for blueprints. `app add`, `ci`, `infra` not yet. | **Done (M1):** `--target`, capability resolution, `skills install --dir`. **Done (M3):** blueprint `create`, prompts, `dev`, `project install`. |
+| Verification | `node-typescript`, `flutter`; at a project root, `contract-compatibility`. | Per app, plus contracts. | **Done (M3):** `contract-compatibility` in root `doctor --verify`. `integration-smoke` and a `react-native` profile remain. |
 
-The project manifest and lock are `v1` in [`packages/kit/src/schema.ts`](../packages/kit/src/schema.ts),
-and the project-level engine is [`packages/kit/src/workspace.ts`](../packages/kit/src/workspace.ts) (M1).
-The remaining draft schemas live in
-[`packages/kit/src/schema-draft.ts`](../packages/kit/src/schema-draft.ts). The selection rules are in
-[`packages/kit/src/compose-draft.ts`](../packages/kit/src/compose-draft.ts) (`resolveComposition`).
-Both are tested by `schema-draft.test.ts` against the [examples](examples/README.md), and no command
-uses either yet.
+The project manifest, lock and blueprint are `v1` in [`packages/kit/src/schema.ts`](../packages/kit/src/schema.ts).
+The project-level engine is [`packages/kit/src/workspace.ts`](../packages/kit/src/workspace.ts) (M1),
+and the blueprint engine is [`packages/kit/src/blueprint.ts`](../packages/kit/src/blueprint.ts) with
+the selection rules in [`packages/kit/src/compose.ts`](../packages/kit/src/compose.ts) (M3). The CI and
+infrastructure preset drafts live in [`packages/kit/src/schema-draft.ts`](../packages/kit/src/schema-draft.ts),
+tested by `schema-draft.test.ts` against the [examples](examples/README.md). No command uses them yet.
 
 ---
 
@@ -115,22 +114,25 @@ uses either yet.
 
 ```bash
 clouds-kit create <starter> <dir> [--set path=value]… [--pm pnpm|npm] [--no-install]
+clouds-kit create <blueprint> <name> [--backend|--web|--mobile <fw|none>]… [--yes] [--with|--without <cap>]…
+           [--set [app:]path=value]… [--no-examples] [--dry-run] [--json] [--dev]       # M3
+clouds-kit dev [--only app,app] [--print]                           # M3, at a project root
 clouds-kit kit list | info <id> | recover
 clouds-kit kit add <module|capability>[@range] [--target <app>] [--module <id>] [--dry-run]
 clouds-kit kit upgrade <module|capability> [--target <app>] [--to <range>]
 clouds-kit skills list | install [names] [--dir <skills dir>]       # --target here is deprecated
 clouds-kit profile init | show
-clouds-kit project init [--name n] [--app name=path]… | show | sync   # multi-app repositories (M1)
+clouds-kit project init [--name n] [--app name=path]… | show | sync | install [--all]   # M1; install M3
 clouds-kit doctor [--verify]                                         # at a project root: every app + project records
 clouds-kit release [--check]
 # Global: --cwd <dir>, --catalog <dir | git+url#ref>
 # --target <app>: a name from .cloudstech/project.json, or an app directory
 ```
 
-Through CHQ, `clouds create|kit|skills|profile|project|doctor` forwards to `clouds-kit`, while
+Through CHQ, `clouds create|kit|skills|profile|project|doctor|dev` forwards to `clouds-kit`, while
 `clouds deploy|status|logs|stop` stay CHQ's own deploy commands (D2).
 
-### Proposed ([ADR-0004](adr/0004-command-design.md))
+### Designed ([ADR-0004](adr/0004-command-design.md)) — blueprint `create`, prompts and `dev` work since M3; the rest is proposed
 
 ```bash
 # Blueprints — same verb as starters; ids share one namespace.
@@ -174,7 +176,7 @@ Rules the proposal fixes:
 
 ---
 
-## 5. Composition flow (proposed)
+## 5. Composition flow (works since M3, [ADR-0013](adr/0013-blueprint-engine.md))
 
 `create <blueprint> <name>` runs these steps. Steps 1–3 write nothing.
 
@@ -183,20 +185,22 @@ Rules the proposal fixes:
    assertions, list the pinned starters, modules and presets. Optional capabilities whose roles are all
    absent are **skipped with a note** (haptics without a mobile app). An explicit `--with` for such a
    capability is a blocker.
-2. **Plan.** For each app: render its starter in memory, then plan every module against the rendered
-   app with today's `planInstall` (compatibility, options, files, patches, migrations). Then plan
-   root-level files: workspace files, `contracts/`, and preset files. **All blockers from all apps
-   are collected before anything is written.**
+2. **Plan.** The whole project is built in a scratch **staging directory** with the ordinary engine:
+   each app's starter rendered with its final profile, every module planned with `planInstall` and
+   applied there (no installs), examples and root files rendered, `contracts/contracts.json` and the
+   project records derived. **All blockers from all apps are collected before the target is
+   touched** ([ADR-0013](adr/0013-blueprint-engine.md) replaced "in memory" with staging, so the
+   planner is the one every pilot proves).
 3. **Preview.** Print the whole plan grouped by app, including environment variables, connections and
    files by ownership (`--dry-run` stops here; `--json` for tools).
 4. **Apply.** One journal at the project root covers every file in every app
-   ([ADR-0006](adr/0006-multi-app-transactions.md)). Write per-app profiles and locks, then
-   `project.json` and `project.lock.json`, then commit. Any failure rolls back everything. A killed
-   process leaves the journal for `kit recover`.
-5. **Post-commit steps.** Dependency installs (`pnpm install` at the root, `flutter pub get` in
-   Flutter apps). These are not transactional. A failure is recorded in `project.lock.json` →
-   `pending`, `doctor` reports it, and re-running the step clears it.
-6. **Verify.** `doctor --verify` runs every app's profiles, then the blueprint's cross-app steps.
+   ([ADR-0006](adr/0006-multi-app-transactions.md)): apps in role order, root files, `project.json`,
+   `contracts/contracts.json`, and `project.lock.json` last. Any failure rolls back everything,
+   including the directories created. A killed process leaves the journal for `kit recover`.
+5. **Post-commit steps.** Dependency installs per app (`npm install`, or `--pm pnpm`; `flutter pub
+   get`). These are not transactional. A failure, or `--no-install`, is recorded in `project.lock.json`
+   → `pending`; `doctor` reports it and `clouds-kit project install` re-runs and clears it.
+6. **Verify.** `doctor --verify` runs every app's profiles, then `contract-compatibility`.
 
 ### Generated layout
 
@@ -212,7 +216,7 @@ lamat/
   .cloudstech/      project.json (team) + project.lock.json (toolkit)
   .github/workflows/  only with --ci
   infra/ + clouds.yaml  only with --infra
-  package.json, pnpm-workspace.yaml   workspace for the TypeScript apps (scaffold)
+  package.json, pnpm-workspace.yaml   workspace for the TypeScript apps — deferred (M3 installs each app on its own)
   README.md         how to configure, run, test, and add apps or capabilities (scaffold)
 ```
 
@@ -528,15 +532,23 @@ A foreign file at a target path blocks a fresh install. Supported versions and m
 
 - No hosted remote, published packages or signed artifacts. D3 needs a tag on a hosted remote, and
   creating one needs separate authorization.
-- One starter (`nestjs-api`) and one capability (`documents`). Next.js and Flutter starters, Express,
-  React and React Native integrations, blueprints and presets are not built. Multi-app repositories
-  can be adopted (`project init`), but not yet created from a blueprint.
+- Three starters (`nestjs-api`, `nextjs-web`, `flutter-app`), one capability (`documents`) and one
+  blueprint (`documents-app`). Express, React and React Native integrations, the booking blueprint and
+  presets are not built. Artifacts are text-only,
+  so `flutter-app` ships without platform runners; `flutter create --platforms=… .` adds them and keeps
+  the starter's files. Profiles using `server` or `flutter.apiBaseDefine` need toolkit ≥0.3.0 to read.
+- Blueprints (M3): no root package workspace (each TypeScript app installs on its own);
+  `create` refuses a target inside an existing project, and there is no `app add` yet. `dev` wires
+  connections, not arbitrary blueprint `environment` values. `nestjs-api`'s dev loop restarts once at
+  startup (the first `tsc --watch` pass re-emits). The documents API answers 401 until
+  `documents.scope.ts` is connected to real authentication (M4).
 - Documents: no versioning or supersede flow, folders, previews, or server-side virus scanning. The
   generic table uses `owner_key text`.
 - The NestJS module assumes CommonJS output. Patching handles `@Module({ imports: [...] })` only;
   anything else becomes a printed manual step.
 - Upgrades never merge text.
-- Project level (M1): there are no interactive prompts. Ambiguity fails and lists the choices. Until
+- Project level (M1): `kit add` has no interactive prompt. Ambiguity fails and lists the choices
+  (blueprint `create` prompts on a TTY since M3). Until
   modules declare provides/consumes (ADR-0010), the contract map treats the first backend app as the
   provider. `project init` looks at most three directories deep.
 - `node-typescript` verification runs the app's `lint` script if present. CHQ's API lint uses `--fix`,

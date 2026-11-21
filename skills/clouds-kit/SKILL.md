@@ -1,7 +1,7 @@
 ---
 name: clouds-kit
-description: Select, install, customize and verify Clouds Kit starters and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth) or creating a new app from a starter.
-version: 0.2.0
+description: Select, install, customize and verify Clouds Kit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.
+version: 0.3.0
 frameworks: [any]
 model_task: coding
 kind: coding
@@ -24,6 +24,22 @@ business rules and boundaries. Never trade an application rule for toolkit conve
    app, its role and framework. Run `clouds-kit doctor` at the root to check every app and the
    project records together. Without one, `clouds-kit project init` proposes it from the apps it
    finds; show it to a human before relying on it.
+
+## Creating a whole project (blueprints)
+
+`clouds-kit kit list` shows released blueprints (today: `documents-app`). Use one only when the user
+asked for a new multi-app project.
+
+1. **Always pass every choice as a flag**: `--backend <fw> --web <fw|none> --mobile <fw|none>`, or
+   `--yes` when the user asked for the defaults. Never pick frameworks or optional capabilities the
+   user did not ask for, and never add CI or infrastructure presets on your own.
+2. `clouds-kit create <blueprint> <name> … --dry-run` first, and show the plan: apps, modules,
+   connections, environment, and files by ownership. Blockers (no client, an unsupported framework)
+   are real. Change the selection; do not work around them.
+3. Create it, then run `clouds-kit doctor --verify` at the project root. Pending installs are listed
+   by `doctor`; `clouds-kit project install` re-runs them.
+4. `clouds-kit dev` runs each app's own dev command with ports, API URLs and CORS wired. `example`
+   files (starter screens) belong to the app: restyle them with its design skill, or delete them.
 
 ## Choosing an asset
 

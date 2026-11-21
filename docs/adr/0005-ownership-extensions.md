@@ -1,6 +1,6 @@
 # ADR-0005 — Ownership extensions: examples, workflows, infrastructure
 
-Status: Proposed · 2026-11-19
+Status: Accepted for `example` ownership (M3, [ADR-0013](0013-blueprint-engine.md): recorded in `project.lock.json`); workflows and infrastructure remain proposed · 2026-11-19
 
 ## Context
 The pilot's ownership model works: `generated` (toolkit), `scaffold` (app), `migration`

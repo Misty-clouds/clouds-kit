@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, rm, unlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import semver from "semver";
 import YAML from "yaml";
@@ -104,6 +104,10 @@ const journalSchema = z.object({
   command: z.string(),
   startedAt: z.string(),
   entries: z.array(z.object({ path: z.string(), existed: z.boolean(), backup: z.string().optional() })),
+  /** Directories this operation created (recorded before creation), removed again on restore when empty. */
+  dirs: z.array(z.string()).default([]),
+  /** The operation created the root itself (a blueprint `create`): restore removes it when empty. */
+  createdRoot: z.boolean().default(false),
 });
 type JournalData = z.infer<typeof journalSchema>;
 
@@ -113,20 +117,40 @@ export class Journal {
 
   private constructor(
     private readonly root: string,
-    private readonly data: JournalData
+    private readonly data: JournalData,
+    private readonly failpoints: boolean
   ) {}
 
-  static async begin(root: string, command: string): Promise<Journal> {
+  /**
+   * `failpoints: false` exempts a journal from the test hooks below: blueprint staging runs
+   * ordinary installs in a scratch directory, and only the journal over the real project may fail.
+   */
+  static async begin(root: string, command: string, options: { createdRoot?: boolean; failpoints?: boolean } = {}): Promise<Journal> {
     await assertNoJournal(root);
     const data: JournalData = {
       id: new Date().toISOString().replace(/[:.]/g, "-") + "-" + process.pid,
       command,
       startedAt: new Date().toISOString(),
       entries: [],
+      dirs: existsSync(join(root, KIT_DIR)) ? [] : [KIT_DIR],
+      createdRoot: options.createdRoot ?? false,
     };
-    const journal = new Journal(root, data);
+    const journal = new Journal(root, data, options.failpoints ?? true);
     await journal.flush();
     return journal;
+  }
+
+  /** Record every missing directory between the root and `dir` before creating it. */
+  private async ensureDir(dir: string): Promise<void> {
+    const missing: string[] = [];
+    for (let current = dir; !existsSync(current) && relative(this.root, current) && !relative(this.root, current).startsWith(".."); current = dirname(current)) {
+      missing.push(toPosix(relative(this.root, current)));
+    }
+    if (missing.length) {
+      this.data.dirs.push(...missing.reverse());
+      await this.flush();
+    }
+    await mkdir(dir, { recursive: true });
   }
 
   private get backupDir() {
@@ -157,14 +181,14 @@ export class Journal {
   async write(path: string, content: string | Buffer): Promise<void> {
     await this.track(path);
     this.failpoint();
-    await mkdir(dirname(path), { recursive: true });
+    await this.ensureDir(dirname(path));
     await writeFile(path, content);
   }
 
   async copy(from: string, to: string): Promise<void> {
     await this.track(to);
     this.failpoint();
-    await mkdir(dirname(to), { recursive: true });
+    await this.ensureDir(dirname(to));
     await copyFile(from, to);
   }
 
@@ -180,6 +204,7 @@ export class Journal {
    * (exercises `kit recover`). Both are inert unless set.
    */
   private failpoint() {
+    if (!this.failpoints) return;
     this.writes += 1;
     if (Number(process.env.CLOUDS_KIT_TEST_CRASH_AT) === this.writes) process.exit(137);
     if (Number(process.env.CLOUDS_KIT_TEST_FAIL_AT) === this.writes) {
@@ -211,6 +236,11 @@ async function restore(root: string, data: JournalData): Promise<string[]> {
   }
   await rm(join(root, KIT_DIR, "journal"), { recursive: true, force: true });
   await rm(join(root, JOURNAL_FILE), { force: true });
+  // Directories the operation created go too, deepest first, but only when nothing else lives in them.
+  for (const dir of [...data.dirs].sort((a, b) => b.split("/").length - a.split("/").length)) {
+    await rmdir(join(root, dir)).catch(() => undefined);
+  }
+  if (data.createdRoot) await rmdir(root).catch(() => undefined);
   return restored;
 }
 

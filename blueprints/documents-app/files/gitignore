@@ -1,0 +1,8 @@
+# Each app keeps its own .gitignore; this covers the project root.
+.DS_Store
+.env
+.env.*
+!.env.example
+.cloudstech/journal.json
+.cloudstech/journal/
+.cloudstech/verification.json

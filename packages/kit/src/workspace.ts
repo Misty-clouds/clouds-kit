@@ -3,7 +3,8 @@ import { readdir } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import type { OpenCatalog } from "./catalog";
 import { doctor, type Finding } from "./commands";
-import { JOURNAL_FILE, Journal, KIT_DIR, LOCK_FILE, PROFILE_FILE, assertNoJournal, inspectProject, readLock, recover } from "./project";
+import { CONTRACTS_FILE, checkContractCompatibility, contractsFileContent } from "./contracts";
+import { JOURNAL_FILE, Journal, KIT_DIR, LOCK_FILE, PROFILE_FILE, assertNoJournal, fileHash, inspectProject, readLock, recover } from "./project";
 import {
   projectLock,
   projectManifest,
@@ -255,12 +256,26 @@ export function lockDrift(recorded: ProjectLock, derived: ProjectLock): string[]
   return drift;
 }
 
-/** Rewrite the project lock inside `journal` when it is missing or out of date. */
+/**
+ * Rewrite the project lock inside `journal` when it is missing or out of date. A toolkit-written
+ * `contracts/contracts.json` follows the lock, unless the team edited it (doctor then warns).
+ */
 export async function refreshProjectLock(journal: Journal, root: string, open?: OpenCatalog): Promise<boolean> {
   const manifest = await readProjectManifest(root);
   const previous = await readProjectLock(root);
   const derived = await deriveProjectLock(root, manifest, previous, open);
-  if (previous && !lockDrift(previous, derived).length) return false;
+  let contractsChanged = false;
+  const record = derived.files.find((f) => f.path === CONTRACTS_FILE && f.ownership === "generated");
+  if (record && open) {
+    const content = contractsFileContent(derived.contracts);
+    const current = await fileHash(join(root, CONTRACTS_FILE));
+    if (current === record.sha256 && sha256(content) !== record.sha256) {
+      await journal.write(join(root, CONTRACTS_FILE), content);
+      derived.files = derived.files.map((f) => (f === record ? { ...f, sha256: sha256(content) } : f));
+      contractsChanged = true;
+    }
+  }
+  if (previous && !contractsChanged && !lockDrift(previous, derived).length) return false;
   await journal.write(join(root, PROJECT_LOCK_FILE), stableJson(derived));
   return true;
 }
@@ -381,7 +396,6 @@ export async function projectDoctor(input: { root: string; open?: OpenCatalog; v
     return result;
   }
   add("ok", `project ${manifest.name}: ${Object.entries(manifest.apps).map(([n, a]) => `${n} (${a.framework})`).join(", ")}`);
-  if (manifest.blueprint) add("warn", `project.json records blueprint ${manifest.blueprint}; blueprints are not implemented in toolkit ${toolkitVersion}`);
   for (const [kind, ref] of Object.entries(manifest.presets)) {
     if (ref) add("warn", `project.json records ${kind} preset ${ref}; presets are not implemented in toolkit ${toolkitVersion}`);
   }
@@ -425,7 +439,29 @@ export async function projectDoctor(input: { root: string; open?: OpenCatalog; v
         }
       }
     }
-    for (const step of lock.pending) add("warn", `pending${step.app ? ` in ${step.app}` : ""}: ${step.step} — ${step.reason}`);
+    for (const step of lock.pending) add("warn", `pending${step.app ? ` in ${step.app}` : ""}: ${step.step} — ${step.reason} (run \`clouds-kit project install\`)`);
+
+    // Blueprint provenance and project-level files (ADR-0005: examples are app-owned and never drift).
+    const recorded = lock.blueprint ? `${lock.blueprint.id}@${lock.blueprint.version}` : null;
+    if (manifest.blueprint || recorded) {
+      if (manifest.blueprint === recorded) add("ok", `created from blueprint ${recorded}`);
+      else add("warn", `project.json records blueprint ${manifest.blueprint ?? "none"}, the lock ${recorded ?? "none"}`);
+    }
+    for (const file of lock.files.filter((f) => f.ownership === "generated")) {
+      const current = await fileHash(join(root, file.path));
+      if (current === undefined) add("warn", `${file.path} (generated) is missing — \`clouds-kit project sync\` does not recreate it; restore it from version control`);
+      else if (current !== file.sha256) add("warn", `${file.path} was edited; the toolkit will no longer update it`);
+    }
+    if (derived && lock.files.some((f) => f.path === CONTRACTS_FILE) && input.open && existsSync(join(root, CONTRACTS_FILE))) {
+      const expected = contractsFileContent(derived.contracts);
+      if ((await fileHash(join(root, CONTRACTS_FILE))) !== sha256(expected)) add("warn", `${CONTRACTS_FILE} does not match the app locks — run \`clouds-kit project sync\``);
+      else add("ok", `${CONTRACTS_FILE} matches the app locks`);
+    }
+    // Cross-app verification: provider and consumers pin modules of the same contract major.
+    if (input.verify && derived && Object.keys(derived.contracts).length) {
+      if (!input.open) add("warn", "contract-compatibility skipped: no catalog to read module contracts from");
+      else for (const f of await checkContractCompatibility(input.open, derived.contracts)) add(f.level, `contract-compatibility: ${f.message}`);
+    }
   }
   for (const capability of manifest.capabilities) {
     const installed = await Promise.all(

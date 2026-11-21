@@ -1,16 +1,33 @@
-import type { FrameworkId } from "./schema";
-import { projectManifest, type BlueprintManifest, type ProjectManifest } from "./schema-draft";
+import { projectManifest, type AppRole, type FrameworkId, type ProjectManifest } from "./schema";
 import { evaluateCondition } from "./template";
 
 /**
- * DRAFT: resolve a blueprint plus a developer's selections into a project
- * manifest and the exact assets a `create` would install.
+ * Resolve a blueprint plus a developer's selections into a project manifest
+ * and the exact assets a `create` installs (docs/ARCHITECTURE.md §5, step 1).
  *
- * Status: proposed. No command calls this yet (see docs/ROADMAP.md, M1). It is
- * pure — no catalog, no file system — so the selection rules in
- * docs/ARCHITECTURE.md §5 are executable and tested before the
- * generator that will use them exists.
+ * Pure — no catalog, no file system. `create <blueprint>` (blueprint.ts) calls
+ * it with a released `cloudstech.blueprint/v1`; the draft tests call it with the
+ * illustrative `v1alpha1` examples. Both satisfy `ComposableBlueprint`.
  */
+export interface ComposableBlueprint {
+  id: string;
+  version: string;
+  status: string;
+  apps: Record<
+    string,
+    {
+      role: AppRole;
+      path: string;
+      required: boolean;
+      default: FrameworkId | "none";
+      choices: { framework: FrameworkId; status: string; starter: string; modules: Record<string, string>; devPort?: number }[];
+    }
+  >;
+  capabilities: { id: string; required: boolean; default?: boolean; roles: AppRole[] }[];
+  assertions: { when?: string; check: string; message: string }[];
+  connections: { from: string; to: string; contract: string; auth: "none" | "bearer" | "cookie" | "app-defined" }[];
+  presets: { ci: string[]; infra: string[] };
+}
 
 export interface CompositionSelection {
   /** Project name; also the default directory. */
@@ -45,7 +62,7 @@ export interface CompositionResult {
 
 const BUILDABLE = new Set(["pilot", "stable"]);
 
-export function resolveComposition(blueprint: BlueprintManifest, selection: CompositionSelection): CompositionResult {
+export function resolveComposition(blueprint: ComposableBlueprint, selection: CompositionSelection): CompositionResult {
   const blockers: string[] = [];
   const notes: string[] = [];
   const assets: PlannedAsset[] = [{ kind: "blueprint", ref: `${blueprint.id}@${blueprint.version}`, status: blueprint.status }];

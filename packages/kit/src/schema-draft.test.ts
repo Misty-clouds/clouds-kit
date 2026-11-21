@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, test } from "node:test";
-import { resolveComposition } from "./compose-draft";
+import { resolveComposition } from "./compose";
 import { catalog as catalogSchema } from "./schema";
 import {
   blueprintManifest,
@@ -56,8 +56,26 @@ describe("draft manifests", () => {
       ...released.capabilities.map((c) => c.id),
       ...released.skills.map((s) => s.id),
     ]);
-    for (const illustrative of ["booking", "github-actions-standard", "clouds-compose", "booking-nestjs", "nextjs-web", "flutter-app"]) {
+    for (const illustrative of ["booking", "github-actions-standard", "clouds-compose", "booking-nestjs", "booking-next", "booking-flutter", "auth"]) {
       assert.ok(!ids.has(illustrative), `${illustrative} must not be released while illustrative`);
+    }
+  });
+
+  test("starters the examples pin are released, and the example lock records their real checksums", async () => {
+    const released = catalogSchema.parse(JSON.parse(await readFile(join(repo, "catalog", "catalog.json"), "utf8")));
+    const versionOf = (id: string, version: string) => released.starters.find((s) => s.id === id)?.versions.find((v) => v.version === version);
+    const blueprint = (await load("booking.blueprint.json")) as BlueprintManifest;
+    for (const app of Object.values(blueprint.apps)) {
+      for (const choice of app.choices) {
+        if (!choice.starter) continue;
+        const [id, version] = choice.starter.split("@") as [string, string];
+        if (["nestjs", "nextjs", "flutter"].includes(choice.framework)) assert.ok(versionOf(id, version), `${choice.starter} is pinned but not released`);
+      }
+    }
+    const lock = projectLock.parse(await load("lamat.project.lock.json"));
+    for (const [name, app] of Object.entries(lock.apps)) {
+      const entry = app.starter && versionOf(app.starter.id, app.starter.version);
+      if (entry) assert.equal(app.starter!.sha256, entry.sha256, `${name}: lamat lock must carry the released checksum`);
     }
   });
 

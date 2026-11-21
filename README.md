@@ -15,15 +15,15 @@ Frameworks: NestJS, Express, Next.js, React, Flutter, and React Native.
 
 ## Status — what works and what is planned
 
-Toolkit 0.2.0 (pilot). Local repository only, with no hosted remote or published registry yet.
+Toolkit 0.4.0 (pilot). Local repository only, with no hosted remote or published registry yet.
 
 | | Today | Planned (see [ROADMAP](docs/ROADMAP.md)) |
 | --- | --- | --- |
-| Starters | **Works:** `nestjs-api` | `nextjs-web`, `flutter-app` (M2); Express, React, React Native (M8) |
+| Starters | **Works:** `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (native Flutter) | Express, React, React Native (M8) |
 | Capabilities | **Works:** `documents` for NestJS, Next.js and Flutter | `auth` (M4), `booking` (M5), `haptics` and `notifications` (M8) |
 | Install into existing apps | **Works:** `kit add <module\|capability> [--target <app>]` with preview, transactions, recovery, upgrades | More capabilities (M4, M5, M8) |
-| Multi-app repositories | **Works:** `project init\|show\|sync`, `project.json` + `project.lock.json`, root `doctor --verify` and `kit recover` (M1) | Created from a blueprint (M3) |
-| Multi-app projects (blueprints) | **Draft:** schema, resolver and [booking example](docs/examples/booking.blueprint.json) | `create <blueprint> <name>` (M3), booking blueprint and Lamat (M5) |
+| Multi-app repositories | **Works:** `project init\|show\|sync\|install`, `project.json` + `project.lock.json`, root `doctor --verify` and `kit recover` (M1, M3) | `app add` |
+| Multi-app projects (blueprints) | **Works:** `create <blueprint> <name>` with role flags, `--yes`, TTY prompts, `--dry-run`, one transaction, `contracts/contracts.json`, contract compatibility, `clouds-kit dev` (M3). Released: `documents-app`. | booking blueprint and Lamat (M5); [booking design](docs/examples/booking.blueprint.json) is illustrative |
 | GitHub Actions presets | **Draft:** schema and example | `ci add` / `create --ci` (M6) |
 | Infrastructure presets | **Draft:** schema and example targeting CHQ's `clouds deploy` | `infra add` / `create --infra` (M7) |
 | Agent skills | **Works:** `clouds-kit`, `documents-integration`, `nestjs-capability` | Blueprint and preset skills when those ship |
@@ -38,7 +38,7 @@ pnpm install && pnpm build          # builds the CLI → packages/kit/dist/cloud
 alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
 
 clouds-kit kit list                 # capabilities, implementations, starters, skills
-clouds-kit create nestjs-api ../my-api --pm npm
+clouds-kit create nestjs-api ../my-api --pm npm    # or nextjs-web, flutter-app; --set server.port=4000 etc.
 cd ../my-api
 clouds-kit kit info documents-nestjs          # compatibility, options, files, env, provenance
 clouds-kit kit add documents-nestjs --dry-run # full plan, writes nothing
@@ -49,6 +49,17 @@ clouds-kit doctor --verify                    # integrity + typecheck/test/build
 
 **In an existing app**, run `clouds-kit profile init --set tenancy.mode=single|organization …` first.
 Review the profile, then `kit add`.
+
+**A whole project from a blueprint** (works since M3):
+
+```bash
+clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flutter   # or --yes; --web none …
+clouds-kit create documents-app docsy --yes --dry-run      # the full multi-app plan, writes nothing
+cd docsy && clouds-kit doctor --verify                     # every app, plus contract compatibility
+clouds-kit dev                                             # API and web with ports, API URL and CORS wired
+```
+
+On a terminal, missing choices are prompted. Without one (CI, agents), pass every role flag or `--yes`.
 
 **In a multi-app repository** (works since M1):
 
@@ -62,29 +73,31 @@ clouds-kit doctor --verify                    # at the root: every app, plus the
 
 Each app keeps its own profile and lock. Changes to an app listed in `project.json` commit together
 with `project.lock.json` under one journal at the root. With CHQ's CLI installed,
-`clouds create|kit|skills|profile|project|doctor` forward to `clouds-kit`.
+`clouds create|kit|skills|profile|project|doctor|dev` forward to `clouds-kit`.
 
 | Command (works) | Does |
 | --- | --- |
 | `create <starter> <dir>` | Writes a versioned starter, its profile and lock, and installs dependencies. |
+| `create <blueprint> <name>` | A whole project in one transaction: `--backend\|--web\|--mobile <framework\|none>` or `--yes`, `--with/--without`, `--set [app:]path=value`, `--no-examples`, `--dry-run`, `--json`, `--dev`. Installs run after commit. |
+| `dev [--only a,b] [--print]` | At a project root: each app's own dev command with `PORT`, API base URLs and CORS origins wired. Flutter only with `--only`. |
 | `kit list` / `kit info <id>` | Discovery. `info` also says whether *this* project is compatible. |
 | `kit add <module\|capability>[@range]` | Plans and applies an installation (`--target <app>`, `--module`, `--dry-run`, `--set option=value`, `--no-install`, `--json`). A capability resolves to the target app's framework module. |
 | `kit upgrade <module\|capability> [--to range]` | Upgrades along a declared path. Edited files get `.kit-new`. |
 | `kit recover` | Restores every file touched by an interrupted operation (at a project root: the root and every app). |
 | `skills list` / `skills install [names] [--dir]` | Portable agent skills, recorded in the lock. (`--target` here is deprecated.) |
 | `profile init` / `profile show` | The app profile modules are generated from. Tenancy is never guessed. |
-| `project init` / `show` / `sync` | Multi-app records: discover apps (or `--app name=path`), show them, re-derive the project lock. |
+| `project init` / `show` / `sync` / `install` | Multi-app records: discover apps (or `--app name=path`), show them, re-derive the project lock (and `contracts/contracts.json`), re-run pending installs (`--all` for every app). |
 | `doctor [--verify]` | Integrity checks. `--verify` runs the recorded verification profiles. At a project root, every app plus the project records. |
 | `release [--check]` | Maintainers: build immutable artifacts and the catalog (`--check` for CI). |
 
 Catalog source: `--catalog <dir | git+url#ref>` or `CLOUDS_KIT_CATALOG`. Defaults to this checkout.
 
-## Intended workflows (proposed — not implemented)
+## Intended workflows (proposed — the engine works since M3; these assets do not exist yet)
 
 ```bash
-clouds create booking lamat                                        # prompts on a terminal; --yes for defaults
+clouds create booking lamat                                        # booking blueprint: M5
 clouds create booking lamat --backend nestjs --web nextjs --mobile flutter
-clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard
+clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard   # M6, M8
 clouds kit add haptics --target apps/mobile                        # the mechanism works (M1); haptics does not exist yet
 ```
 
@@ -96,16 +109,20 @@ or capability later. Why it looks this way: [ADR-0004](docs/adr/0004-command-des
 
 ```text
 packages/kit/                      clouds-kit CLI and engine (manifests, plan, journal, lock, release, verify)
-  src/schema.ts                    v1 formats used by every command
+  src/schema.ts                    v1 formats used by every command (blueprint/v1 since M3)
   src/workspace.ts                 project level: discovery, --target, project lock, journals, root doctor
-  src/schema-draft.ts              DRAFT v1alpha1 formats: blueprint, CI and infrastructure presets
-  src/compose-draft.ts             DRAFT blueprint selection rules (no command uses it yet)
+  src/compose.ts                   blueprint selection rules (resolveComposition)
+  src/blueprint.ts                 create <blueprint>: staging build, one-journal apply, installs after commit
+  src/contracts.ts                 contracts/contracts.json and the contract-compatibility check
+  src/dev.ts                       clouds-kit dev: each app's dev command, wired
+  src/schema-draft.ts              DRAFT v1alpha1 formats: CI and infrastructure presets (+ illustrative booking blueprint)
 capabilities/<id>/                 capability.json, contract fixtures, runtime packages, framework modules
 starters/<id>/                     starter.json + files/
+blueprints/<id>/                   blueprint.json + files/ (root templates and app-owned examples)
 skills/<name>/                     portable agent skills (SKILL.md, references/, agents/)
 releases/                          immutable released artifacts + SHA256SUMS
 catalog/catalog.json               generated index of every released version
-scripts/pilot*.sh                  reproducible pilot proofs (fresh app, existing CHQ, multi-app project)
+scripts/pilot*.sh                  reproducible pilot proofs (fresh app, existing CHQ, multi-app project, starters, blueprints)
 docs/                              architecture, manifests, ADRs, roadmap, verification, examples/
 ```
 
