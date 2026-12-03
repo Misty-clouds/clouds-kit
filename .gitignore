@@ -4,3 +4,9 @@ dist/
 *.tsbuildinfo
 .DS_Store
 /.scratch/
+
+# Kiro AI assistant configuration
+# Keep .kiro/steering/ in version control to share with team
+# Ignore user-specific Kiro settings if any exist
+.kiro/settings/
+.kiro/specs/
