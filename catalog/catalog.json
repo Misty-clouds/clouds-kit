@@ -6,6 +6,23 @@
         "mobile",
         "web"
       ],
+      "id": "auth-app",
+      "status": "pilot",
+      "summary": "A NestJS API with email/password accounts, plus a signed-in Next.js web app and/or a Flutter app shell, connected and ready for more capabilities.",
+      "versions": [
+        {
+          "artifact": "releases/blueprints/auth-app/0.1.0.json",
+          "sha256": "4d50b0fd64508f0f4796f54bf08e20a0019f7492aca5be2714075377f0601d86",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "apps": [
+        "api",
+        "mobile",
+        "web"
+      ],
       "id": "documents-app",
       "status": "pilot",
       "summary": "Proof blueprint (M3): a NestJS API with private document storage, plus a Next.js web client and/or a Flutter mobile client.",
@@ -20,6 +37,17 @@
   ],
   "capabilities": [
     {
+      "contract": "auth.http/v1",
+      "id": "auth",
+      "modules": [
+        "auth-flutter",
+        "auth-nestjs",
+        "auth-next"
+      ],
+      "status": "pilot",
+      "summary": "Email and password accounts: sign-up, sign-in, the current user and sign-out, with httpOnly cookie sessions for browsers and bearer tokens for native clients."
+    },
+    {
       "contract": "documents.http/v1",
       "id": "documents",
       "modules": [
@@ -32,6 +60,54 @@
     }
   ],
   "modules": [
+    {
+      "capability": "auth",
+      "framework": {
+        "id": "flutter",
+        "range": ">=3.3.0 <4.0.0"
+      },
+      "id": "auth-flutter",
+      "summary": "Auth client for Flutter: Dart models, transport interface, repository, token store interface and a ChangeNotifier session controller, with contract and controller tests. Headless.",
+      "versions": [
+        {
+          "artifact": "releases/modules/auth-flutter/0.1.0.json",
+          "sha256": "be18fc3ebbb02e1902f54b4e1d73548c381607f13b137d7a80d102cc4acc05b0",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "capability": "auth",
+      "framework": {
+        "id": "nestjs",
+        "range": ">=10.0.0 <12.0.0"
+      },
+      "id": "auth-nestjs",
+      "summary": "Auth API for NestJS: email/password sign-up and sign-in, scrypt hashes, signed sessions as httpOnly cookies (browsers) or bearer tokens (native), and request.user for every other module.",
+      "versions": [
+        {
+          "artifact": "releases/modules/auth-nestjs/0.1.0.json",
+          "sha256": "958f3128c7d72aff87605dea9d2aae4e1526d28fddd836792b73ff9c1632865f",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "capability": "auth",
+      "framework": {
+        "id": "nextjs",
+        "range": ">=14.0.0 <17.0.0"
+      },
+      "id": "auth-next",
+      "summary": "Auth client for Next.js: typed auth.http/v1 client over cookie sessions and TanStack Query hooks (useSession, useSignIn, useSignUp, useSignOut). Headless: no UI.",
+      "versions": [
+        {
+          "artifact": "releases/modules/auth-next/0.1.0.json",
+          "sha256": "2b02808345231a44cb542a6563c9c6c4ceaabea61c9bfecdde7f3e86e0dca49b",
+          "version": "0.1.0"
+        }
+      ]
+    },
     {
       "capability": "documents",
       "framework": {
@@ -83,6 +159,11 @@
       "id": "documents-next",
       "summary": "Documents client for Next.js: typed transport, TanStack Query hooks, server prefetch helper. Headless — no UI.",
       "versions": [
+        {
+          "artifact": "releases/modules/documents-next/0.2.0.json",
+          "sha256": "811ac0a71c7028ada6f82594237aab46017437d1f8ff19504f91023a72ffdfe7",
+          "version": "0.2.0"
+        },
         {
           "artifact": "releases/modules/documents-next/0.1.0.json",
           "sha256": "c2ec3557c60df69627d7992eae7112edd126b1c18b43157f00ce972bf4a4a9a9",
@@ -169,8 +250,13 @@
         "version": "3"
       },
       "id": "flutter-app",
-      "summary": "Minimal native Flutter app (Dart 3.8+, flutter_lints, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
+      "summary": "Native Flutter app shell (Dart 3.8+, Material 3 light/dark theme, adaptive navigation bar/rail with home and settings screens, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
       "versions": [
+        {
+          "artifact": "releases/starters/flutter-app/0.2.0.json",
+          "sha256": "176b52a1243415aa92dbd4304f5c4695122bb4a432d9ff31f9d033782210c083",
+          "version": "0.2.0"
+        },
         {
           "artifact": "releases/starters/flutter-app/0.1.0.json",
           "sha256": "448cad0f7354d6703872cb758c33c5bc96a3820152d6accad6876a08213ba985",

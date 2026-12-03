@@ -1,8 +1,8 @@
 {
   "schema": "cloudstech.starter/v1",
   "id": "flutter-app",
-  "version": "0.1.0",
-  "summary": "Minimal native Flutter app (Dart 3.8+, flutter_lints, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
+  "version": "0.2.0",
+  "summary": "Native Flutter app shell (Dart 3.8+, Material 3 light/dark theme, adaptive navigation bar/rail with home and settings screens, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
   "framework": { "id": "flutter", "version": "3" },
   "runtime": { "dart": ">=3.8.0 <4.0.0" },
   "renames": { "gitignore": ".gitignore" },
@@ -19,7 +19,8 @@
   "verify": ["flutter"],
   "nextSteps": [
     "Add platform runners when you need them: `flutter create --platforms=ios,android .` (keeps existing files).",
-    "Run against your API: `flutter run --dart-define={{profile.flutter.apiBaseDefine}}=http://localhost:3000`.",
-    "Add capabilities with `clouds-kit kit add <capability>`; build screens with your own design system."
+    "Run against your API: `flutter run --dart-define={{profile.flutter.apiBaseDefine}}=http://localhost:3000` (Android emulator: http://10.0.2.2:3000).",
+    "Add top-level screens by passing `destinations:` to `AppShell` (lib/app/app_shell.dart); restyle lib/app/theme.dart with your design system.",
+    "Add capabilities with `clouds-kit kit add <capability>`."
   ]
 }

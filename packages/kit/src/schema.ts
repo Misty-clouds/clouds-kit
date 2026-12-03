@@ -468,6 +468,11 @@ const blueprintFile = z
     target: projectPath,
     /** Condition over the template context, e.g. `apps.web.present=true`. */
     when: z.string().optional(),
+    /**
+     * Examples only (toolkit 0.5.0): replace a file the starter created, such as an entry point that
+     * now wires the example screens. Never a module's file; any other existing file is still refused.
+     */
+    replaces: z.boolean().optional(),
   })
   .strict();
 

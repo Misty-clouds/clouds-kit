@@ -157,3 +157,23 @@ device), the existing-CHQ pilot (no module changed), real uploads (they need buc
 real authentication, M4), and `--pm pnpm` for blueprint installs (npm was used throughout). The API's
 dev loop restarts once at startup because the first `tsc --watch` pass re-emits; this is harmless and
 noted in ARCHITECTURE §16.
+
+## M4 (partial) — auth, December 3, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass — 54 engine tests (incl. `auth-app` replacing starter entry files); documents-core 14 pass, 1 skipped (needs a disposable Postgres) |
+| Release | `pnpm release && pnpm release:check` | pass — released auth-nestjs, auth-next, auth-flutter 0.1.0; documents-next 0.2.0; flutter-app 0.2.0; blueprint auth-app 0.1.0 |
+| Blueprint, all apps | `create auth-app demo --yes` → `doctor --verify` | pass — api, web and mobile verify; `auth.http/v1` same major for every consumer |
+| auth-nestjs in a fresh API | `create nestjs-api` → `kit add auth` → `doctor --verify` | pass — generated HTTP tests cover cookie and bearer sessions, validation, 409, 401, forged token |
+| auth + documents | `kit add documents` after auth, live API | pass — `/documents` 401 when signed out, lists for the cookie session |
+| auth-flutter | `create flutter-app` → `kit add auth-flutter` → analyze/test; examples rendered | pass — `flutter analyze --fatal-infos` clean, 26 tests |
+| Web, in a browser | `clouds-kit dev` in an `auth-app` project | pass — field errors, sign-up, signed-in shell, then `kit add documents` (api, web `--set page=example`) on the running project: the page renders inside the shell for the signed-in user, and the session survives the API restart |
+
+**Not verified:** the Flutter app on a device or simulator against a live API; `scripts/pilot*.sh`
+(not re-run for this change); `pilot-existing-chq.sh` for the new modules; uploads against real S3/R2.
+**Known:** while `kit add` runs `npm install` under `clouds-kit dev`, the API's watcher may crash
+once and restart when the install finishes.

@@ -15,10 +15,11 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
 - Only **Works** commands exist: `create <starter|blueprint>`, `kit list|info|add|upgrade|recover`
   (with `--target <app>` and capability names), `skills list|install`, `profile init|show`,
-  `project init|show|sync|install`, `dev`, `doctor`, `release`. One blueprint is released:
-  `documents-app` (M3).
+  `project init|show|sync|install`, `dev`, `doctor`, `release`. Two blueprints are released:
+  `documents-app` (M3) and `auth-app` (M4 pilot).
 - CI presets, infrastructure presets, `app|ci|infra` commands, `create --ci/--infra`, and the
-  `booking` and `auth` capabilities are **not implemented**. Never run them, tell a user they work, or
+  `booking` capability are **not implemented**. `auth` 0.1 works (single-tenant, development user
+  store); organization membership and a database-backed user store are not implemented. Never run them, tell a user they work, or
   write a skill that uses them. Agents always pass role flags or `--yes` to `create <blueprint>`.
 - `schema-draft.ts` is a tested **draft** for CI and infrastructure presets (and the illustrative
   `v1alpha1` booking blueprint). No command may import it until M6/M7 move them into `schema.ts`.
