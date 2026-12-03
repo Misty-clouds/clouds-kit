@@ -198,3 +198,22 @@ macOS (arm64), Node 25.2, pnpm 10.20, Docker (Postgres 16 image), on branch `reb
 **Not verified:** `scripts/pilot-blueprint.sh`, `pilot-project.sh` and `pilot-existing.sh` (no
 engine, starter or blueprint change); records-flutter (not built). **Known:** one resource per app
 (the lock is keyed by module id); the sidebar link in `lib/navigation.ts` is added by hand.
+
+## fullstack blueprint 0.1.0 and toolkit 0.5.1, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2, Docker 29.2 (Compose 5.0).
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass: 57 engine tests (new: interactive prompts, fullstack defaults, scaffold root files, secrets without values, v1 Kiro hooks, api + mobile variant); documents-core 14 pass, 1 skipped |
+| Release | `pnpm release && pnpm release:check` | pass: released blueprint fullstack 0.1.0; nothing else changed |
+| Blueprint pilot | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass: B1–B8 unchanged |
+| Fullstack pilot | `scripts/pilot-fullstack.sh "$(mktemp -d)"` | pass: F1 `create fullstack --yes` then `doctor --verify` (api, web; `auth.http/v1`); F2 compose, Dockerfiles, `.kiro` files present, secrets empty; F3 `clouds-kit dev`: register 201 with an httpOnly cookie and CORS for the web origin, `me` 200/401, login 200, wrong password 401, web `/` and `/sign-in` 200; F4 `docker compose up --build`: postgres healthy and answering `psql`, api `DATABASE_URL` → `postgres:5432`, the same auth flow through the published ports with a `Secure` cookie, the web bundle calls the published API port, `down -v` removes the volumes |
+| Interactive create | `clouds-kit create fullstack spendly` on a TTY | pass: the required api is stated rather than asked, web and mobile are asked, and an invalid answer is explained and asked again |
+
+**Not verified:** sign-in in a real browser against the compose stack (only curl was used; the
+production cookie is `Secure`, which Chrome and Firefox accept on `http://localhost` and Safari may
+not); the Flutter variant of `fullstack` beyond the engine test; `--pm pnpm` Docker builds (the
+Dockerfiles use npm); Kiro actually loading the generated steering and hooks (the format follows
+kiro.dev docs for hooks v1 and steering front matter but was not opened in Kiro).
