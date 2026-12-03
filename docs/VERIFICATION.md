@@ -179,3 +179,22 @@ macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2.
 (not re-run for this change); `pilot-existing.sh` for the new modules; uploads against real S3/R2.
 **Known:** while `kit add` runs `npm install` under `clouds-kit dev`, the API's watcher may crash
 once and restart when the install finishes.
+
+## M4 (partial) — records, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Docker (Postgres 16 image), on branch `rebrand/cloudskit`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass — 58 engine tests incl. `records.test.ts` (shared field model against the `records.http/v1` fixtures, option patterns agree with `parseFields`, every module file renders for file/postgres/memory); documents-core 14 pass |
+| Release | `pnpm release && pnpm release:check` | pass — released records-nestjs 0.1.0, records-next 0.1.0 |
+| Records proof, file store | `scripts/pilot-records.sh "$(mktemp -d)"` | pass — `create auth-app` → `kit add records` to api and web (`name=tasks`, `fields=title:string,done:boolean,due:date?`, `page=example`); missing name and reserved field refused; `doctor --verify` (typecheck, generated e2e + client contract tests, build) in both apps, `records.http/v1` compatible; live API: 401 signed out, create/list/get/patch/delete for one user, another user gets an empty list and 404 on read/update/delete, 400 fieldErrors, record survives a restart |
+| Records proof, Postgres | `RECORDS_TEST_DATABASE_URL=postgres://…@localhost:55432/postgres scripts/pilot-records.sh …` (throwaway `postgres:16` container) | pass — `name=expenses fields=title:string,amount:number,category:string,spentOn:date store=postgres`: generated store test migrates twice and isolates owners; live API with `DATABASE_URL` runs the same CRUD/isolation checks; `\d expenses` shows typed, NOT NULL columns plus id/owner_id/timestamps and the owner index |
+| Demo app, all roles | `create auth-app taskflow --yes`, the two `kit add records` commands, `doctor --verify` | pass — api, web and mobile verify |
+| Web, in a browser | API + `next dev` for that app, signed in | pass — `/tasks` renders inside the signed-in shell; create, edit (date, checkbox), inline toggle and delete all reach the API |
+| Fresh app baseline | `scripts/pilot.sh "$(mktemp -d)"` | **fails before records is involved**: stage A pins `documents-nestjs@0.1.0`, which the rebrand removed from `releases/` (only 0.2.0 exists). Pre-existing on `rebrand/cloudskit`; not changed here |
+
+**Not verified:** `scripts/pilot-blueprint.sh`, `pilot-project.sh` and `pilot-existing-chq.sh` (no
+engine, starter or blueprint change); records-flutter (not built). **Known:** one resource per app
+(the lock is keyed by module id); the sidebar link in `lib/navigation.ts` is added by hand.
