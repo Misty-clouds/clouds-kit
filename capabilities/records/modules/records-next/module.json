@@ -1,0 +1,128 @@
+{
+  "schema": "cloudskit.module/v1",
+  "id": "records-next",
+  "capability": "records",
+  "version": "0.1.0",
+  "summary": "Records client for Next.js: the field spec, a typed records.http/v1 client over cookie sessions and TanStack Query hooks (useRecords, useCreateRecord, useUpdateRecord, useDeleteRecord). Headless, with an optional app-owned page generated from the fields.",
+  "framework": {
+    "id": "nextjs",
+    "range": ">=14.0.0 <17.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@tanstack/react-query": ">=5.0.0",
+      "react": ">=18.2.0"
+    },
+    "profile": [
+      "web.transport"
+    ]
+  },
+  "assertions": [
+    {
+      "when": "profile.web.transport=custom",
+      "check": "profile.web.requestImport!=",
+      "message": "profile web.transport is \"custom\": set web.requestImport to the module exporting `recordsRequest` (a RecordsRequest over your API client)"
+    }
+  ],
+  "options": [
+    {
+      "key": "name",
+      "description": "Resource name, the same as the API's: lowercase and plural, e.g. tasks. It is the route, the folder under paths.webLib and the page path",
+      "pattern": "[a-z][a-z0-9]{0,39}"
+    },
+    {
+      "key": "fields",
+      "description": "Field spec, the same as the API's: name:type pairs separated by commas, ? for optional, types string|number|boolean|date",
+      "pattern": "(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??(?:,(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??){0,39}"
+    },
+    {
+      "key": "page",
+      "description": "Also create an app-owned, unbranded page with a table and a form generated from the fields (example) or not (none)",
+      "default": "none",
+      "pattern": "none|example"
+    },
+    {
+      "key": "appDir",
+      "description": "The App Router folder the example page goes in",
+      "default": "app",
+      "pattern": "[a-zA-Z0-9_()/-]+"
+    },
+    {
+      "key": "tests",
+      "description": "Generate a node:test client test (node) or none",
+      "default": "node",
+      "pattern": "node|none"
+    }
+  ],
+  "contracts": [
+    "records.http/v1"
+  ],
+  "files": [
+    {
+      "source": "model.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/model.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "fields.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/fields.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "client.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/client.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "transport.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/transport.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "keys.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/keys.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "hooks.ts",
+      "target": "{{profile.paths.webLib}}/{{options.name}}/hooks.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "page.tsx",
+      "target": "{{options.appDir}}/{{options.name}}/page.tsx",
+      "ownership": "scaffold",
+      "when": "options.page=example"
+    },
+    {
+      "source": "client.test.ts",
+      "target": "test/{{options.name}}-client.test.ts",
+      "ownership": "generated",
+      "when": "options.tests=node"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "nextSteps": [
+    "Client components: import { useRecords, useCreateRecord, useUpdateRecord, useDeleteRecord } from the generated lib/<name>/hooks.ts; FIELDS in lib/<name>/fields.ts describes the form.",
+    "With --set page=example the page is at /<name>. In an auth-app project, link it from the sidebar by adding { href: \"/<name>\", label: \"…\" } to lib/navigation.ts.",
+    "The browser never sees a token: the API must allow this app's origin with credentials (CORS); `clouds-kit dev` sets that up."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "f7828ef",
+        "paths": [
+          "capabilities/auth/modules/auth-next/files/transport.ts",
+          "capabilities/documents/modules/documents-next/files/page.tsx"
+        ],
+        "notes": "Authored for the toolkit (ADR-0011) to the records.http/v1 contract, following the auth-next transport and the documents-next example page."
+      }
+    ]
+  }
+}

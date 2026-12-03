@@ -1,0 +1,169 @@
+{
+  "schema": "cloudskit.module/v1",
+  "id": "records-nestjs",
+  "capability": "records",
+  "version": "0.1.0",
+  "summary": "Records API for NestJS: per-user CRUD for one named resource whose fields come from --set fields=…, validated from that spec, stored in a JSON file (development) or a Postgres table generated and migrated from the spec.",
+  "framework": {
+    "id": "nestjs",
+    "range": ">=10.0.0 <12.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@nestjs/common": ">=10.0.0",
+      "@nestjs/core": ">=10.0.0",
+      "reflect-metadata": ">=0.1.13"
+    },
+    "profile": [
+      "tenancy.mode"
+    ]
+  },
+  "options": [
+    {
+      "key": "name",
+      "description": "Resource name: lowercase and plural, e.g. tasks. It is the route, the folder under paths.nestModules and the Postgres table",
+      "pattern": "[a-z][a-z0-9]{0,39}"
+    },
+    {
+      "key": "fields",
+      "description": "Field spec: name:type pairs separated by commas, ? for optional, types string|number|boolean|date, e.g. title:string,done:boolean,due:date?",
+      "pattern": "(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??(?:,(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??){0,39}"
+    },
+    {
+      "key": "store",
+      "description": "Record store wired in records.providers.ts: file (a git-ignored JSON file), postgres (a generated, auto-migrated table; needs the database URL variable) or memory",
+      "default": "file",
+      "pattern": "file|postgres|memory"
+    },
+    {
+      "key": "dataDir",
+      "description": "Folder, relative to the app root, for the file store",
+      "default": ".data",
+      "pattern": "[a-zA-Z0-9._][a-zA-Z0-9._/-]*"
+    },
+    {
+      "key": "databaseUrlEnv",
+      "description": "Environment variable holding the Postgres connection string (store=postgres)",
+      "default": "DATABASE_URL",
+      "pattern": "[A-Z][A-Z0-9_]*"
+    },
+    {
+      "key": "tests",
+      "description": "Generate a node:test HTTP test (node) or none",
+      "default": "node",
+      "pattern": "node|none"
+    }
+  ],
+  "conditionalDependencies": [
+    {
+      "when": "options.store=postgres",
+      "dependencies": {
+        "pg": "^8.13.0",
+        "@types/pg": "^8.11.10"
+      }
+    }
+  ],
+  "env": [
+    {
+      "name": "{{options.databaseUrlEnv}}",
+      "required": false,
+      "secret": true,
+      "description": "Postgres connection string for the records store; required only with store=postgres"
+    }
+  ],
+  "contracts": [
+    "records.http/v1"
+  ],
+  "files": [
+    {
+      "source": "records.model.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.model.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.fields.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.fields.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.tokens.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.tokens.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.stores.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.stores.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.postgres.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.postgres.ts",
+      "ownership": "generated",
+      "when": "options.store=postgres"
+    },
+    {
+      "source": "records.controller.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.controller.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.module.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.module.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "records.scope.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.scope.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "records.providers.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.name}}/records.providers.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "records.e2e.test.ts",
+      "target": "test/{{options.name}}.e2e.test.ts",
+      "ownership": "generated",
+      "when": "options.tests=node"
+    },
+    {
+      "source": "records.postgres.test.ts",
+      "target": "test/{{options.name}}.postgres.test.ts",
+      "ownership": "generated",
+      "when": "options.store=postgres"
+    }
+  ],
+  "patches": [
+    {
+      "kind": "nest-module-import",
+      "target": "{{profile.paths.nestAppModule}}",
+      "symbol": "RecordsModule",
+      "from": "./{{options.name}}/records.module"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "nextSteps": [
+    "Routes: GET/POST /<name> and GET/PATCH/DELETE /<name>/:id, scoped to request.user (401 when signed out). Requests need auth-nestjs or another guard that sets request.user.",
+    "One resource per app for now: the module installs once; run `kit add records --set fields=…` again to change the fields.",
+    "store=file keeps data in a git-ignored JSON file for development; for Postgres, install with --set store=postgres and set the database URL variable (the table is generated from the fields and migrated on boot)."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "f7828ef",
+        "paths": [
+          "capabilities/auth/modules/auth-nestjs/files/auth.stores.ts",
+          "capabilities/documents/modules/documents-nestjs/files/documents.scope.ts"
+        ],
+        "notes": "Authored for the toolkit (ADR-0011) to the records.http/v1 contract, following auth-nestjs (file store, test layout) and documents-nestjs (request scope)."
+      }
+    ]
+  }
+}
