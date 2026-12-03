@@ -1,0 +1,7 @@
+{
+  "schema": "cloudskit.capability/v1",
+  "id": "records",
+  "summary": "Per-user CRUD for one named resource whose fields come from a spec like title:string,done:boolean,due:date?: list, create, read, update and delete, scoped to the signed-in user.",
+  "contract": "records.http/v1",
+  "status": "pilot"
+}

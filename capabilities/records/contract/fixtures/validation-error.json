@@ -1,0 +1,1 @@
+{ "statusCode": 400, "message": "Check the highlighted fields", "fieldErrors": { "priority": ["Unknown field"], "title": ["Required"], "done": ["Must be true or false"], "due": ["Must be a date (yyyy-mm-dd)"] } }
