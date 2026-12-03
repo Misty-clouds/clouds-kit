@@ -6,7 +6,7 @@
   - Write down the exact error body shape and the option keys and patterns to reuse
   - _Requirements: 1.1, 2.1, 2.2_
 
-- [ ] 2. Create the module manifest
+- [x] 2. Create the module manifest
   - Add `capabilities/records/modules/records-flutter/module.json` as in design.md
   - Add `records-flutter` to `capabilities/records/capability.json`
   - _Requirements: 1.2, 4.2, 5.1_
