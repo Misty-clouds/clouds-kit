@@ -99,3 +99,22 @@ as the provider.
    fail before any write (B4, `blueprint.test.ts`).
 5. [x] `release` refuses a blueprint that pins an unreleased or `planned` asset (B5, `blueprint.test.ts`).
 
+
+## M4 — Auth · **In progress** (toolkit 0.5.0, pilot)
+
+- [x] `auth` capability and `auth.http/v1` contract with fixtures: register, login, me, logout.
+  Browsers get an httpOnly `SameSite=Lax` cookie and never see a token; native clients ask for a
+  bearer token.
+- [x] `auth-nestjs` 0.1.0: scrypt hashes, HS256 session tokens (node:crypto, no dependencies), a
+  global guard that sets `request.user` (so `documents.scope.ts` works unchanged), `RequireAuth`,
+  `CurrentUser`, a git-ignored development user store, and fail-closed `AUTH_SECRET` in production.
+- [x] `auth-next` 0.1.0 (headless TanStack Query hooks) and `auth-flutter` 0.1.0 (repository,
+  `TokenStore`, `AuthController`, contract tests).
+- [x] `flutter-app` 0.2.0 starter: Material 3 theme and an adaptive app shell.
+- [x] `documents-next` 0.2.0: optional app-owned page (`--set page=example`).
+- [x] `auth-app` blueprint 0.1.0 and the engine's `replaces` flag for examples that replace a
+  starter's entry file (never a module file).
+- [ ] Database-backed (Kysely) user store and migrations.
+- [ ] Organization tenancy (memberships; `user.organizationId`).
+- [ ] A reference consumer for the authored modules (ADR-0011) and an existing-app pilot.
+- [ ] `scripts/pilot-blueprint.sh` stage for `auth-app`.

@@ -312,8 +312,12 @@ export async function createFromBlueprint(input: {
           const target = render(file.target, context, `${ref} example path`);
           const path = toPosix(join(app.path, target));
           if (existsSync(join(staging, path))) {
-            blockers.push(`${name}: example ${example.id} would overwrite ${target}`);
-            continue;
+            const moduleFiles = new Set(Object.values((await readLock(appRoot)).modules).flatMap((m) => m.files.map((f) => f.path)));
+            const replaceable = file.replaces === true && starter.files.some(([p]) => p === target) && !moduleFiles.has(target);
+            if (!replaceable) {
+              blockers.push(`${name}: example ${example.id} would overwrite ${target}${file.replaces ? " (only starter files can be replaced)" : ""}`);
+              continue;
+            }
           }
           const content = render(source(file.source), context, `${ref}/${file.source}`);
           await put(join(staging, path), content);

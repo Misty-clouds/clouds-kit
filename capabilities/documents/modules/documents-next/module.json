@@ -2,7 +2,7 @@
   "schema": "cloudstech.module/v1",
   "id": "documents-next",
   "capability": "documents",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "summary": "Documents client for Next.js: typed transport, TanStack Query hooks, server prefetch helper. Headless — no UI.",
   "framework": {
     "id": "nextjs",
@@ -39,6 +39,18 @@
       "description": "Root segment of the documents query keys",
       "default": "documents",
       "pattern": "[a-zA-Z][a-zA-Z0-9-]*"
+    },
+    {
+      "key": "page",
+      "description": "Also create an app-owned, unbranded documents page (example) or not (none)",
+      "default": "none",
+      "pattern": "none|example"
+    },
+    {
+      "key": "appDir",
+      "description": "The App Router folder the example page goes in",
+      "default": "app",
+      "pattern": "[a-zA-Z0-9_()/-]+"
     }
   ],
   "packages": [
@@ -84,6 +96,12 @@
       "source": "server.ts",
       "target": "{{profile.paths.webLib}}/documents/server.ts",
       "ownership": "generated"
+    },
+    {
+      "source": "page.tsx",
+      "target": "{{options.appDir}}/{{options.route}}/page.tsx",
+      "ownership": "scaffold",
+      "when": "options.page=example"
     }
   ],
   "verify": [
@@ -92,7 +110,8 @@
   "nextSteps": [
     "Client components: import { useDocuments, useUploadDocument, useRemoveDocument, useDocumentDownload } from the generated hooks.ts.",
     "Server components: prefetchDocuments(queryClient, transport, filter) then render inside <HydrationBoundary state={dehydrate(queryClient)}>.",
-    "Build the UI with this app's own design system — the module ships no components."
+    "Build the UI with this app's own design system — the module ships no components.",
+    "Want a starting screen? `clouds-kit kit add documents --set page=example` creates an app-owned page at /documents."
   ],
   "provenance": {
     "sources": [
@@ -116,5 +135,11 @@
         "notes": "Shared Zod contract validated at the client boundary."
       }
     ]
-  }
+  },
+  "upgrades": [
+    {
+      "from": "0.1.x",
+      "notes": "Adds the optional page option (--set page=example creates an app-owned documents page). Generated and scaffold files are unchanged."
+    }
+  ]
 }

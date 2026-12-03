@@ -1,0 +1,7 @@
+{
+  "schema": "cloudstech.capability/v1",
+  "id": "auth",
+  "summary": "Email and password accounts: sign-up, sign-in, the current user and sign-out, with httpOnly cookie sessions for browsers and bearer tokens for native clients.",
+  "contract": "auth.http/v1",
+  "status": "pilot"
+}

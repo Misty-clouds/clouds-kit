@@ -8,5 +8,6 @@ flutter run --dart-define={{profile.flutter.apiBaseDefine}}=http://localhost:300
 flutter analyze && flutter test
 ```
 
-Unbranded on purpose: bring your own design system. Add capabilities with Clouds Kit
+Unbranded on purpose: `lib/app/` holds a neutral Material 3 theme and an adaptive shell
+(`AppShell`); bring your own design system. Add capabilities with Clouds Kit
 (`clouds-kit kit list`). See `AGENTS.md`.

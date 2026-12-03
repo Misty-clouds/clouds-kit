@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'app/app_shell.dart';
+import 'app/theme.dart';
+
 void main() {
   runApp(const App());
 }
 
-/// Unbranded on purpose: replace the theme and home screen with your own design system.
+/// Unbranded on purpose: replace `app/theme.dart` and the screens with your own design system.
 class App extends StatelessWidget {
   const App({super.key});
 
@@ -12,19 +15,11 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '{{app.name}}',
-      home: const HomeScreen(),
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('{{app.name}}')),
-      body: const Center(child: Text('Created with Clouds Kit.')),
+      debugShowCheckedModeBanner: false,
+      theme: lightTheme(),
+      darkTheme: darkTheme(),
+      themeMode: ThemeMode.system,
+      home: const AppShell(),
     );
   }
 }
