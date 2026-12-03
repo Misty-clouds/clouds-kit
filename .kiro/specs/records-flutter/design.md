@@ -27,7 +27,7 @@ SDK.
 | `records_controller.dart` | `lib/cloudskit/records/records_controller.dart` | generated |
 | `records_contract_test.dart` | `test/cloudskit/records_contract_test.dart` | generated |
 | `records_controller_test.dart` | `test/cloudskit/records_controller_test.dart` | generated |
-| `records_screen.dart` (only `when options.screen=example`) | `lib/{{options.name}}/{{options.name}}_screen.dart` | example |
+| `records_screen.dart` (only `when options.screen=example`) | `lib/{{options.name}}/{{options.name}}_screen.dart` | scaffold |
 
 Module files may only be `generated` or `scaffold` (no `example`), so the screen is `scaffold`,
 like the records-next page. Check how records-next declares its conditional `page=example` file
