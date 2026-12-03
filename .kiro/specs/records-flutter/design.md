@@ -1,0 +1,90 @@
+# Design Document: records-flutter
+
+## Overview
+
+`records-flutter` is a framework module of the `records` capability for Flutter
+(`framework.id = flutter`, range `>=3.3.0 <4.0.0`). It follows the shape of `auth-flutter`: plain
+Dart, generated files under `{{profile.paths.flutterLib}}/cloudskit/records/`, generated tests
+under `{{profile.paths.flutterTest}}/cloudskit/`, and no runtime dependencies beyond the Flutter
+SDK.
+
+## Module manifest (`capabilities/records/modules/records-flutter/module.json`)
+
+- `schema`: `cloudskit.module/v1`, `capability`: `records`, `version`: `0.1.0`.
+- `contracts`: `["records.http/v1"]`.
+- `requires.profile`: `["flutter.package"]`.
+- `options`: copy `name`, `fields` and `route` from `records-next` **with identical keys,
+  defaults and patterns**, so one command line works for every framework. Add
+  `screen` (`none|example`, default `none`).
+- `files`:
+
+| Source | Target | Ownership |
+| --- | --- | --- |
+| `records_fields.dart` | `lib/cloudskit/records/records_fields.dart` | generated |
+| `records_models.dart` | `lib/cloudskit/records/records_models.dart` | generated |
+| `records_transport.dart` | `lib/cloudskit/records/records_transport.dart` | generated |
+| `records_repository.dart` | `lib/cloudskit/records/records_repository.dart` | generated |
+| `records_controller.dart` | `lib/cloudskit/records/records_controller.dart` | generated |
+| `records_contract_test.dart` | `test/cloudskit/records_contract_test.dart` | generated |
+| `records_controller_test.dart` | `test/cloudskit/records_controller_test.dart` | generated |
+| `records_screen.dart` (only `when options.screen=example`) | `lib/{{options.name}}/{{options.name}}_screen.dart` | example |
+
+Check how `documents-next` declares a conditional `page=example` file and use the same mechanism.
+
+## Components
+
+### `records_fields.dart`
+
+```dart
+enum FieldType { string, number, boolean, date }
+class FieldSpec { final String name; final FieldType type; final bool optional; }
+const String fieldSpec = '{{options.fields}}';
+final List<FieldSpec> fields = parseFields(fieldSpec);
+List<FieldSpec> parseFields(String spec) { /* same grammar as records-nestjs */ }
+```
+
+The template engine has no loops (`packages/kit/src/template.ts`), so the spec string is rendered
+once and parsed at runtime, exactly as the TypeScript modules do.
+
+### `records_models.dart`
+
+`RecordItem { String id; Map<String, Object?> values; DateTime createdAt; DateTime updatedAt; }`
+with `fromJson`/`toJson` driven by `fields`. Dates are `yyyy-mm-dd` on the wire and `DateTime` in
+Dart. `RecordsException(int status, String code, String message)`. Match the error body in the
+fixtures exactly.
+
+### `records_transport.dart` and `records_repository.dart`
+
+Reuse the transport shape of `auth_transport.dart`:
+`Future<Object?> send(String method, String path, {Object? body, String? bearerToken})`. The
+repository takes the transport, a token provider (`Future<String?> Function()`, wired from
+`AuthController`) and `basePath = '/{{options.route}}'`.
+
+### `records_controller.dart`
+
+`RecordsController extends ChangeNotifier` with `items`, `loading`, `error`, `load()`,
+`create(values)`, `update(id, values)` and `remove(id)`. Updates are optimistic: snapshot, apply,
+await the call, and restore the snapshot on failure.
+
+### `records_screen.dart` (example)
+
+A `StatefulWidget` that owns a controller: `ListView` of items (the first string field is the
+title, the rest are subtitles), a FAB that opens a bottom-sheet form built from `fields`
+(`TextFormField`, numeric keyboard for `number`, `SwitchListTile` for `boolean`, `showDatePicker`
+for `date`), swipe-to-delete and tap-to-edit. Theme only, no colors.
+
+## Wiring in a generated app
+
+The `auth-app` mobile example (`blueprints/auth-app/files/mobile/main.dart`) builds `AppShell`
+with destinations. The module does not patch app-owned files. Its `nextSteps` tell the developer
+to add a `ShellDestination` for the screen. The showcase spec does that by hand in TaskFlow and
+Spendly.
+
+## Testing
+
+- Contract test: decode every fixture in `capabilities/records/contract/fixtures/` (embed them in
+  the test the way `auth_contract_test.dart` does) and compare after `toJson`.
+- Controller test: a fake transport that records calls and can fail on demand, covering load,
+  optimistic create/update/delete and rollback.
+- Proof: a fresh `auth-app` project, `kit add records --target mobile --set name=tasks
+  --set fields=... --set screen=example`, then `doctor --verify`.
