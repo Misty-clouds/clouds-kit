@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run the engine tests after engine changes",
+      "description": "After the agent edits the clouds-kit engine, typecheck and run its test suite.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/kit/src/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @cloudskit/clouds-kit typecheck && pnpm --filter @cloudskit/clouds-kit test"
+      },
+      "timeout": 300
+    }
+  ]
+}

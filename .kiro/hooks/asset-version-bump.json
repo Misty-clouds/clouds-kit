@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Released assets need a version bump",
+      "description": "After the agent edits a starter, capability module, runtime package, blueprint or skill, make sure its version was bumped and the release is rebuilt (AGENTS.md T4).",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(starters|capabilities|blueprints|skills)/.*",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed a released CloudsKit asset. Released versions are immutable (AGENTS.md T4). Check that the asset's version in its manifest (starter.json, module.json, package.json, blueprint.json or SKILL.md) is higher than the newest version in catalog/catalog.json, and bump it per CONTRIBUTING.md if not. Never edit releases/ by hand. Then run `pnpm release && pnpm release:check` and fix any problem it reports."
+      }
+    }
+  ]
+}

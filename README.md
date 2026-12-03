@@ -1,187 +1,170 @@
-# CloudsKit (`clouds-kit`)
+# CloudsKit
 
-A reusable development toolkit for CloudsKit applications. It creates applications from versioned
-starters, installs features (capability modules) into new or existing apps, and records exactly what
-it wrote so changes can be previewed, repeated, upgraded and recovered. Apps adopt it **without**
-taking on another app's database, API, control plane, design or business rules.
+**One foundation. Many products.**
 
-The direction is complete multi-app projects:
-
-- a booking app with a NestJS API, a Next.js site and a Flutter app, already connected, tested and
-  runnable
-- CI and deployment configuration that fits the project's composition
-
-Frameworks: NestJS, Express, Next.js, React, Flutter, and React Native.
-
-## Status — what works and what is planned
-
-Toolkit 0.5.0 (pilot). Public on GitHub; not published to npm, so run it from a clone as below.
-
-| | Today | Planned (see [ROADMAP](docs/ROADMAP.md)) |
-| --- | --- | --- |
-| Starters | **Works:** `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (native Flutter, Material 3 app shell) | Express, React, React Native (M8) |
-| Capabilities | **Works:** `documents` and `auth` (email/password; cookie sessions for browsers, bearer for native) for NestJS, Next.js and Flutter | Database-backed users and organizations for `auth` (M4), `booking` (M5), `haptics` and `notifications` (M8) |
-| Install into existing apps | **Works:** `kit add <module\|capability> [--target <app>]` with preview, transactions, recovery, upgrades | More capabilities (M4, M5, M8) |
-| Multi-app repositories | **Works:** `project init\|show\|sync\|install`, `project.json` + `project.lock.json`, root `doctor --verify` and `kit recover` (M1, M3) | `app add` |
-| Multi-app projects (blueprints) | **Works:** `create <blueprint> <name>` with role flags, `--yes`, TTY prompts, `--dry-run`, one transaction, `contracts/contracts.json`, contract compatibility, `clouds-kit dev` (M3). Released: `documents-app`, `auth-app` (API + signed-in web app + Flutter app shell). | booking blueprint and Lamat (M5); [booking design](docs/examples/booking.blueprint.json) is illustrative |
-| GitHub Actions presets | **Draft:** schema and example | `ci add` / `create --ci` (M6) |
-| Infrastructure presets | **Draft:** schema and example targeting CHQ's `clouds deploy` | `infra add` / `create --infra` (M7) |
-| Agent skills | **Works:** `clouds-kit`, `documents-integration`, `nestjs-capability` | Blueprint and preset skills when those ship |
-
-Labels used across the docs: **Works** (implemented and proven), **Draft** (tested schema or function,
-no command uses it), **Proposed** (designed interface, not built), **Future** (direction only).
-
-## Quick start (works today)
-
-Needs Node.js 20.19+, pnpm 10 and Git. Every code block below can be pasted into a shell as-is.
-
-**1. Build and install the CLI** (once, from the clone):
+Every new product starts with the same few days of work: accounts and sessions, an API, a
+database, a web app wired to it, a mobile shell, Docker and environment files, and the agent
+context that tells your AI assistant how it all fits together. CloudsKit does that part in
+minutes. It generates it from versioned, tested building blocks, so you start on the work that
+makes your product different.
 
 ```bash
+clouds-kit create fullstack taskflow
+cd taskflow
+clouds-kit kit add records --target api --set name=tasks --set fields="title:string,done:boolean,due:date?"
+clouds-kit kit add records --target web --set name=tasks --set fields="title:string,done:boolean,due:date?" --set page=example
+clouds-kit dev
+```
+
+That gives you a NestJS API with email/password accounts and a `/tasks` REST resource scoped to
+the signed-in user, a Next.js app behind sign-in with a working tasks page, a Flutter app shell
+that signs in to the same API, a `docker compose` setup with Postgres, and `.kiro/` steering so
+your agent knows the codebase from its first prompt.
+
+Run the same commands with `name=expenses` and different fields and you have a different
+product on the same foundation.
+
+## What makes it different from a template
+
+- **It keeps a record.** Every file CloudsKit writes goes into `.cloudskit/kit.lock.json`
+  with its hash and owner: `generated` (CloudsKit maintains it), `scaffold` (yours from day one) or
+  `example` (a starting point you own). `clouds-kit doctor` tells you what drifted.
+- **It upgrades.** `clouds-kit kit upgrade records` follows a declared upgrade path. Files you
+  edited are never overwritten: the new version lands next to them as `.kit-new`.
+- **It is transactional.** Every change is journaled. If anything fails halfway, nothing is
+  left behind, and `clouds-kit kit recover` restores an interrupted operation.
+- **It works on existing apps.** `kit add` installs a capability into an app CloudsKit didn't
+  create, after you describe the app's conventions once in `.cloudskit/profile.json`.
+- **Clients and servers agree.** Each capability has a versioned wire contract (`auth.http/v1`,
+  `records.http/v1`, …) with fixtures. `doctor --verify` checks that every client in a project
+  speaks the same contract major as its API, and runs each app's typecheck, tests and build.
+- **Your app keeps its own rules.** No design system is forced on you, tenancy is never guessed,
+  and secrets never get default values.
+
+## Quick start
+
+Needs Node.js 20.19+, pnpm 10 and Git. Flutter 3.44+ for the mobile app, Docker for `compose`.
+
+```bash
+git clone https://github.com/Misty-clouds/clouds-kit.git
+cd clouds-kit
 pnpm install
 pnpm build
 (cd packages/kit && npm link)
 clouds-kit kit list
 ```
 
-`npm link` puts `clouds-kit` on your PATH in every terminal, pointing at this clone, so a later
-`git pull && pnpm build` updates it. Remove it with `npm unlink -g @cloudskit/clouds-kit`. If your npm
-cannot write global packages (an `EACCES` error), use an alias in each terminal instead:
-`alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"`, run from the clone.
+`npm link` puts `clouds-kit` on your PATH. If npm can't write global packages, use
+`alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"` from the clone instead.
 
-`kit list` shows the capabilities, their framework modules, the starters and the agent skills.
-
-**2. Create a signed-in project and add a feature to it** (the `auth-app` blueprint: a NestJS API, a
-Next.js app behind sign-in and a Flutter app shell):
+Then create a project. On a terminal, `create` asks which apps you want. In scripts and CI, pass
+`--yes` or role flags such as `--web nextjs --mobile none`:
 
 ```bash
-clouds-kit create auth-app acme --yes
-cd acme
-clouds-kit dev
+clouds-kit create fullstack taskflow
+cd taskflow
+clouds-kit dev                       # API on :3000, web on :3001
 ```
 
-`dev` starts the API and the web app with ports, the API URL and CORS wired. Open
-http://localhost:3001 and create an account. Then, **in a second terminal** in `acme`, add the documents feature to the API and
-its example screen to the web app:
+Open http://localhost:3001 and create an account. To run everything in containers instead:
 
 ```bash
-clouds-kit kit add documents --target api
-clouds-kit kit add documents --target web --set page=example
-clouds-kit doctor --verify
+cp .env.example .env                 # then fill in the secrets: no defaults, on purpose
+docker compose up --build
 ```
 
-The API restarts by itself, and `/documents` appears in the app, already behind sign-in. File uploads
-need S3-compatible storage settings, so until those are set the page says storage is not configured.
-`doctor --verify` type-checks, tests and builds every app and checks their contracts are compatible.
+## Building blocks
 
-**One app from a starter**, then a feature into it:
+| Kind | Available | Status |
+| --- | --- | --- |
+| Blueprints (whole projects) | `fullstack` (API + web + mobile + Docker + Kiro), `auth-app`, `documents-app` | Works |
+| Capabilities (features for every app) | `auth` (email/password, cookie sessions for browsers, bearer tokens for native), `records` (per-user CRUD for any resource, file or Postgres storage with generated schema), `documents` (private file storage on S3-compatible buckets) | Works for NestJS and Next.js; `auth` and `documents` also for Flutter |
+| Starters (single apps) | `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (Material 3 shell) | Works |
+| Agent skills | `clouds-kit`, `documents-integration`, `nestjs-capability`, installed with `clouds-kit skills install` | Works |
+| CI and infrastructure presets | GitHub Actions workflows and deploy configuration generated from versioned presets | Draft: schema only, no command yet |
+
+### `records`: a REST resource in one command
 
 ```bash
-clouds-kit create nestjs-api ../my-api --pm npm
-cd ../my-api
-clouds-kit kit info documents-nestjs
-clouds-kit kit add documents-nestjs --dry-run
-clouds-kit kit add documents-nestjs
-clouds-kit skills install
-clouds-kit doctor --verify
+clouds-kit kit add records --target api --set name=expenses \
+  --set fields="title:string,amount:number,category:string,spentOn:date" --set store=postgres
 ```
 
-The starters are `nestjs-api`, `nextjs-web` and `flutter-app`; `--set server.port=4000` and similar
-change profile values. `kit info` shows compatibility, options, files, environment variables and
-provenance; `--dry-run` prints the full plan and writes nothing. `skills install` copies
-framework-matched agent skills into `.agents/skills`, and `doctor --verify` records its result in
-`.cloudskit/verification.json`.
+Field types are `string`, `number`, `boolean` and `date`. Add `?` for optional. The API gets
+`GET/POST /expenses` and `GET/PATCH/DELETE /expenses/:id`, every row scoped to the signed-in user,
+with validation errors per field. With `store=postgres` the table is generated from the fields
+(typed columns, `NOT NULL` where required, an owner index) and migrated idempotently on boot.
+`node dist/expenses/records.postgres.js --print` shows the SQL. On the web side you get typed
+TanStack Query hooks, and with `--set page=example` a table and form page.
 
-**In an existing app**, run `clouds-kit profile init --set tenancy.mode=single|organization …` first.
-Review the profile, then `kit add`.
+## Built with Kiro
 
-**Other blueprint options**: `documents-app` takes role flags (`--backend nestjs --web nextjs --mobile
-flutter`, or `--web none` to leave a role out), and `--dry-run` prints the whole multi-app plan:
+This repository is developed with [Kiro](https://kiro.dev), and the projects it generates are
+Kiro-ready:
 
-```bash
-clouds-kit create documents-app docsy --yes --dry-run
-clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flutter
-```
+- **Steering:** [`.kiro/steering/`](.kiro/steering/) holds the rules and architecture of
+  CloudsKit itself (boundaries, release rules, how to verify a change). Kiro loads them on every
+  interaction, or when matching files are open.
+- **Specs:** [`.kiro/specs/`](.kiro/specs/) holds the features built spec-first, with
+  requirements in EARS form, a design and a task plan, for example
+  [`records-flutter`](.kiro/specs/records-flutter/) and the
+  [`showcase-apps`](.kiro/specs/showcase-apps/) behind the TaskFlow and Spendly demos.
+- **Generated projects:** `create fullstack` writes `.kiro/steering/` (product, tech and structure,
+  filled in for the apps you chose) and `.kiro/hooks/` that run the right checks when you save, so
+  Kiro understands a new project from its first prompt.
 
-On a terminal, missing choices are prompted. Without one (CI, agents), pass every role flag or `--yes`.
+## Commands
 
-**In a multi-app repository** (works since M1). Tenancy is never guessed, so set it once per app;
-`project init` then discovers the apps by framework and writes `.cloudskit/project.json`. A
-capability resolves to each target app's framework module (`documents-nestjs`, `documents-next`):
-
-```bash
-clouds-kit profile init --cwd apps/web --set tenancy.mode=single
-clouds-kit project init
-clouds-kit kit add documents --target api
-clouds-kit kit add documents --target web
-clouds-kit doctor --verify
-```
-
-Each app keeps its own profile and lock. Changes to an app listed in `project.json` commit together
-with `project.lock.json` under one journal at the root. With CHQ's CLI installed,
-`clouds create|kit|skills|profile|project|doctor|dev` forward to `clouds-kit`.
-
-| Command (works) | Does |
+| Command | Does |
 | --- | --- |
-| `create <starter> <dir>` | Writes a versioned starter, its profile and lock, and installs dependencies. |
-| `create <blueprint> <name>` | A whole project in one transaction: `--backend\|--web\|--mobile <framework\|none>` or `--yes`, `--with/--without`, `--set [app:]path=value`, `--no-examples`, `--dry-run`, `--json`, `--dev`. Installs run after commit. |
-| `dev [--only a,b] [--print]` | At a project root: each app's own dev command with `PORT`, API base URLs and CORS origins wired. Flutter only with `--only`. |
-| `kit list` / `kit info <id>` | Discovery. `info` also says whether *this* project is compatible. |
-| `kit add <module\|capability>[@range]` | Plans and applies an installation (`--target <app>`, `--module`, `--dry-run`, `--set option=value`, `--no-install`, `--json`). A capability resolves to the target app's framework module. |
-| `kit upgrade <module\|capability> [--to range]` | Upgrades along a declared path. Edited files get `.kit-new`. |
-| `kit recover` | Restores every file touched by an interrupted operation (at a project root: the root and every app). |
-| `skills list` / `skills install [names] [--dir]` | Portable agent skills, recorded in the lock. (`--target` here is deprecated.) |
-| `profile init` / `profile show` | The app profile modules are generated from. Tenancy is never guessed. |
-| `project init` / `show` / `sync` / `install` | Multi-app records: discover apps (or `--app name=path`), show them, re-derive the project lock (and `contracts/contracts.json`), re-run pending installs (`--all` for every app). |
-| `doctor [--verify]` | Integrity checks. `--verify` runs the recorded verification profiles. At a project root, every app plus the project records. |
-| `release [--check]` | Maintainers: build immutable artifacts and the catalog (`--check` for CI). |
+| `create <blueprint> <name>` | A whole project in one transaction: `--backend\|--web\|--mobile <framework\|none>` or `--yes`, `--set [app:]path=value`, `--no-examples`, `--dry-run`. Package installs run after commit. |
+| `create <starter> <dir>` | A single app from a versioned starter, with its profile and lock. |
+| `dev [--only a,b] [--print]` | At a project root: each app's dev command with ports, API URLs and CORS wired. Flutter only with `--only`. |
+| `kit list` / `kit info <id>` | What's available, and whether *this* project is compatible. |
+| `kit add <capability\|module>` | Plans and applies an install (`--target <app>`, `--set option=value`, `--dry-run`). A capability resolves to the target app's framework. |
+| `kit upgrade <capability\|module>` | Upgrades along a declared path. Edited files get `.kit-new`. |
+| `kit recover` | Restores every file touched by an interrupted operation. |
+| `doctor [--verify]` | Integrity checks. `--verify` also runs each app's typecheck, tests and build, and checks contract compatibility. |
+| `skills list` / `skills install` | Portable agent skills matched to each app's framework. |
+| `profile init\|show`, `project init\|show\|sync\|install` | Describe an existing app or multi-app repository so `kit add` can target it. |
+| `release [--check]` | Maintainers: build immutable artifacts and the catalog. |
 
 Catalog source: `--catalog <dir | git+url#ref>` or `CLOUDS_KIT_CATALOG`. Defaults to this checkout.
 
-## Intended workflows (proposed — the engine works since M3; these assets do not exist yet)
+## How it works
 
-```bash
-clouds create booking lamat
-clouds create booking lamat --backend nestjs --web nextjs --mobile flutter
-clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard
-clouds kit add haptics --target apps/mobile
-```
+1. Building blocks live as source in `starters/`, `capabilities/<id>/modules/`, `blueprints/` and
+   `skills/`.
+2. `release` packs each version into an immutable, checksummed artifact under `releases/` and
+   indexes it in `catalog/catalog.json`. The CLI reads only the catalog and verifies every
+   checksum.
+3. `kit add` plans, previews (`--dry-run`) and applies an install as one journaled transaction,
+   rendering templates from the app's profile.
+4. Blueprints compose pinned starters and modules into a multi-app project, write
+   `contracts/contracts.json`, and verify that clients and servers are compatible.
 
-The booking blueprint is M5; Express, React and React Native are M8 and the CI preset is M6. `kit add`
-already works (M1), but `haptics` does not exist yet.
-
-The design is in [docs/ARCHITECTURE.md §4–5](docs/ARCHITECTURE.md#4-commands), including the
-generated project layout, connections and environment, recovery across apps, and how to add an app
-or capability later. Why it looks this way: [ADR-0004](docs/adr/0004-command-design.md).
+Read more in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the decisions in
+[docs/adr/](docs/adr/README.md), the plan in [docs/ROADMAP.md](docs/ROADMAP.md) and the proofs
+in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Repository layout
 
 ```text
-packages/kit/                      clouds-kit CLI and engine (manifests, plan, journal, lock, release, verify)
-  src/schema.ts                    v1 formats used by every command (blueprint/v1 since M3)
-  src/workspace.ts                 project level: discovery, --target, project lock, journals, root doctor
-  src/compose.ts                   blueprint selection rules (resolveComposition)
-  src/blueprint.ts                 create <blueprint>: staging build, one-journal apply, installs after commit
-  src/contracts.ts                 contracts/contracts.json and the contract-compatibility check
-  src/dev.ts                       clouds-kit dev: each app's dev command, wired
-  src/schema-draft.ts              DRAFT v1alpha1 formats: CI and infrastructure presets (+ illustrative booking blueprint)
-capabilities/<id>/                 capability.json, contract fixtures, runtime packages, framework modules
-starters/<id>/                     starter.json + files/
-blueprints/<id>/                   blueprint.json + files/ (root templates and app-owned examples)
-skills/<name>/                     portable agent skills (SKILL.md, references/, agents/)
-releases/                          immutable released artifacts + SHA256SUMS
-catalog/catalog.json               generated index of every released version
-scripts/pilot*.sh                  reproducible pilot proofs (fresh app, existing CHQ, multi-app project, starters, blueprints)
-docs/                              architecture, manifests, ADRs, roadmap, verification, examples/
+packages/kit/            the clouds-kit CLI and engine (plan, journal, lock, release, verify, dev)
+capabilities/<id>/       capability.json, wire contract and fixtures, runtime packages, framework modules
+starters/<id>/           single-app starters
+blueprints/<id>/         multi-app project compositions
+skills/<name>/           portable agent skills
+releases/, catalog/      immutable released artifacts and their index
+scripts/pilot*.sh        end-to-end proofs with real installs
+.kiro/                   Kiro steering and specs for developing CloudsKit
 ```
 
 ## Contributing
 
-1. [AGENTS.md](AGENTS.md) — rules and definition of done (agents and humans)
-2. [CONTRIBUTING.md](CONTRIBUTING.md) — what to version, which checks to run, and how to add a
-   framework, capability, starter, skill, blueprint or preset
-3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the design.
-   [docs/MANIFESTS.md](docs/MANIFESTS.md) — formats.
-   [docs/adr/](docs/adr/README.md) — decisions.
-4. [docs/ROADMAP.md](docs/ROADMAP.md) — the next milestone and its acceptance criteria.
-   [docs/VERIFICATION.md](docs/VERIFICATION.md) — what has been proven.
+Start with [AGENTS.md](AGENTS.md) (the rules and the definition of done) and
+[CONTRIBUTING.md](CONTRIBUTING.md) (what to version and which checks to run).
+
+## License
+
+[MIT](LICENSE)

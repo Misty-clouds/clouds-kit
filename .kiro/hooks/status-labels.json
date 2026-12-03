@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep status labels honest",
+      "description": "After the agent edits README, AGENTS or docs, check that every feature is labelled Works only if a released asset or command proves it.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(README\\.md|AGENTS\\.md|docs/.*\\.md|\\.kiro/steering/.*\\.md)$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just edited documentation. Re-read the parts you changed: a feature may be called Works only if it is in catalog/catalog.json or is a command defined in packages/kit/src/cli.ts. Planned items must say Draft, Proposed or Future (AGENTS.md section 0). Check that relative links resolve."
+      }
+    }
+  ]
+}
