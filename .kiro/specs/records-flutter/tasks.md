@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [ ] 1. Read the contract and the sibling modules
+- [x] 1. Read the contract and the sibling modules
   - Read `capabilities/records/contract/` (README and every fixture), `records-next/module.json`
     and the field-spec parser in `records-nestjs`
   - Write down the exact error body shape and the option keys and patterns to reuse

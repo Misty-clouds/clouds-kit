@@ -92,3 +92,33 @@ Spendly.
   optimistic create/update/delete and rollback.
 - Proof: a fresh `auth-app` project, `kit add records --target mobile --set name=tasks
   --set fields=... --set screen=example`, then `doctor --verify`.
+
+## Implementation notes (from task 1)
+
+- Error body (contract README, `validation-error.json`): `{ statusCode, message, fieldErrors? }`
+  where `fieldErrors` maps a field name to a **list** of messages (`{"title": ["Required"]}`), not
+  to one string. `RecordsException.fieldErrors` is therefore `Map<String, List<String>>`, with a
+  `fieldError(name)` helper for the first message, the same shape as `AuthApiException`.
+- Options reused verbatim from `records-next` / `records-nestjs`: `name` (no default, pattern
+  `[a-z][a-z0-9]{0,39}`) and `fields` (no default, the long pattern that also refuses the reserved
+  names). `screen` is new (`none|example`, default `none`). The engine anchors patterns, and
+  `records.test.ts` checks that every records module refuses what `parseFields` refuses.
+- Conditional files use the file entry's `"when": "options.page=example"` in records-next, so the
+  screen uses `"when": "options.screen=example"`.
+- `shared/records.ts` is TypeScript and is inlined into the TS modules with `@kit-include`. Dart
+  cannot include it, so `records_fields.dart` is a hand port of `parseFields`, `isIsoDate`,
+  `validateRecord`, `fieldLabel`, `singular` and `sampleValues` (same messages, same order), and the
+  generated contract test checks it against the same fixtures (`invalid-input.json` must give
+  exactly `validation-error.json`).
+
+## Deviations from the text above
+
+- `capability.json` has no list of modules (its Zod schema is strict: `schema`, `id`, `summary`,
+  `contract`, `status`). The catalog lists a capability's modules automatically at release, so
+  "listing" records-flutter means the catalog entry for `records` gains it; `capability.json` only
+  needs no change. The capability README is updated instead.
+- The models take the field list as a parameter (default: the installed `fields`), because the
+  contract fixtures use the spec in `spec.json` while the app may be installed with another spec.
+- The transport throws `RecordsException`. An app that already has an `AuthTransport` (auth-app)
+  wraps it in a few lines that map `AuthApiException` to `RecordsException`; the module cannot do it
+  itself because it does not require auth-flutter.
