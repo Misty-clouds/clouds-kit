@@ -35,7 +35,7 @@ export default function SignInPage() {
     <div className="center">
       <form className="card auth-card" onSubmit={onSubmit} noValidate>
         <h1>{mode === "sign-in" ? "Sign in" : "Create your account"}</h1>
-        <p className="muted">{mode === "sign-in" ? "Welcome back to spendly." : "It takes ten seconds."}</p>
+        <p className="muted">{mode === "sign-in" ? "Welcome back to Spendly." : "It takes ten seconds."}</p>
 
         {message ? <p role="alert">{message}</p> : null}
 

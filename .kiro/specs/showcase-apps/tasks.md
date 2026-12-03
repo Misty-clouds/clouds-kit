@@ -23,11 +23,11 @@
   - [x] 3.3 App name "TaskFlow" in the frame and title
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 4. Spendly dashboard
-  - [ ] 4.1 `apps/web/lib/dashboard.ts`: `monthSummary(expenses, month)` returning the total and
+- [x] 4. Spendly dashboard
+  - [x] 4.1 `apps/web/lib/dashboard.ts`: `monthSummary(expenses, month)` returning the total and
     a per-category list sorted by amount, with a `node:test` test
-  - [ ] 4.2 `apps/web/app/page.tsx`: total and CSS bar list, using `Intl.NumberFormat`
-  - [ ] 4.3 App name "Spendly" in the frame and title
+  - [x] 4.2 `apps/web/app/page.tsx`: total and CSS bar list, using `Intl.NumberFormat`
+  - [x] 4.3 App name "Spendly" in the frame and title
   - _Requirements: 3.1, 3.2, 3.3_
 
 - [ ] 5. Mobile destinations

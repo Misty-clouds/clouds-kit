@@ -49,7 +49,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
     <div className="frame">
       <aside className="sidebar">
         <Link href="/" className="brand">
-          spendly
+          Spendly
         </Link>
         <nav>
           {navigation.map((item) => (

@@ -112,3 +112,17 @@ dd { margin: 0; }
   .content main { padding: 20px 16px; }
   .page-header { flex-direction: column; }
 }
+
+/* Spendly dashboard (app-owned): a plain CSS bar list, no chart library. */
+a.button { text-decoration: none; }
+.stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.stat-value { font-size: 2.4rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.total { display: grid; gap: 6px; align-content: start; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.month-nav button { padding: 2px 10px; font-size: 1.1rem; line-height: 1.4; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.bar-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-weight: 500; }
+.bar-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-track { height: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.card .empty { padding: 24px 16px; }

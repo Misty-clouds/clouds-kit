@@ -27,8 +27,8 @@ the project owns, so `clouds-kit doctor` stays clean and upgrades never overwrit
 
 | App | File | Change |
 | --- | --- | --- |
-| both | `.env.example` (Spendly only) | `API_PORT=4000`, `WEB_PORT=4001`, `POSTGRES_PORT=5433` (written by the script) |
-| both | `apps/web/app/layout.tsx`, `apps/web/components/app-frame.tsx` | app name and page title |
+| Spendly | `.env.example` | `API_PORT=4000`, `WEB_PORT=4001`, `POSTGRES_PORT=5433` (written by the script) |
+| both | `apps/web/app/layout.tsx`, `apps/web/components/app-frame.tsx`, `apps/web/app/sign-in/page.tsx` | app name ("TaskFlow", "Spendly") in the page title, the frame and the sign-in greeting |
 | both | `apps/web/lib/navigation.ts` | sidebar link to `/tasks` or `/expenses` |
 | both | `apps/web/app/globals.css` | a few dashboard classes |
 | both | `apps/web/lib/dashboard.ts`, `apps/web/test/dashboard.test.ts` | pure dashboard computations and their `node:test` tests |

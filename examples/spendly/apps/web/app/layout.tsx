@@ -7,7 +7,7 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "spendly",
+  title: "Spendly",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
