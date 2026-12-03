@@ -5,7 +5,7 @@ inclusion: always
 # CRITICAL BOUNDARIES - NEVER CROSS THESE
 
 ## T1: Toolkit Independence
-❌ **NEVER** import `@chq/*` or `@lymb/*` packages
+❌ **NEVER** import a specific application's packages
 ❌ **NEVER** make modules depend on specific application implementations
 ✅ The toolkit is framework-agnostic and application-independent
 
@@ -31,7 +31,7 @@ inclusion: always
 ## T6: Infrastructure Boundary
 ❌ **NEVER** add deploy, SSH, provisioning, or server agent code
 ❌ **NEVER** put credentials in this repository
-✅ Infrastructure execution belongs to `clouds deploy` tooling
+✅ Infrastructure execution belongs to separate deployment tooling
 
 ## T7: Blueprints Compose, Never Contain
 ❌ **NEVER** put business logic in blueprints

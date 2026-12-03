@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "documents-flutter",
   "capability": "documents",
   "version": "0.1.1",
@@ -37,28 +37,28 @@
   "files": [
     {
       "source": "documents_models.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_models.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/documents/documents_models.dart",
       "ownership": "generated"
     },
     {
       "source": "documents_transport.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_transport.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/documents/documents_transport.dart",
       "ownership": "generated"
     },
     {
       "source": "documents_repository.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_repository.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/documents/documents_repository.dart",
       "ownership": "generated"
     },
     {
       "source": "documents_providers.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/documents/documents_providers.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/documents/documents_providers.dart",
       "ownership": "generated",
       "when": "profile.flutter.stateManagement=riverpod"
     },
     {
       "source": "documents_contract_test.dart",
-      "target": "{{profile.paths.flutterTest}}/cloudstech/documents_contract_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudskit/documents_contract_test.dart",
       "ownership": "generated"
     }
   ],
@@ -73,7 +73,7 @@
   "provenance": {
     "sources": [
       {
-        "repository": "CHQ",
+        "repository": "a private production application",
         "commit": "70f3e50",
         "paths": [
           "apps/mobile/lib",
@@ -82,7 +82,7 @@
         "notes": "No documents client existed; Riverpod + file_picker conventions only."
       },
       {
-        "repository": "lymb",
+        "repository": "a second production application",
         "commit": "37a9a08",
         "paths": [
           "apps/mobile/lib/features/projects/presentation/screens/project_document_tab.dart",

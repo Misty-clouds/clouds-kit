@@ -1,9 +1,9 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: replace it with
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: replace it with
 // your app's HTTP client once you have one. It is never upgraded.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_transport.dart';
 
 /// Calls the auth API over dart:io (iOS, Android, desktop). JSON in and out;
 /// sends `Authorization: Bearer` only when the repository passes a token.

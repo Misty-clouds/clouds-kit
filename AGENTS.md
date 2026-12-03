@@ -1,4 +1,4 @@
-# AGENTS.md — how to work in Clouds Kit
+# AGENTS.md — how to work in CloudsKit
 
 Rules for any agent or developer changing this repository. Read this first, then:
 
@@ -15,12 +15,15 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
 - Only **Works** commands exist: `create <starter|blueprint>`, `kit list|info|add|upgrade|recover`
   (with `--target <app>` and capability names), `skills list|install`, `profile init|show`,
-  `project init|show|sync|install`, `dev`, `doctor`, `release`. Two blueprints are released:
-  `documents-app` (M3) and `auth-app` (M4 pilot).
-- CI presets, infrastructure presets, `app|ci|infra` commands, `create --ci/--infra`, and the
-  `booking` capability are **not implemented**. `auth` 0.1 works (single-tenant, development user
-  store); organization membership and a database-backed user store are not implemented. Never run them, tell a user they work, or
-  write a skill that uses them. Agents always pass role flags or `--yes` to `create <blueprint>`.
+  `project init|show|sync|install`, `dev`, `doctor`, `release`. Released capabilities:
+  `documents` and `auth`. Released blueprints: `documents-app` (M3) and `auth-app` (M4).
+- `auth` 0.1 is single-tenant with a development user store. Organization membership and a
+  database-backed user store are **not implemented**, and neither are CI presets, infrastructure
+  presets, `app|ci|infra` commands, `create --ci/--infra`, or the `booking` capability. Never run them,
+  tell a user they work, or write a skill that uses them. Agents always pass role flags or `--yes` to
+  `create <blueprint>`.
+- Releases were reset once, on 2026-12-03, when the project was renamed to CloudsKit. Every released
+  version dates from that reset; from then on, T4 applies without exception.
 - `schema-draft.ts` is a tested **draft** for CI and infrastructure presets (and the illustrative
   `v1alpha1` booking blueprint). No command may import it until M6/M7 move them into `schema.ts`.
   Blueprints moved to `schema.ts` as `v1` in M3; `compose.ts` is the live selection resolver.
@@ -29,12 +32,12 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
 | # | Rule | Violation looks like |
 | --- | --- | --- |
-| T1 | **The toolkit never depends on an application.** | Importing `@chq/*` or `@lymb/*`. A module that calls CHQ's API, database or control plane. |
+| T1 | **The toolkit never depends on an application.** | Importing a specific application's packages. A module that calls a specific application's API, database or control plane. |
 | T2 | **Applications keep their own rules.** | A module that hard-codes tenancy, an audit schema, a response envelope, an API client or a design system. These come from the profile, or live in scaffold files the app owns. |
 | T3 | **Headless by default.** | A module that ships screens or styling as required files. Screens are optional, unbranded `example` files the team owns. |
 | T4 | **Released versions are immutable.** | Editing `releases/**` by hand. Changing a module, package, starter or skill without bumping its version (`release` refuses). |
 | T5 | **TypeScript for the toolkit; Dart only inside Flutter templates.** | Python or shell logic in the engine. (`scripts/pilot*.sh` are proof harnesses, not product code.) |
-| T6 | **Infrastructure *execution* belongs to the Clouds infrastructure tooling** ([ADR-0008](docs/adr/0008-infrastructure-boundary.md)). | Deploy, SSH, provisioning, server agents or credentials in this repository. Changing the behavior of `clouds deploy\|status\|logs\|stop`. *(Generating config from a versioned infrastructure preset is allowed once M7 lands.)* |
+| T6 | **Infrastructure *execution* belongs to separate deployment tooling** ([ADR-0008](docs/adr/0008-infrastructure-boundary.md)). | Deploy, SSH, provisioning, server agents or credentials in this repository. Requiring changes to the deployment tool's `deploy\|status\|logs\|stop` behavior. *(Generating config from a versioned infrastructure preset is allowed once M7 lands.)* |
 | T7 | **Blueprints compose; they never contain functionality** ([ADR-0001](docs/adr/0001-asset-model.md)). | Booking or auth logic inside a blueprint, instead of a capability module. A blueprint that pins a range or an unreleased version. |
 | T8 | **Generation is not activation** ([ADR-0007](docs/adr/0007-ci-presets.md)). | Calling the GitHub API, setting secrets, creating environments, or enabling deploys from the toolkit. A deploy job without an approval-gated environment. |
 | T9 | **Secrets never get values.** | A secret with a default or dev value in a manifest, `.env.example`, workflow or example. |
@@ -59,17 +62,17 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
 ```bash
 pnpm typecheck && pnpm test                                    # engine scenarios, draft schemas, capability tests
-DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test
+DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudskit/documents-core test
 pnpm release && pnpm release:check                             # immutable artifacts + catalog
 scripts/pilot.sh "$(mktemp -d)"                                # fresh-app proof through the CLI
 scripts/pilot-project.sh "$(mktemp -d)"                        # multi-app proof (engine changes)
 scripts/pilot-blueprint.sh "$(mktemp -d)"                      # blueprint proof (engine, starter or blueprint changes)
 ```
 
-- **A module change** must also be proven in an existing application (`scripts/pilot-existing-chq.sh`),
+- **A module change** must also be proven in an existing application (`scripts/pilot-existing.sh`),
   with the result recorded in `docs/VERIFICATION.md`.
 - **A docs-only change** needs working relative links, accurate status labels, and
-  `pnpm --filter @cloudstech/clouds-kit test` if examples changed.
+  `pnpm --filter @cloudskit/clouds-kit test` if examples changed.
 
 Report failures with their output. Never describe unverified work as done. Never commit, create a
 remote, push, tag for distribution or publish without the owner's explicit authorization.

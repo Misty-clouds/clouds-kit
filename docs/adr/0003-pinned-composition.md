@@ -1,10 +1,10 @@
 # ADR-0003 — Blueprints pin exact versions
 
-Status: Accepted · 2026-11-19 · implemented in M3 (`cloudstech.blueprint/v1`, release pin checks, [ADR-0013](0013-blueprint-engine.md))
+Status: Accepted · 2026-11-19 · implemented in M3 (`cloudskit.blueprint/v1`, release pin checks, [ADR-0013](0013-blueprint-engine.md))
 
 ## Context
 Modules accept ranges for framework compatibility, but a composition must be reproducible:
-`create booking lamat` today and in six months, from the same blueprint version, should produce
+`create booking bookly` today and in six months, from the same blueprint version, should produce
 the same files.
 
 ## Decision

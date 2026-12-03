@@ -44,7 +44,7 @@ cd "$WORK"
 step "B1. every flag combination creates a project that verifies (app profiles + contract compatibility)"
 run $KIT create documents-app full --yes --set api:server.port=4310 --set web:server.port=4311
 verified full api web mobile; strict_flutter full/apps/mobile
-grep -q '"devPort": 4310' full/.cloudstech/project.json || fail "--set api:server.port did not reach project.json"
+grep -q '"devPort": 4310' full/.cloudskit/project.json || fail "--set api:server.port did not reach project.json"
 ok "--yes (api + web + mobile): every app verified; contract documents.http/v1 compatible; strict analyzer clean"
 run $KIT create documents-app webonly --backend nestjs --web nextjs --mobile none
 absent webonly/apps/mobile; verified webonly api web
@@ -73,7 +73,7 @@ mkdir emptydir; expect_fail "rolled back" env CLOUDS_KIT_TEST_FAIL_AT="$last" $K
 ok "write $last ($lastapp) failed → no project directory; a pre-existing empty directory is still empty"
 set +e; CLOUDS_KIT_TEST_CRASH_AT="$last" $KIT create documents-app crashing --yes --no-install >>"$LOG" 2>&1; code=$?; set -e
 [ "$code" = 137 ] || fail "expected crash exit 137, got $code"
-[ -f crashing/.cloudstech/journal.json ] || fail "no journal after the crash"
+[ -f crashing/.cloudskit/journal.json ] || fail "no journal after the crash"
 expect_fail "did not finish" bash -c "cd crashing && $KIT doctor"
 (cd crashing && run $KIT kit recover)
 absent crashing

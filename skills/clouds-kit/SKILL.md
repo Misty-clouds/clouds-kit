@@ -1,13 +1,13 @@
 ---
 name: clouds-kit
-description: Select, install, customize and verify Clouds Kit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.
+description: Select, install, customize and verify CloudsKit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.
 version: 0.3.0
 frameworks: [any]
 model_task: coding
 kind: coding
 ---
 
-# Clouds Kit
+# CloudsKit
 
 The toolkit supplies proven functionality; the application keeps its own design, branding,
 business rules and boundaries. Never trade an application rule for toolkit convenience.
@@ -15,12 +15,12 @@ business rules and boundaries. Never trade an application rule for toolkit conve
 ## Before anything
 
 1. Read the target application's instruction files (`AGENTS.md`, `CLAUDE.md`, and every path in
-   `.cloudstech/profile.json` → `instructions`). **They outrank this skill.**
-2. Read `.cloudstech/profile.json`. If it is missing, run `clouds-kit profile init` and **show the
+   `.cloudskit/profile.json` → `instructions`). **They outrank this skill.**
+2. Read `.cloudskit/profile.json`. If it is missing, run `clouds-kit profile init` and **show the
    inferred tenancy, persistence and design values to a human before installing anything.**
    Tenancy is an authorization decision — never guess it.
 3. Run `clouds-kit doctor`. Resolve any error first (an unfinished operation → `clouds-kit kit recover`).
-4. **Multi-app repository?** If `.cloudstech/project.json` exists at the root, read it: it names each
+4. **Multi-app repository?** If `.cloudskit/project.json` exists at the root, read it: it names each
    app, its role and framework. Run `clouds-kit doctor` at the root to check every app and the
    project records together. Without one, `clouds-kit project init` proposes it from the apps it
    finds; show it to a human before relying on it.
@@ -76,7 +76,7 @@ asked for a new multi-app project.
 ## Done means verified
 
 Run `clouds-kit doctor --verify` (in the app, or at the project root for every app). It runs the verification profiles recorded for the starter and
-every installed module and writes `.cloudstech/verification.json`. Report failures with their
+every installed module and writes `.cloudskit/verification.json`. Report failures with their
 output. Then apply the application's own definition of done (its `AGENTS.md`).
 
 See [references/manifest.md](references/manifest.md) for the files the toolkit writes.

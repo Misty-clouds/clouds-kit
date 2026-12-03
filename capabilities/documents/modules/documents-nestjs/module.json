@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "documents-nestjs",
   "capability": "documents",
   "version": "0.2.0",
@@ -91,7 +91,7 @@
   ],
   "packages": [
     {
-      "name": "@cloudstech/documents-core",
+      "name": "@cloudskit/documents-core",
       "version": "0.2.0"
     }
   ],
@@ -216,7 +216,7 @@
   "provenance": {
     "sources": [
       {
-        "repository": "lymb",
+        "repository": "a second production application",
         "commit": "37a9a08",
         "paths": [
           "apps/api/src/documents/documents.controller.ts",
@@ -226,7 +226,7 @@
         "notes": "Two-phase prepare/complete upload, scope-prefixed keys, uploader check, If-None-Match presign, soft delete."
       },
       {
-        "repository": "CHQ",
+        "repository": "a private production application",
         "commit": "70f3e50",
         "paths": [
           "apps/api/src/documents/documents.controller.ts",

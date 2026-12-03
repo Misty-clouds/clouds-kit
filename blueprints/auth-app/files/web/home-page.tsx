@@ -1,5 +1,5 @@
 "use client";
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaced the
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaced the
 // starter's home page. Make it yours. It is never upgraded.
 import { useSession } from "{{profile.web.importAlias}}{{profile.paths.webLib}}/auth/hooks";
 

@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaces the
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaces the
 // starter's lib/main.dart to put the app behind sign-in. It is never upgraded.
 //
 // Run it against the API (Android emulator: use http://10.0.2.2:3000):
@@ -10,9 +10,9 @@ import 'package:{{profile.flutter.package}}/app/theme.dart';
 import 'package:{{profile.flutter.package}}/auth/account_screen.dart';
 import 'package:{{profile.flutter.package}}/auth/http_auth_transport.dart';
 import 'package:{{profile.flutter.package}}/auth/sign_in_screen.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_controller.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_repository.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/token_store.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_controller.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_repository.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/token_store.dart';
 import 'package:{{profile.flutter.package}}/config.dart';
 
 void main() {

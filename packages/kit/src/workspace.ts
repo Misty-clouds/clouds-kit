@@ -18,7 +18,7 @@ import { KitError, findUp, readJson, sha256, stableJson, toPosix, toolkitVersion
 /**
  * The project level of a multi-app repository (ADR-0002, ADR-0006).
  *
- * `.cloudstech/project.json` (team-owned) lists the apps; `project.lock.json`
+ * `.cloudskit/project.json` (team-owned) lists the apps; `project.lock.json`
  * (toolkit-owned) points to each app's own lock and records the contract map.
  * Per-app profiles and locks stay authoritative for each app.
  */
@@ -196,7 +196,7 @@ export async function resolveTarget(cwd: string, target?: string): Promise<Targe
     const found = candidates.find((path) => existsSync(path));
     if (!found) {
       throw new KitError(`No app "${target}"`, [
-        manifest ? `apps in ${PROJECT_FILE}: ${Object.entries(manifest.apps).map(([n, a]) => `${n} (${a.path})`).join(", ")}` : "pass an app directory, or an app name listed in .cloudstech/project.json",
+        manifest ? `apps in ${PROJECT_FILE}: ${Object.entries(manifest.apps).map(([n, a]) => `${n} (${a.path})`).join(", ")}` : "pass an app directory, or an app name listed in .cloudskit/project.json",
       ]);
     }
     appRoot = found;
@@ -231,7 +231,7 @@ export async function deriveProjectLock(root: string, manifest: ProjectManifest,
     }
   }
   return projectLock.parse({
-    schema: "cloudstech.project-lock/v1",
+    schema: "cloudskit.project-lock/v1",
     toolkit: toolkitVersion,
     catalog: open
       ? { source: open.source.startsWith("git+") ? open.source : "directory", sha256: sha256(stableJson(open.catalog)) }
@@ -323,7 +323,7 @@ export async function initProject(input: {
   for (const app of apps) for (const module of Object.values((await readLock(join(root, app.path))).modules)) capabilities.add(module.capability);
 
   const manifest = projectManifest.parse({
-    schema: "cloudstech.project/v1",
+    schema: "cloudskit.project/v1",
     name: toId(input.name ?? basename(resolve(root))),
     blueprint: null,
     apps: Object.fromEntries(apps.map((a) => [a.name, { role: a.role, path: a.path, framework: a.framework }])),

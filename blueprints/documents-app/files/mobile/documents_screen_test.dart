@@ -1,11 +1,11 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned.
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned.
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_models.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_repository.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_models.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_repository.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_transport.dart';
 import 'package:{{profile.flutter.package}}/documents/documents_screen.dart';
 
 class _OneDocument implements DocumentsTransport {

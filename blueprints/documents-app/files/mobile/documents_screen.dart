@@ -1,11 +1,11 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
 // restyle it with your design system or delete it. It is never upgraded.
 //
 // Show it with:
 //   home: DocumentsScreen(repository: DocumentsRepository(HttpDocumentsTransport(apiBaseUrl()!)))
 import 'package:flutter/material.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_models.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_repository.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_models.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_repository.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key, required this.repository});

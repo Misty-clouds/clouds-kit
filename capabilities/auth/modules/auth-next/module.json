@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "auth-next",
   "capability": "auth",
   "version": "0.1.0",

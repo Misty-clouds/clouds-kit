@@ -1,24 +1,24 @@
-# Clouds Kit — roadmap
+# CloudsKit — roadmap
 
 Milestones are sequenced by dependency, not by date. A milestone is done only when **every**
 acceptance criterion is proven by a command recorded in [VERIFICATION.md](VERIFICATION.md).
 Design references: [ARCHITECTURE.md](ARCHITECTURE.md) and [adr/](adr/README.md).
 
 ```text
-M0 foundation ─▶ M1 project engine ─▶ M2 starters ─▶ M3 blueprint engine ─▶ M4 auth ─▶ M5 booking + Lamat
+M0 foundation ─▶ M1 project engine ─▶ M2 starters ─▶ M3 blueprint engine ─▶ M4 auth ─▶ M5 booking + sample app
                                                          │                                  │
                                                          ├─▶ M6 CI presets ─────────────────┤
-                                                         └─▶ M7 infra presets (needs CHQ I1)┘
+                                                         └─▶ M7 infra presets (needs I1) ───┘
                                                                                              ▼
                                                                M8 framework expansion (Express, React, RN)
-Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable artifacts   I1 clouds pre-deploy job
+Independent tracks:  D1 distribution (needs authorization)   C1 orchestrator durable artifacts   I1 deploy-tool pre-deploy job
 ```
 
 **Why this order:**
 - The composition engine (M1, M3) is proven with assets that already work (documents), so engine bugs
   and booking-design bugs never show up at the same time.
 - Auth comes before booking because booking scopes reservations by identity, and auth can be
-  extracted from proven CHQ/LYMB code.
+  extracted from code proven in existing production apps.
 - Framework expansion comes last, because each framework multiplies the work of every capability.
 
 ---
@@ -35,7 +35,7 @@ Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable arti
 
 ## M1 — Project records and app targeting · **Done** (toolkit 0.2.0, [ADR-0012](adr/0012-project-aware-app-commands.md))
 
-- [x] `.cloudstech/project.json` and `project.lock.json` moved to `schema.ts` as `v1`.
+- [x] `.cloudskit/project.json` and `project.lock.json` moved to `schema.ts` as `v1`.
 - [x] `clouds-kit project init` adopts an existing multi-app repository. It discovers apps by
   framework (or takes `--app name=path`), writes `project.json` for review, and infers nothing about
   tenancy. `project show` and `project sync` were added.
@@ -79,7 +79,7 @@ as the provider.
 
 ## M3 — Blueprint engine (proven with documents) · **Done** (toolkit 0.4.0, [ADR-0013](adr/0013-blueprint-engine.md))
 
-- [x] `cloudstech.blueprint/v1`, catalog/v2, and `release` support for blueprints, with pins checked.
+- [x] `cloudskit.blueprint/v1`, catalog/v2, and `release` support for blueprints, with pins checked.
 - [x] `create <blueprint> <name>`: role flags, `--with/--without`, `--yes`, TTY prompts, `--dry-run`,
   `--json`, plus `--set <app>:path=value` and `--no-examples`.
 - [x] Connections and env wiring. Root files (README, .gitignore), generated `contracts/contracts.json`,

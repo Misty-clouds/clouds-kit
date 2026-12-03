@@ -1,4 +1,4 @@
-# Contributing to Clouds Kit
+# Contributing to CloudsKit
 
 Start with [AGENTS.md](AGENTS.md), which has the rules every change must follow, humans included.
 This guide covers *how*: setup, what to version, which checks to run, and how to add each kind of
@@ -14,7 +14,7 @@ alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
 
 Requirements: Node ≥20.19 and pnpm 10. Some checks also need:
 - Flutter 3.44+ for Flutter modules
-- Docker for the Postgres-backed core tests and the CHQ pilot
+- Docker for the Postgres-backed core tests and the existing-app pilot
 
 ## Where requirements live
 
@@ -23,7 +23,7 @@ Each requirement has one home. Link to it rather than restating it.
 | Topic | Authoritative location |
 | --- | --- |
 | Rules and definition of done | [AGENTS.md](AGENTS.md) |
-| Asset model, flows, ownership, versioning, presets, CHQ boundary | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Asset model, flows, ownership, versioning, presets, deployment boundary | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | File formats | Zod: `packages/kit/src/schema.ts` (works, including the project manifest and lock), `schema-draft.ts` (draft); summary in [docs/MANIFESTS.md](docs/MANIFESTS.md) |
 | Why a decision was made | [docs/adr/](docs/adr/README.md) |
 | What comes next, and when it counts as done | [docs/ROADMAP.md](docs/ROADMAP.md) |
@@ -63,10 +63,10 @@ Then, by change type:
 | Starter | `pnpm release`, then `scripts/pilot-starters.sh "$(mktemp -d)"` (and `scripts/pilot.sh` for `nestjs-api`) |
 | Project level (`workspace.ts`, `--target`, journals) | `scripts/pilot-project.sh "$(mktemp -d)"` (NestJS + Next.js + Flutter; needs Flutter) |
 | Blueprint engine, a blueprint, or a starter or module a blueprint pins | `pnpm release`, then `scripts/pilot-blueprint.sh "$(mktemp -d)"` (every flag combination verified, rollback, crash recovery, release refusal, `dev`; needs Flutter and free ports 4310–4311) |
-| Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test` (use a disposable database) |
-| Module that existing apps use | `scripts/pilot-existing-chq.sh` (a throwaway CHQ worktree and a disposable pgvector database) |
+| Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudskit/documents-core test` (use a disposable database) |
+| Module that existing apps use | `scripts/pilot-existing.sh <app checkout> <work dir> <database URL>` (a throwaway worktree of an existing app and a disposable Postgres database; see the script header) |
 | Flutter module | `flutter analyze` (zero new issues) and `flutter test` in a pilot app |
-| Draft schemas or `docs/examples/` | `pnpm --filter @cloudstech/clouds-kit test` covers `schema-draft.test.ts` |
+| Draft schemas or `docs/examples/` | `pnpm --filter @cloudskit/clouds-kit test` covers `schema-draft.test.ts` |
 | Docs | Relative links resolve. Commands shown as working actually exist in `packages/kit/src/cli.ts`. |
 
 Record new proofs in [docs/VERIFICATION.md](docs/VERIFICATION.md), including failures and anything not
@@ -75,7 +75,7 @@ verified.
 ## Adding things
 
 ### A capability
-1. `capabilities/<id>/capability.json` (`cloudstech.capability/v1`), with the contract id and status.
+1. `capabilities/<id>/capability.json` (`cloudskit.capability/v1`), with the contract id and status.
 2. `contract/fixtures/*.json`: canonical request and response examples. Every implementing language
    tests against them.
 3. Optional `packages/<id>-core`: framework-free domain logic, Zod contracts, and ports for
@@ -116,7 +116,7 @@ plus `references/` and `agents/`. Skills carry no application's rules. They poin
 target's instructions and profile, and describe only commands that work.
 
 ### A blueprint
-`blueprints/<id>/blueprint.json` (`cloudstech.blueprint/v1`, [MANIFESTS](docs/MANIFESTS.md)) plus `files/`.
+`blueprints/<id>/blueprint.json` (`cloudskit.blueprint/v1`, [MANIFESTS](docs/MANIFESTS.md)) plus `files/`.
 A blueprint composes released assets and holds no functionality (AGENTS T7):
 - One app per role. Each choice pins a released starter and one released module per capability, at
   exact versions. Profile overrides and `devPort` wire the apps; connections say which client calls

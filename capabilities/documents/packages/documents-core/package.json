@@ -1,5 +1,5 @@
 {
-  "name": "@cloudstech/documents-core",
+  "name": "@cloudskit/documents-core",
   "version": "0.2.0",
   "description": "Headless documents capability: contracts, two-phase private upload service, storage/persistence ports and adapters, and React bindings.",
   "license": "UNLICENSED",

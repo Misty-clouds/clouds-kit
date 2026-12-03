@@ -46,6 +46,8 @@ function appsInOrder<T extends { role: AppRole }>(apps: Record<string, T>): [str
 
 export interface Prompter {
   ask(question: string): Promise<string>;
+  /** Context printed between questions (toolkit 0.5.1); optional so tests can answer without it. */
+  note?(line: string): void;
 }
 
 export interface BlueprintSelection {
@@ -109,21 +111,36 @@ export async function resolveSelection(
   };
   const apps: Record<string, FrameworkId | "none"> = {};
   const missing: string[] = [];
+  const label = (name: string, role: AppRole) => (name === role ? name : `${name} (${role})`);
+  let introduced = false;
   for (const [name, app] of appsInOrder(bp.apps)) {
     const given = selection.roles[app.role];
     if (given !== undefined) apps[name] = given as FrameworkId | "none";
     else if (selection.yes) apps[name] = app.default;
     else if (prompter) {
       const options = optionsOf(name);
+      if (!introduced) {
+        introduced = true;
+        prompter.note?.(`${bp.id} ${bp.version}: ${bp.summary}`);
+        prompter.note?.("Choose the apps (Enter keeps the default in brackets):");
+      }
+      // A required app with a single choice is not a question.
+      if (options.length === 1) {
+        apps[name] = options[0] as FrameworkId;
+        prompter.note?.(`  ${label(name, app.role)}: ${options[0]} (required)`);
+        continue;
+      }
       for (;;) {
-        const answer = (await prompter.ask(`${name} (${app.role}) — ${options.join(" | ")} [${app.default}]: `)).trim() || app.default;
+        const answer = (await prompter.ask(`  ${label(name, app.role)} — ${options.join(" | ")} [${app.default}]: `)).trim() || app.default;
         if (options.includes(answer)) {
           apps[name] = answer as FrameworkId | "none";
           break;
         }
+        prompter.note?.(`    Choose one of: ${options.join(", ")}`);
       }
     } else missing.push(`  ${ROLE_FLAGS[app.role]} ${optionsOf(name).join("|")}   (${name}; default ${app.default})`);
   }
+  if (introduced) prompter?.note?.("");
   if (missing.length) {
     throw new KitError(`${bp.id}: choose every app with a flag (no terminal to ask on)`, [
       ...missing,
@@ -208,7 +225,7 @@ export async function createFromBlueprint(input: {
   // Target checks before anything else, so a doomed create never stages.
   if (existsSync(root) && (await readdir(root)).length) throw new KitError(`${root} exists and is not empty`);
   const enclosing = findWorkspaceRoot(dirname(root)) ?? findUp(dirname(root), [PROFILE_FILE]);
-  if (enclosing) throw new KitError(`${root} is inside an existing Clouds Kit project or app (${enclosing})`, ["Create the project somewhere else; nested projects are not supported."]);
+  if (enclosing) throw new KitError(`${root} is inside an existing CloudsKit project or app (${enclosing})`, ["Create the project somewhere else; nested projects are not supported."]);
 
   // 1. Resolve.
   const chosen = await resolveSelection(bp, input.selection, input.prompter);
@@ -359,7 +376,7 @@ export async function createFromBlueprint(input: {
     }
     await put(join(staging, PROJECT_FILE), stableJson(project));
     const seed = projectLock.parse({
-      schema: "cloudstech.project-lock/v1",
+      schema: "cloudskit.project-lock/v1",
       toolkit: toolkitVersion,
       catalog: null,
       blueprint: { id: bp.id, version: bp.version, sha256: entry.sha256 },

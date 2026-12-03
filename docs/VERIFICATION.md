@@ -1,15 +1,17 @@
 # Verification record
 
 Recorded November 18, 2026 on macOS (arm64), Node 25.2, pnpm 10.20, npm (bundled), Flutter 3.44.2 /
-Dart 3.10, Docker 28. CHQ at `70f3e50` (`development`), LYMB `37a9a08`.
+Dart 3.10, Docker 28. Two private source applications were used: app A (an existing production
+monorepo with a NestJS API, Next.js web app, Flutter mobile app and an agent orchestrator) at `70f3e50`,
+and app B (a second production app) at `37a9a08`. They are referred to as app A and app B below.
 
 ## Toolkit
 
 | Check | Command | Result |
 | --- | --- | --- |
 | Typecheck | `pnpm typecheck` | pass |
-| Engine scenarios (12) | `pnpm --filter @cloudstech/clouds-kit test` | pass — add/patch/migration numbering, repeat no-op, repair, injected-failure rollback (byte-identical), crash → refuse → recover, incompatible framework/dependency/option, assertions, foreign-file blocker, release immutability, upgrade with update/conflict/create/new migration, undeclared upgrade path refused, template rendering |
-| Core tests (15) | `DOCUMENTS_TEST_DATABASE_URL=… pnpm --filter @cloudstech/documents-core test` | pass — two-phase upload, scope isolation, validation/limits/expiry, soft delete, fail-closed storage, filters, malformed ids, contract fixtures, client transport, optimistic remove + rollback (real `QueryClient`), shared prefetch key, `get` (0.2.0), **Kysely adapter on Postgres 16** (LIKE escaping, kind CASE parity, pending exclusion) |
+| Engine scenarios (12) | `pnpm --filter @cloudskit/clouds-kit test` | pass — add/patch/migration numbering, repeat no-op, repair, injected-failure rollback (byte-identical), crash → refuse → recover, incompatible framework/dependency/option, assertions, foreign-file blocker, release immutability, upgrade with update/conflict/create/new migration, undeclared upgrade path refused, template rendering |
+| Core tests (15) | `DOCUMENTS_TEST_DATABASE_URL=… pnpm --filter @cloudskit/documents-core test` | pass — two-phase upload, scope isolation, validation/limits/expiry, soft delete, fail-closed storage, filters, malformed ids, contract fixtures, client transport, optimistic remove + rollback (real `QueryClient`), shared prefetch key, `get` (0.2.0), **Kysely adapter on Postgres 16** (LIKE escaping, kind CASE parity, pending exclusion) |
 | Catalog integrity | `clouds-kit release --check` | pass |
 
 ## Fresh application (`scripts/pilot.sh`) — all through the CLI
@@ -27,38 +29,38 @@ Dart 3.10, Docker 28. CHQ at `70f3e50` (`development`), LYMB `37a9a08`.
 | G. Catalog from `git+file://…#v0.2.0` | cloned, artifacts checksum-verified |
 | H. `skills install` | 3 framework-matched skills with `agents/openai.yaml`; repeat is a no-op |
 
-## Existing application — CHQ (`scripts/pilot-existing-chq.sh`, throwaway worktree)
+## Existing application — app A (`scripts/pilot-existing.sh`, throwaway worktree)
 
 | App | What ran | Result |
 | --- | --- | --- |
-| baseline | CHQ API typecheck, web `tsc`; mobile `flutter analyze` (1 pre-existing warning, 11 infos); mobile `flutter test` (pre-existing failure: default counter `widget_test.dart`) | recorded before any change |
-| `apps/api` | `profile init` (tenancy explicit), plan into `src/documents` | **refused**: CHQ's own `documents.controller.ts` is foreign |
-| `apps/api` | `kit add documents-nestjs@0.1.0` into `src/kit-documents` (Kysely via CHQ `DatabaseService`, `ops.kit_document`) → `doctor --verify` | typecheck, jest 13 suites / 60 tests, `nest build`: pass |
-| `apps/api` | CHQ migrations on disposable pgvector Postgres | `038_documents_table` up |
-| `apps/api` | Runtime smoke: Nest DI with CHQ `DatabaseModule`, generated scope, real Postgres | upload→complete→search (`100%`)→download→401 without user→soft delete: pass |
+| baseline | app A API typecheck, web `tsc`; mobile `flutter analyze` (1 pre-existing warning, 11 infos); mobile `flutter test` (pre-existing failure: default counter `widget_test.dart`) | recorded before any change |
+| `apps/api` | `profile init` (tenancy explicit), plan into `src/documents` | **refused**: app A's own `documents.controller.ts` is foreign |
+| `apps/api` | `kit add documents-nestjs@0.1.0` into `src/kit-documents` (Kysely via app A's `DatabaseService`, `ops.kit_document`) → `doctor --verify` | typecheck, jest 13 suites / 60 tests, `nest build`: pass |
+| `apps/api` | app A migrations on disposable pgvector Postgres | `038_documents_table` up |
+| `apps/api` | Runtime smoke: Nest DI with app A's `DatabaseModule`, generated scope, real Postgres | upload→complete→search (`100%`)→download→401 without user→soft delete: pass |
 | `apps/api` | `kit upgrade documents-nestjs` → verify → migrate → smoke incl. `GET /:id` | pass; `039_documents_subject_index` up; both migrations down + re-apply clean |
-| `apps/web` | `web.transport=custom` over `@chq/sdk` `request` (CHQ L6), `queryRoot=kit-documents` (avoids CHQ's `["documents","list",…]` keys) | typecheck, CHQ ESLint (raw-fetch ban) on new files, `next build`: pass |
-| `apps/mobile` | `documents-flutter` 0.1.0 with Riverpod providers | no analyzer errors, 9/9 tests pass — **but 4 new infos** (`use_null_aware_elements`): drift CHQ forbids |
+| `apps/web` | `web.transport=custom` over app A's own SDK `request` (its API-client rule), `queryRoot=kit-documents` (avoids app A's `["documents","list",…]` keys) | typecheck, app A's ESLint (raw-fetch ban) on new files, `next build`: pass |
+| `apps/mobile` | `documents-flutter` 0.1.0 with Riverpod providers | no analyzer errors, 9/9 tests pass — **but 4 new infos** (`use_null_aware_elements`): drift app A forbids |
 | `apps/mobile` | fixed as `documents-flutter` 0.1.1, applied with `kit upgrade` | whole-app analyze back to the 12-issue baseline; generated code 0 issues; 9/9 tests pass |
 
-## CHQ changes
+## App A changes (orchestrator and wrapper CLI)
 
 | Check | Result |
 | --- | --- |
 | `pnpm typecheck` (all packages) | pass |
 | `pnpm build` (turbo, all apps) | pass |
-| Lint `@chq/orchestrator`, `@chq/clouds-cli` | pass (full `pnpm lint` not run: the API's lint script uses `--fix`) |
-| `@chq/clouds-cli` tests | 8/8 pass; forwarding exercised with `CLOUDS_KIT_BIN`; missing toolkit → clear error |
+| Lint of app A's orchestrator and wrapper CLI packages | pass (full `pnpm lint` not run: the API's lint script uses `--fix`) |
+| Wrapper CLI tests | 8/8 pass; forwarding exercised with `CLOUDS_KIT_BIN`; missing toolkit → clear error |
 | `delegation:target-smoke` (new; disposable DB + repo) | pass — profile-driven design (none / missing → note / explicit override), `pnpm-workspace-package` and `flutter-app` selection, patch + manifest on success and failure, unsafe targets refused, `agents/` in snapshots |
 | `delegation:smoke`, `skills:smoke` (existing) | pass (`turborepo-scaffold` now snapshots 2 resources incl. `agents/openai.yaml`) |
-| `pnpm-workspace-package` profile in real Docker (`node:22-bookworm`, CHQ worktree, `apps/api`) | pass in 9m45s (exit 0): `pnpm install --frozen-lockfile` from the registry, dependency builds, then `apps/api` typecheck, jest and `nest build` — with the documents module installed |
+| `pnpm-workspace-package` profile in real Docker (`node:22-bookworm`, app A worktree, `apps/api`) | pass in 9m45s (exit 0): `pnpm install --frozen-lockfile` from the registry, dependency builds, then `apps/api` typecheck, jest and `nest build` — with the documents module installed |
 
 ## Not verified
 
 - Real Cloudflare R2/S3 upload (no credentials used; storage was the in-memory adapter). CORS for
   direct browser PUTs must be configured per bucket.
 - The `flutter-app` Docker profile (Flutter image not pulled) and a real OpenCode worker run.
-- Next.js hooks rendering in a browser page (behavior covered by `QueryClient` tests; CHQ build only
+- Next.js hooks rendering in a browser page (behavior covered by `QueryClient` tests; app A's build only
   type-checks and bundles the module).
 - A remote git catalog over HTTPS (proven with `git+file://`).
 
@@ -70,18 +72,18 @@ illustrative examples (`docs/examples/`). The CLI and every released artifact ar
 | Check | Command | Result |
 | --- | --- | --- |
 | Typecheck | `pnpm typecheck` | pass |
-| Engine scenarios and draft tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 24/24. That's the 12 existing scenarios plus 12 new ones: every example parses against its draft schema; no illustrative id appears in the catalog; schema rules (missing required module, required app defaulting to none, secret with a value, unjustified write permission, ungated deploy, published ports); the five `create` variants from the brief; the documented project manifest reproduced exactly; lock and manifest consistency; blockers. |
+| Engine scenarios and draft tests | `pnpm --filter @cloudskit/clouds-kit test` | pass: 24/24. That's the 12 existing scenarios plus 12 new ones: every example parses against its draft schema; no illustrative id appears in the catalog; schema rules (missing required module, required app defaulting to none, secret with a value, unjustified write permission, ungated deploy, published ports); the five `create` variants from the brief; the documented project manifest reproduced exactly; lock and manifest consistency; blockers. |
 | Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (the Postgres adapter test needs a database; the draft code doesn't touch it) |
 | Catalog integrity | `pnpm release:check` | pass. No artifact changed. |
 | Bundle isolation | `grep v1alpha1 packages/kit/dist/clouds-kit.cjs` | no matches. The draft code isn't in the shipped CLI. |
 | Documentation links | Script over every `*.md` in the repo and in `docs/`: relative paths and heading anchors | 102 links, 0 broken |
 
-Not re-run: `scripts/pilot.sh` and `scripts/pilot-existing-chq.sh`. No engine, module, starter or
+Not re-run: `scripts/pilot.sh` and `scripts/pilot-existing.sh`. No engine, module, starter or
 skill source changed, and the CLI bundle has no draft code.
 
 ## M1 — Project records and app targeting (November 19, 2026)
 
-Toolkit 0.2.0: `project init|show|sync`, `cloudstech.project/v1` and `cloudstech.project-lock/v1`,
+Toolkit 0.2.0: `project init|show|sync`, `cloudskit.project/v1` and `cloudskit.project-lock/v1`,
 `--target`, capability resolution, project-root journal, root `doctor`/`kit recover`
 ([ADR-0012](adr/0012-project-aware-app-commands.md)). Released: skill `clouds-kit@0.2.0`. No module,
 starter or runtime package changed.
@@ -89,18 +91,18 @@ starter or runtime package changed.
 | Check | Command | Result |
 | --- | --- | --- |
 | Typecheck | `pnpm typecheck` | pass |
-| Engine, project and draft tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 35/35. 11 new project scenarios run through the real CLI: discovery (framework specificity, no descent into apps or `node_modules`, roles); `--app` validation; root without `--target` refused; capability → module per app with the contract map; no implementation is a blocker; `--module` validated; whole-project no-op; injected failure restores every path, including the project lock; a crash leaves one root journal, app- and project-level commands refuse, and recover from inside an app restores; an unlisted app keeps an app-level journal; root `doctor` (framework mismatch, stale lock, `project sync`); `upgrade <capability>`; `skills install --target` deprecation. |
+| Engine, project and draft tests | `pnpm --filter @cloudskit/clouds-kit test` | pass: 35/35. 11 new project scenarios run through the real CLI: discovery (framework specificity, no descent into apps or `node_modules`, roles); `--app` validation; root without `--target` refused; capability → module per app with the contract map; no implementation is a blocker; `--module` validated; whole-project no-op; injected failure restores every path, including the project lock; a crash leaves one root journal, app- and project-level commands refuse, and recover from inside an app restores; an unlisted app keeps an app-level journal; root `doctor` (framework mismatch, stale lock, `project sync`); `upgrade <capability>`; `skills install --target` deprecation. |
 | Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (Postgres adapter test; `documents-core` unchanged) |
 | Catalog integrity | `pnpm release` then `pnpm release:check` | pass. Only `skill clouds-kit@0.2.0` released. |
 | Bundle isolation | `grep v1alpha1 packages/kit/dist/clouds-kit.cjs` | no matches |
 | **M1 acceptance 1–2** | `scripts/pilot-project.sh "$(mktemp -d)"` | pass, P1–P6. Real apps: `nestjs-api` starter, Next.js 15.5.29 / React 19, `flutter create` on Flutter 3.44.2. `project init` found all three with correct roles. `kit add documents --target api\|web\|apps/mobile` installed `documents-nestjs@0.1.0`, `documents-next@0.1.0`, `documents-flutter@0.1.1`. Contract `documents.http/v1`: provider api, consumers mobile and web. Root `doctor --verify` ran api `typecheck`/`test`/`build`, web `typecheck` + `next build`, mobile `flutter analyze` + `flutter test`, all exit 0. Repeat add left a clean git tree. Injected failure left a clean tree. A crash left only the root journal; root `doctor` and an app-level command in another app refused; root `kit recover` left a clean tree. `kit upgrade documents --target api` → 0.2.0 and root verification passed again. |
 | **M1 acceptance 3** | `scripts/pilot.sh "$(mktemp -d)"` | pass, stages A–H unchanged |
-| Existing application, engine regression | `scripts/pilot-existing-chq.sh` (throwaway CHQ worktree at HEAD, disposable `pgvector/pgvector:pg16`) | pass. With no `project.json`, the engine behaves as before: it refuses CHQ's own documents slice; the API passes typecheck, jest and nest build; migrations apply and roll back; the HTTP lifecycle works; the upgrade 0.1.0 → 0.2.0 works; web passes typecheck, ESLint (no raw fetch) and next build; Flutter analyze and tests pass. |
-| CHQ forwarding | `pnpm typecheck` and `pnpm test` in CHQ `tools/clouds-cli` (`project` added to `KIT_COMMANDS`) | pass, 8/8 |
+| Existing application, engine regression | `scripts/pilot-existing.sh` (throwaway app A worktree at HEAD, disposable `pgvector/pgvector:pg16`) | pass. With no `project.json`, the engine behaves as before: it refuses app A's own documents slice; the API passes typecheck, jest and nest build; migrations apply and roll back; the HTTP lifecycle works; the upgrade 0.1.0 → 0.2.0 works; web passes typecheck, ESLint (no raw fetch) and next build; Flutter analyze and tests pass. |
+| App A wrapper forwarding | `pnpm typecheck` and `pnpm test` in app A's wrapper CLI (`project` added to its forwarded commands) | pass, 8/8 |
 | Documentation links | Script over every `*.md` (relative paths) | 118 links, 0 broken |
 
 Not verified: a TTY prompt flow (none exists yet), React Native/Express apps in `project init`
-(no modules exist for them yet), and `project init` against CHQ's own repository. CHQ has not adopted a
+(no modules exist for them yet), and `project init` against app A's own repository. App A has not adopted a
 project manifest, and adopting one is the team's decision.
 
 ## M2 — Framework starters (November 20, 2026)
@@ -112,7 +114,7 @@ steps now render with the final profile. No module or runtime package changed.
 | Check | Command | Result |
 | --- | --- | --- |
 | Typecheck | `pnpm typecheck` | pass |
-| Engine, project, starter and draft tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 40/40. New: every released starter renders with no template syntax left; `--set server.port`, `server.corsOriginsEnv`, `web.apiBaseEnv` and `flutter.apiBaseDefine` reach config, tests, `package.json`, `.env.example` and `pubspec.yaml`; starters the booking example pins are released, and the Lamat example lock carries their real checksums. The test also caught that `--set server.port=…` arrived as a string, so the schema now coerces that field. |
+| Engine, project, starter and draft tests | `pnpm --filter @cloudskit/clouds-kit test` | pass: 40/40. New: every released starter renders with no template syntax left; `--set server.port`, `server.corsOriginsEnv`, `web.apiBaseEnv` and `flutter.apiBaseDefine` reach config, tests, `package.json`, `.env.example` and `pubspec.yaml`; starters the booking example pins are released, and the Bookly example lock carries their real checksums. The test also caught that `--set server.port=…` arrived as a string, so the schema now coerces that field. |
 | Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (`documents-core` unchanged) |
 | Catalog integrity | `pnpm release` then `pnpm release:check` | pass |
 | **M2 acceptance 1–3** | `scripts/pilot-starters.sh "$(mktemp -d)"` | pass, S1–S4. Straight after `create`: `nestjs-api` 0.2.0 typecheck/test (7 tests, including CORS allow and deny)/build; `nextjs-web` typecheck/test/`next build` on Next 16.4; `flutter-app` analyze/test on Flutter 3.44.2 / Dart 3.12. Strict `flutter analyze` (infos fatal): no issues. `kit add documents` then resolved to `documents-nestjs@0.2.0`, `documents-next@0.1.0` and `documents-flutter@0.1.1`, and all three verified. `flutter create --platforms=ios,android .` added runners, kept `lib/` and `test/`, still zero issues, 13 tests pass. |
@@ -126,7 +128,7 @@ that file name, so `flutter create` keeps it. The unreleased `flutter-app@0.1.0`
 first attempt was never committed, and was regenerated.
 
 Not verified: iOS/Android device builds of the Flutter starter (runners are generated by Flutter,
-not shipped), and the existing-CHQ pilot. No module changed and CHQ does not use the starters.
+not shipped), and the existing-app pilot. No module changed and app A does not use the starters.
 
 ## M3 — Blueprint engine (November 21, 2026)
 
@@ -137,14 +139,14 @@ Design: [ADR-0013](adr/0013-blueprint-engine.md). Node 25.2, Flutter 3.44.2.
 | Check | Command | Result |
 | --- | --- | --- |
 | Typecheck | `pnpm typecheck` | pass |
-| Engine tests | `pnpm --filter @cloudstech/clouds-kit test` | pass: 53/53. New `blueprint.test.ts` (13): non-TTY selection lists the flags, `--yes`, prompts re-ask invalid answers; release refuses planned/illustrative status, unreleased pins, framework and capability mismatches, missing templates and id clashes; contract majors compared; the journal removes the directories it created (and a created root on `recover`); dry run writes nothing; four blocked combinations leave no directory; a web-only project's records and README; an injected failure at the last app file leaves nothing (or an empty directory as it was); a create inside a project is refused. |
+| Engine tests | `pnpm --filter @cloudskit/clouds-kit test` | pass: 53/53. New `blueprint.test.ts` (13): non-TTY selection lists the flags, `--yes`, prompts re-ask invalid answers; release refuses planned/illustrative status, unreleased pins, framework and capability mismatches, missing templates and id clashes; contract majors compared; the journal removes the directories it created (and a created root on `recover`); dry run writes nothing; four blocked combinations leave no directory; a web-only project's records and README; an injected failure at the last app file leaves nothing (or an empty directory as it was); a create inside a project is refused. |
 | Core tests | `pnpm test` (no `DOCUMENTS_TEST_DATABASE_URL`) | 14 pass, 1 skipped (`documents-core` unchanged) |
 | Catalog integrity | `pnpm release` then `pnpm release:check` | pass |
 | **M3 acceptance 1–5** | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass, B1–B8 (two full runs). **B1:** `--yes` (api + web + mobile, ports moved with `--set api:server.port=4310`), `--web nextjs --mobile none`, `--web none --mobile flutter`: each root `doctor --verify` passed every app (api typecheck/test/build, web typecheck/test/`next build`, mobile analyze/test including the example widget test) and `contract-compatibility: documents.http/v1 — same major`; strict `flutter analyze --fatal-infos` clean. **B2:** non-TTY without flags fails listing `--backend/--web/--mobile` and `--yes`. **B3:** failure injected at write 64 of 69 (the last mobile file) → no directory; a pre-existing empty directory stays empty; a kill at the same write leaves the journal, `doctor` refuses, `kit recover` removes everything. **B4:** no client, `--web react`, `--backend express`, `--without documents`, non-empty target: refused, nothing written. **B5:** in a copy of the toolkit, `release` refused a pin to `documents-next@0.9.0` and a `planned` choice, writing nothing. **B6:** `dev --print` showed `PORT`/`CORS_ORIGINS` for the API and `PORT`/`NEXT_PUBLIC_API_URL` for web, and the Flutter `--dart-define`; `dev` served `/health` and `/documents` (web, 200), the API allowed the web origin, `/documents` on the API answered 401 (no identity yet), and both stopped on SIGTERM. **B7:** `--no-install` recorded `pending`, `doctor` reported it, `project install` cleared it, verified. **B8:** an edited example is not drift; `kit add documents --target web` changed nothing. |
 | Regression: fresh app | `scripts/pilot.sh` | pass, A–H (now on `nestjs-api` 0.3.0) |
 | Regression: multi-app | `scripts/pilot-project.sh` | pass, P1–P6 |
 | Regression: starters | `scripts/pilot-starters.sh` | pass, S1–S4 |
-| CHQ forwarding | `tools/clouds-cli`: `tsc --noEmit`, `tsx --test` | pass, 8/8 (`dev` added to the forwarded commands) |
+| App A wrapper forwarding | app A's wrapper CLI: `tsc --noEmit`, `tsx --test` | pass, 8/8 (`dev` added to the forwarded commands) |
 | Documentation links | Script over every `*.md` (relative paths) | 136 links, 0 broken |
 
 Found and fixed during the proof: the first Flutter example called `Uri.parse` on `UploadTicket.url`,
@@ -153,7 +155,7 @@ which is already a `Uri`, and the analyzer failed verification. The unreleased, 
 against the error message instead of its details; the engine was right and the test was corrected.
 
 Not verified: iOS/Android device runs of the generated Flutter app (`dev --only mobile` needs a
-device), the existing-CHQ pilot (no module changed), real uploads (they need bucket credentials and
+device), the existing-app pilot (no module changed), real uploads (they need bucket credentials and
 real authentication, M4), and `--pm pnpm` for blueprint installs (npm was used throughout). The API's
 dev loop restarts once at startup because the first `tsc --watch` pass re-emits; this is harmless and
 noted in ARCHITECTURE §16.
@@ -174,6 +176,91 @@ macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2.
 | Web, in a browser | `clouds-kit dev` in an `auth-app` project | pass — field errors, sign-up, signed-in shell, then `kit add documents` (api, web `--set page=example`) on the running project: the page renders inside the shell for the signed-in user, and the session survives the API restart |
 
 **Not verified:** the Flutter app on a device or simulator against a live API; `scripts/pilot*.sh`
-(not re-run for this change); `pilot-existing-chq.sh` for the new modules; uploads against real S3/R2.
+(not re-run for this change); `pilot-existing.sh` for the new modules; uploads against real S3/R2.
 **Known:** while `kit add` runs `npm install` under `clouds-kit dev`, the API's watcher may crash
 once and restart when the install finishes.
+
+## M4 (partial) — records, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Docker (Postgres 16 image), on branch `rebrand/cloudskit`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass — 58 engine tests incl. `records.test.ts` (shared field model against the `records.http/v1` fixtures, option patterns agree with `parseFields`, every module file renders for file/postgres/memory); documents-core 14 pass |
+| Release | `pnpm release && pnpm release:check` | pass — released records-nestjs 0.1.0, records-next 0.1.0 |
+| Records proof, file store | `scripts/pilot-records.sh "$(mktemp -d)"` | pass — `create auth-app` → `kit add records` to api and web (`name=tasks`, `fields=title:string,done:boolean,due:date?`, `page=example`); missing name and reserved field refused; `doctor --verify` (typecheck, generated e2e + client contract tests, build) in both apps, `records.http/v1` compatible; live API: 401 signed out, create/list/get/patch/delete for one user, another user gets an empty list and 404 on read/update/delete, 400 fieldErrors, record survives a restart |
+| Records proof, Postgres | `RECORDS_TEST_DATABASE_URL=postgres://…@localhost:55432/postgres scripts/pilot-records.sh …` (throwaway `postgres:16` container) | pass — `name=expenses fields=title:string,amount:number,category:string,spentOn:date store=postgres`: generated store test migrates twice and isolates owners; live API with `DATABASE_URL` runs the same CRUD/isolation checks; `\d expenses` shows typed, NOT NULL columns plus id/owner_id/timestamps and the owner index |
+| Demo app, all roles | `create auth-app taskflow --yes`, the two `kit add records` commands, `doctor --verify` | pass — api, web and mobile verify |
+| Web, in a browser | API + `next dev` for that app, signed in | pass — `/tasks` renders inside the signed-in shell; create, edit (date, checkbox), inline toggle and delete all reach the API |
+| Fresh app baseline | `scripts/pilot.sh "$(mktemp -d)"` | **fails before records is involved**: stage A pins `documents-nestjs@0.1.0`, which the rebrand removed from `releases/` (only 0.2.0 exists). Pre-existing on `rebrand/cloudskit`; not changed here |
+
+**Not verified:** `scripts/pilot-blueprint.sh`, `pilot-project.sh` and `pilot-existing.sh` (no
+engine, starter or blueprint change); records-flutter (not built). **Known:** one resource per app
+(the lock is keyed by module id); the sidebar link in `lib/navigation.ts` is added by hand.
+
+## fullstack blueprint 0.1.0 and toolkit 0.5.1, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2, Docker 29.2 (Compose 5.0).
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass: 61 engine tests (new: interactive prompts, fullstack defaults, scaffold root files, secrets without values, v1 Kiro hooks, api + mobile variant); documents-core 14 pass, 1 skipped |
+| Release | `pnpm release && pnpm release:check` | pass: released blueprint fullstack 0.1.0; nothing else changed |
+| Blueprint pilot | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass: B1–B8 unchanged |
+| Fullstack pilot | `scripts/pilot-fullstack.sh "$(mktemp -d)"` | pass: F1 `create fullstack --yes` then `doctor --verify` (api, web; `auth.http/v1`); F2 compose, Dockerfiles, `.kiro` files present, secrets empty; F3 `clouds-kit dev`: register 201 with an httpOnly cookie and CORS for the web origin, `me` 200/401, login 200, wrong password 401, web `/` and `/sign-in` 200; F4 `docker compose up --build`: postgres healthy and answering `psql`, api `DATABASE_URL` → `postgres:5432`, the same auth flow through the published ports with a `Secure` cookie, the web bundle calls the published API port, `down -v` removes the volumes |
+| Interactive create | `clouds-kit create fullstack spendly` on a TTY | pass: the required api is stated rather than asked, web and mobile are asked, and an invalid answer is explained and asked again |
+
+**Not verified:** sign-in in a real browser against the compose stack (only curl was used; the
+production cookie is `Secure`, which Chrome and Firefox accept on `http://localhost` and Safari may
+not); the Flutter variant of `fullstack` beyond the engine test; `--pm pnpm` Docker builds (the
+Dockerfiles use npm); Kiro actually loading the generated steering and hooks (the format follows
+kiro.dev docs for hooks v1 and steering front matter but was not opened in Kiro).
+
+## Release history restored, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, on branch `fix/restore-history-releases` (from `rebrand/cloudskit`).
+
+The rebrand rebuilt `releases/` from current source and dropped every older version. These are restored,
+rebranded the same way as the current tree: modules documents-nestjs 0.1.0, documents-next 0.1.0,
+documents-flutter 0.1.0; starters flutter-app 0.1.0, nestjs-api 0.1.0 and 0.2.0; skill clouds-kit 0.1.0
+and 0.2.0; package `@cloudskit/documents-core` 0.1.0 (tarball + `.source.sha256`). Each artifact came from
+the real `release` command: the old artifact was unpacked into a temporary toolkit root as source
+(`cloudstech`→`cloudskit`, `Cloudstech`/`Clouds Kit`→`CloudsKit`, provenance → the neutral wording the
+current manifests use), released there, and copied back. Each rebuilt JSON artifact is byte-identical to the
+old one with the same text substitution applied. documents-core 0.1.0 had no source in git (only its tarball),
+so it was rebuilt from the current source minus the `get` additions of 0.2.0. Its compiled output matches the
+old 0.1.0 tarball except for the package name, the neutral comments current source uses, and `LICENSE`, which
+are the same differences as the current 0.2.0 rebuild.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Release | `pnpm release && pnpm release:check` | pass — every current version unchanged; `kit list` shows the older versions |
+| Names | `grep -rE 'cloudstech\|Cloudstech\|Clouds Kit\|CHQ\|LYMB\|lymb\|Lamat\|lamat' releases catalog` | clean (case-insensitive hits are only `prefetchQuery`) |
+| Typecheck, tests | `pnpm typecheck && pnpm test` | pass — 58 engine tests; documents-core 14 pass |
+| Fresh application | `scripts/pilot.sh "$(mktemp -d)"` | pass — stages A–H, including `documents-nestjs@0.1.0` and the 0.1.0 → 0.2.0 upgrade |
+| Blueprint | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass — B1–B8 |
+| Multi-app | `scripts/pilot-project.sh "$(mktemp -d)"` | pass — P1–P6 |
+
+**Not verified:** `pilot-existing.sh`, because no module source changed.
+
+## Demo flow: fullstack + records on Postgres under Docker Compose, December 4, 2026
+
+The [demo](DEMO.md) path, run with the built CLI on the merged branch:
+
+- `create fullstack taskflow --yes`, then `kit add records` for api (`name=tasks`,
+  `fields=title:string,done:boolean,due:date?`, `store=postgres`) and web (`page=example`).
+  `doctor --verify` passed.
+- `.env` from `.env.example` with generated secrets and ports 4500/4501/55500, then
+  `docker compose up --build -d`: postgres and api healthy, web serving.
+- curl: `GET /tasks` without a session → 401. `POST /auth/register` → 201. `POST /tasks` → 201.
+  `GET /tasks` → 200 with the record.
+- Postgres: `\d tasks` shows the table generated from the field spec (`title text NOT NULL`,
+  `done boolean NOT NULL`, `due date` nullable, `id`, `owner_id`, timestamps, index
+  `tasks_owner_created_idx`).
+- Chrome (DevTools MCP): signed in at `/sign-in` → redirected to `/` → `/tasks` lists the record in
+  the signed-in shell. Toggling **Done** persisted (`done = t` in Postgres).
+- Gap: the sidebar does not get a Tasks link automatically (no engine patch kind for it). Adding
+  it is a one-line edit to the app-owned `apps/web/lib/navigation.ts`.
+- `docker compose down -v` removed everything.

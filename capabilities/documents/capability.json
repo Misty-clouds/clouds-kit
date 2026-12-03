@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.capability/v1",
+  "schema": "cloudskit.capability/v1",
   "id": "documents",
   "summary": "Private file storage with two-phase signed uploads, scoped listing, signed downloads and soft delete.",
   "contract": "documents.http/v1",

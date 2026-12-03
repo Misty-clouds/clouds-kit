@@ -7,7 +7,7 @@ import { z } from "zod";
 import { lockFile, projectProfile, type LockFile, type ProjectProfile } from "./schema";
 import { KitError, findUp, readJson, sha256, stableJson, toPosix, toolkitVersion } from "./util";
 
-export const KIT_DIR = ".cloudstech";
+export const KIT_DIR = ".cloudskit";
 export const PROFILE_FILE = `${KIT_DIR}/profile.json`;
 export const LOCK_FILE = `${KIT_DIR}/kit.lock.json`;
 export const JOURNAL_FILE = `${KIT_DIR}/journal.json`;
@@ -83,7 +83,7 @@ export async function readProfile(root: string): Promise<ProjectProfile> {
 }
 
 export async function readLock(root: string): Promise<LockFile> {
-  if (!existsSync(join(root, LOCK_FILE))) return lockFile.parse({ schema: "cloudstech.lock/v1", toolkit: toolkitVersion });
+  if (!existsSync(join(root, LOCK_FILE))) return lockFile.parse({ schema: "cloudskit.lock/v1", toolkit: toolkitVersion });
   return readJson(join(root, LOCK_FILE), lockFile, LOCK_FILE);
 }
 

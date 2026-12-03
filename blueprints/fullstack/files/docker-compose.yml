@@ -1,0 +1,77 @@
+# Created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). Project-owned: edit freely.
+#
+# Runs {{project.name}} locally in containers, production-style:
+#
+#   cp .env.example .env     # then fill in every secret
+#   docker compose up --build
+#
+# This file holds no secret values. Compose reads them from .env (git-ignored) and refuses to start
+# while one is missing. The toolkit only generated this file; it never runs, deploys or provisions
+# anything.
+name: {{project.name}}
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      # Published on this machine only, so `clouds-kit dev` can use the same database.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: ./{{apps.api.path}}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # Session signing key (auth-nestjs); at least 32 characters.
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      # For capabilities that store data in Postgres. The host is the compose service name.
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-app}
+{{#if apps.web.present=true}}
+      # The browser origin of the web app below, allowed to call the API with its session cookie.
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-3001}
+{{/if}}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      # The auth module's development user store (replace it with a database-backed store).
+      - api-data:/app/.data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+{{#if apps.web.present=true}}
+
+  web:
+    build:
+      context: ./{{apps.web.path}}
+      args:
+        # Inlined into the browser bundle: the API address as the browser sees it.
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-3000}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3001}:3001"
+{{/if}}
+
+volumes:
+  postgres-data:
+  api-data:

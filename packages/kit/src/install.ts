@@ -359,7 +359,7 @@ export async function planInstall(input: {
   const deps = { ...pkg?.devDependencies, ...pkg?.dependencies };
   for (const wanted of manifest.packages) {
     const entry = packageEntry(open, wanted.name, wanted.version);
-    const file = `.cloudstech/vendor/${basename(entry.artifact)}`;
+    const file = `.cloudskit/vendor/${basename(entry.artifact)}`;
     const spec = `file:${file}`;
     const vendored = await fileHash(join(root, file));
     plan.packages.push({

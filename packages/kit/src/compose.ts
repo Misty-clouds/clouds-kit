@@ -6,7 +6,7 @@ import { evaluateCondition } from "./template";
  * and the exact assets a `create` installs (docs/ARCHITECTURE.md §5, step 1).
  *
  * Pure — no catalog, no file system. `create <blueprint>` (blueprint.ts) calls
- * it with a released `cloudstech.blueprint/v1`; the draft tests call it with the
+ * it with a released `cloudskit.blueprint/v1`; the draft tests call it with the
  * illustrative `v1alpha1` examples. Both satisfy `ComposableBlueprint`.
  */
 export interface ComposableBlueprint {
@@ -145,7 +145,7 @@ export function resolveComposition(blueprint: ComposableBlueprint, selection: Co
   if (blockers.length) return { project: undefined, assets, blockers, notes, buildable: false };
 
   const project = projectManifest.parse({
-    schema: "cloudstech.project/v1",
+    schema: "cloudskit.project/v1",
     name: selection.name,
     blueprint: `${blueprint.id}@${blueprint.version}`,
     apps,

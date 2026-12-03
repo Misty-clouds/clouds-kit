@@ -1,13 +1,13 @@
-// Created by the Cloudstech toolkit (documents-nestjs {{module.version}}).
+// Created by the CloudsKit toolkit (documents-nestjs {{module.version}}).
 // Project-owned: upgrades never modify this file. This is where the documents
 // capability meets this app's persistence, storage, audit log and auth.
 import type { Provider } from "@nestjs/common";
-import type { DocumentPolicy } from "@cloudstech/documents-core";
-import { S3ObjectStorage, s3ConfigFromEnv } from "@cloudstech/documents-core/s3";
+import type { DocumentPolicy } from "@cloudskit/documents-core";
+import { S3ObjectStorage, s3ConfigFromEnv } from "@cloudskit/documents-core/s3";
 {{#if profile.persistence.engine=kysely}}
-import { KyselyDocumentRecords } from "@cloudstech/documents-core/kysely";
+import { KyselyDocumentRecords } from "@cloudskit/documents-core/kysely";
 {{else}}
-import { MemoryDocumentRecords } from "@cloudstech/documents-core";
+import { MemoryDocumentRecords } from "@cloudskit/documents-core";
 {{/if}}
 {{#if options.databaseService!=}}
 import { {{options.databaseService}} } from "{{options.databaseImport}}";

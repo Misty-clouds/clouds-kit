@@ -1,6 +1,6 @@
 # {{project.name}}
 
-Created with Clouds Kit from the `{{blueprint.id}}` blueprint ({{blueprint.version}}). This README is
+Created with CloudsKit from the `{{blueprint.id}}` blueprint ({{blueprint.version}}). This README is
 yours: rewrite it as the project grows.
 
 | App | Path | Framework | Local URL |
@@ -41,11 +41,11 @@ authentication, requests are rejected with 401.
 
 ## What the toolkit owns
 
-- `.cloudstech/` records what was created: `project.json` (yours to edit) and `project.lock.json`
+- `.cloudskit/` records what was created: `project.json` (yours to edit) and `project.lock.json`
   (the toolkit's).
 - `contracts/contracts.json` is generated from the app locks. It shows which app provides each API
   contract and which apps consume it.
-- Files under `*/cloudstech/` and the module files listed in each app's `.cloudstech/kit.lock.json`
+- Files under `*/cloudskit/` and the module files listed in each app's `.cloudskit/kit.lock.json`
   are upgraded with `clouds-kit kit upgrade`. Everything else, including the example screens, is
   yours.
 

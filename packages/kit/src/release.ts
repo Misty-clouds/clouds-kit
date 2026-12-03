@@ -155,9 +155,9 @@ export async function release(root: string, options: { check: boolean }): Promis
   const knownPackages = new Set<string>(
     existsSync(join(root, "releases", "packages"))
       ? (await readdir(join(root, "releases", "packages")))
-          .map((file) => file.match(/^cloudstech-(.*)-(\d+\.\d+\.\d+(?:-[\w.]+)?)\.tgz$/))
+          .map((file) => file.match(/^cloudskit-(.*)-(\d+\.\d+\.\d+(?:-[\w.]+)?)\.tgz$/))
           .filter((m): m is RegExpMatchArray => !!m)
-          .map((m) => `@cloudstech/${m[1]}@${m[2]}`)
+          .map((m) => `@cloudskit/${m[1]}@${m[2]}`)
       : []
   );
 
@@ -244,7 +244,7 @@ export async function release(root: string, options: { check: boolean }): Promis
         if (!(source in files)) report.errors.push(`${manifest.id}: declared source missing: files/${source}`);
       }
       knowModule(manifest);
-      const art: Artifact = { schema: "cloudstech.artifact/v1", kind: "module", id: manifest.id, version: manifest.version, manifest, files };
+      const art: Artifact = { schema: "cloudskit.artifact/v1", kind: "module", id: manifest.id, version: manifest.version, manifest, files };
       await stage(join("releases", "modules", manifest.id, `${manifest.version}.json`), stableJson(art), `${manifest.id}@${manifest.version}`);
     }
   }
@@ -256,7 +256,7 @@ export async function release(root: string, options: { check: boolean }): Promis
     if (manifest.id !== starterDir) report.errors.push(`${starterDir}: starter id must match its folder`);
     knowStarter(manifest);
     const art: Artifact = {
-      schema: "cloudstech.artifact/v1",
+      schema: "cloudskit.artifact/v1",
       kind: "starter",
       id: manifest.id,
       version: manifest.version,
@@ -283,7 +283,7 @@ export async function release(root: string, options: { check: boolean }): Promis
       report.errors.push(...problems.map((p) => `${manifest.id}@${manifest.version}: ${p}`));
       continue;
     }
-    const art: Artifact = { schema: "cloudstech.artifact/v1", kind: "blueprint", id: manifest.id, version: manifest.version, manifest, files };
+    const art: Artifact = { schema: "cloudskit.artifact/v1", kind: "blueprint", id: manifest.id, version: manifest.version, manifest, files };
     await stage(join("releases", "blueprints", manifest.id, `${manifest.version}.json`), stableJson(art), `blueprint ${manifest.id}@${manifest.version}`);
   }
 
@@ -296,7 +296,7 @@ export async function release(root: string, options: { check: boolean }): Promis
       continue;
     }
     const art: Artifact = {
-      schema: "cloudstech.artifact/v1",
+      schema: "cloudskit.artifact/v1",
       kind: "skill",
       id: skillDir,
       version: meta.version,
@@ -415,7 +415,7 @@ export async function buildCatalog(root: string): Promise<Catalog> {
     const match = basename(file, ".tgz").match(/^(.*)-(\d+\.\d+\.\d+(?:-[\w.]+)?)$/);
     if (!match) continue;
     const [, flat, version] = match;
-    const name = flat!.startsWith("cloudstech-") ? `@cloudstech/${flat!.slice("cloudstech-".length)}` : flat!;
+    const name = flat!.startsWith("cloudskit-") ? `@cloudskit/${flat!.slice("cloudskit-".length)}` : flat!;
     packages.push({
       name,
       version: version!,
@@ -455,7 +455,7 @@ export async function buildCatalog(root: string): Promise<Catalog> {
   }
 
   return {
-    schema: "cloudstech.catalog/v2",
+    schema: "cloudskit.catalog/v2",
     blueprints: [...blueprints.values()].sort((a, b) => a.id.localeCompare(b.id)),
     capabilities,
     modules: [...modules.values()].sort((a, b) => a.id.localeCompare(b.id)),

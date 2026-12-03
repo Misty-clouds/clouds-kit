@@ -1,0 +1,1 @@
+{ "name": "tasks", "fields": "title:string,done:boolean,due:date?" }

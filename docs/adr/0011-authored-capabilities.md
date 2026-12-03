@@ -3,8 +3,8 @@
 Status: Accepted · 2026-11-19
 
 ## Context
-The toolkit's premise is reusable, *proven* functionality. Documents was extracted from LYMB and
-CHQ. No booking implementation exists in CHQ, LYMB or Suite. Haptics and notifications don't exist
+The toolkit's premise is reusable, *proven* functionality. Documents was extracted from two
+existing production applications. None of the applications reviewed had a booking implementation. Haptics and notifications don't exist
 either.
 
 ## Decision
@@ -15,7 +15,7 @@ only when:
   Flutter is supported)
 - every framework module passes `doctor --verify` in a freshly created app **and** in a reference
   consumer application
-  - For booking, the reference consumer is **Lamat**, created from the booking blueprint.
+  - For booking, the reference consumer is **Bookly**, a sample app created from the booking blueprint.
 - its domain rules (for booking: no double booking under concurrency, time zones, cancellation
   windows) have tests against real persistence, not only the memory adapter
 - its `provenance` names the reference consumer and the commit that proved it

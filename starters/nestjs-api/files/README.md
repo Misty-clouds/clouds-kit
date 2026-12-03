@@ -1,6 +1,6 @@
 # {{app.name}}
 
-NestJS API created from the Clouds Kit `{{starter.id}}` starter ({{starter.version}}).
+NestJS API created from the CloudsKit `{{starter.id}}` starter ({{starter.version}}).
 
 ```bash
 cp .env.example .env     # PORT (default {{profile.server.port}}), {{profile.server.corsOriginsEnv}}
@@ -10,4 +10,4 @@ npm start                # production: set real environment variables, .env is n
 ```
 
 Configuration is read once at startup by `src/config.ts`; invalid values stop the process with a
-clear message. Add capabilities with Clouds Kit (`clouds-kit kit list`). See `AGENTS.md`.
+clear message. Add capabilities with CloudsKit (`clouds-kit kit list`). See `AGENTS.md`.

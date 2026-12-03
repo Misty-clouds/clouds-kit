@@ -1,7 +1,7 @@
 {
-  "schema": "cloudstech.project/v1",
-  "$comment": "ILLUSTRATIVE — what `clouds-kit create booking lamat --backend nestjs --web nextjs --mobile flutter --ci github-actions-standard --infra clouds-compose` would record in lamat/.cloudstech/project.json. Team-owned.",
-  "name": "lamat",
+  "schema": "cloudskit.project/v1",
+  "$comment": "ILLUSTRATIVE — what `clouds-kit create booking bookly --backend nestjs --web nextjs --mobile flutter --ci github-actions-standard --infra compose-host` would record in bookly/.cloudskit/project.json. Team-owned.",
+  "name": "bookly",
   "blueprint": "booking@0.1.0",
   "apps": {
     "api": { "role": "backend", "path": "apps/api", "framework": "nestjs", "devPort": 3000 },
@@ -13,5 +13,5 @@
     { "from": "web", "to": "api", "contract": "booking/v1", "auth": "cookie" },
     { "from": "mobile", "to": "api", "contract": "booking/v1", "auth": "bearer" }
   ],
-  "presets": { "ci": "github-actions-standard@0.1.0", "infra": "clouds-compose@0.1.0" }
+  "presets": { "ci": "github-actions-standard@0.1.0", "infra": "compose-host@0.1.0" }
 }

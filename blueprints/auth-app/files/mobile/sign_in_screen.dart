@@ -1,8 +1,8 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
 // restyle it with your design system or replace it. It is never upgraded.
 import 'package:flutter/material.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_controller.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_controller.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_transport.dart';
 
 /// Sign in, or create an account, with email and password.
 ///

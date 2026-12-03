@@ -11,11 +11,11 @@ The toolkit engine lives in `packages/kit/src/`. When working on engine code, un
 
 ### schema.ts
 **v1 formats that work in production**
-- `cloudstech.capability/v1`
-- `cloudstech.module/v1`
-- `cloudstech.starter/v1`
-- `cloudstech.blueprint/v1` (since M3)
-- `cloudstech.skill/v1`
+- `cloudskit.capability/v1`
+- `cloudskit.module/v1`
+- `cloudskit.starter/v1`
+- `cloudskit.blueprint/v1` (since M3)
+- `cloudskit.skill/v1`
 - Project manifest and lock formats
 - Zod schemas for validation
 
@@ -100,7 +100,7 @@ Patch kinds added only when safe. Otherwise, prints manual steps.
 **Verification profiles**
 - Framework-specific verification commands
 - `doctor --verify` execution
-- Result recording in `.cloudstech/verification.json`
+- Result recording in `.cloudskit/verification.json`
 
 Profiles:
 - Node: `typecheck`, `test`, `build`
@@ -167,7 +167,7 @@ End-to-end proofs:
 - `scripts/pilot.sh` - Fresh app
 - `scripts/pilot-project.sh` - Multi-app
 - `scripts/pilot-blueprint.sh` - Blueprint create
-- `scripts/pilot-existing-chq.sh` - Existing app upgrade
+- `scripts/pilot-existing.sh` - Existing app upgrade
 
 ## TypeScript Requirements (T5)
 

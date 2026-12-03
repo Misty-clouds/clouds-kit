@@ -19,8 +19,8 @@ pnpm install && pnpm build                 # builds the CLI to packages/kit/dist
 node packages/kit/dist/clouds-kit.cjs …    # run the CLI (README aliases this as `clouds-kit`)
 
 pnpm typecheck && pnpm test                # every workspace package
-pnpm --filter @cloudstech/clouds-kit test  # engine only (tsx --test src/*.test.ts)
-pnpm --filter @cloudstech/documents-core test
+pnpm --filter @cloudskit/clouds-kit test  # engine only (tsx --test src/*.test.ts)
+pnpm --filter @cloudskit/documents-core test
 
 # single test file
 cd packages/kit && pnpm exec tsx --test src/install.test.ts
@@ -46,12 +46,12 @@ There is no linter. Tests use `node:test` with `node:assert` through `tsx`.
 4. **Install engine** (`install.ts`): `planInstall` → `describePlan` (`--dry-run`) → `applyInstall`.
    It renders templates (`template.ts`) from the app's profile, applies narrow idempotent patches and
    records everything in a journal so that `kit recover` can restore files.
-5. **Records in each app** (`project.ts`, all under `.cloudstech/`): `profile.json` (app
+5. **Records in each app** (`project.ts`, all under `.cloudskit/`): `profile.json` (app
    conventions, with tenancy set explicitly), `kit.lock.json` (what was written, with hashes and
    ownership `generated` / `scaffold` / `example`), `journal.json` plus `journal/<id>/` backups, and
    `verification.json` (from `doctor --verify`, profiles in `verify.ts`). `inspectProject` in
    `project.ts` detects the framework and package manager.
-6. **Project level** (`workspace.ts`): a root `.cloudstech/project.json` and `project.lock.json`
+6. **Project level** (`workspace.ts`): a root `.cloudskit/project.json` and `project.lock.json`
    list the apps. `--target` resolves to one app, and a capability resolves to that app's framework
    module. Changes to several apps commit under one root journal.
 7. **Blueprints**: `compose.ts` (`resolveComposition`) turns role flags into pinned starters and

@@ -12,7 +12,7 @@ inclusion: always
 
 ## Critical Don'ts
 
-❌ Import `@chq/*` or `@lymb/*` (T1)
+❌ Import a specific application's packages (T1)
 ❌ Hard-code tenancy, audit, design systems (T2)
 ❌ Import `schema-draft.ts` in production code
 ❌ Use unimplemented commands (ci, infra, app)
@@ -53,7 +53,7 @@ pnpm release:check
 pnpm release && scripts/pilot.sh "$(mktemp -d)"                    # module/starter/skill
 scripts/pilot-project.sh "$(mktemp -d)"                            # engine/workspace
 scripts/pilot-blueprint.sh "$(mktemp -d)"                          # blueprint
-scripts/pilot-existing-chq.sh                                      # existing app impact
+scripts/pilot-existing.sh <app> "$(mktemp -d)" <db-url>            # existing app impact
 ```
 
 ## Key File Locations

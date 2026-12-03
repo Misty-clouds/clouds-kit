@@ -44,14 +44,14 @@ scripts/pilot-blueprint.sh "$(mktemp -d)"
 ### Runtime Package with Persistence
 ```bash
 DOCUMENTS_TEST_DATABASE_URL=postgres://user:pass@localhost/disposable \
-  pnpm --filter @cloudstech/documents-core test
+  pnpm --filter @cloudskit/documents-core test
 # Use a disposable database!
 ```
 
 ### Module Used by Existing Apps
 ```bash
-scripts/pilot-existing-chq.sh
-# Requires CHQ worktree and disposable pgvector database
+DB_PACKAGE=<db package> scripts/pilot-existing.sh <app checkout> "$(mktemp -d)" <disposable database URL>
+# Requires an existing app checkout and a disposable Postgres database
 ```
 
 ### Flutter Module Changes
@@ -67,7 +67,7 @@ flutter test      # In a pilot app
 
 ### Draft Schema or Examples
 ```bash
-pnpm --filter @cloudstech/clouds-kit test
+pnpm --filter @cloudskit/clouds-kit test
 # Covers schema-draft.test.ts
 ```
 

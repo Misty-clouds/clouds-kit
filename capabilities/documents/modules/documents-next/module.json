@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "documents-next",
   "capability": "documents",
   "version": "0.2.0",
@@ -55,8 +55,8 @@
   ],
   "packages": [
     {
-      "name": "@cloudstech/documents-core",
-      "version": "0.1.0"
+      "name": "@cloudskit/documents-core",
+      "version": "0.2.0"
     }
   ],
   "contracts": [
@@ -116,7 +116,7 @@
   "provenance": {
     "sources": [
       {
-        "repository": "CHQ",
+        "repository": "a private production application",
         "commit": "70f3e50",
         "paths": [
           "packages/sdk/src/query-keys.ts",
@@ -126,7 +126,7 @@
         "notes": "Hierarchical query keys, keepPreviousData lists, optimistic mutation with rollback, RSC prefetch + hydration."
       },
       {
-        "repository": "lymb",
+        "repository": "a second production application",
         "commit": "37a9a08",
         "paths": [
           "packages/contracts/src/documents.ts",

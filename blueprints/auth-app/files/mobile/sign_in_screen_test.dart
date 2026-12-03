@@ -1,11 +1,11 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned.
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:{{profile.flutter.package}}/auth/sign_in_screen.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_controller.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_repository.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_transport.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/token_store.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_controller.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_repository.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/token_store.dart';
 
 /// Accepts one password; everything else is the API's 401.
 class _FakeAuthApi implements AuthTransport {

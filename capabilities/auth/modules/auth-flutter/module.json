@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "auth-flutter",
   "capability": "auth",
   "version": "0.1.0",
@@ -30,37 +30,37 @@
   "files": [
     {
       "source": "auth_models.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_models.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/auth/auth_models.dart",
       "ownership": "generated"
     },
     {
       "source": "auth_transport.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_transport.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/auth/auth_transport.dart",
       "ownership": "generated"
     },
     {
       "source": "auth_repository.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_repository.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/auth/auth_repository.dart",
       "ownership": "generated"
     },
     {
       "source": "token_store.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/token_store.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/auth/token_store.dart",
       "ownership": "generated"
     },
     {
       "source": "auth_controller.dart",
-      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_controller.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/auth/auth_controller.dart",
       "ownership": "generated"
     },
     {
       "source": "auth_contract_test.dart",
-      "target": "{{profile.paths.flutterTest}}/cloudstech/auth_contract_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudskit/auth_contract_test.dart",
       "ownership": "generated"
     },
     {
       "source": "auth_controller_test.dart",
-      "target": "{{profile.paths.flutterTest}}/cloudstech/auth_controller_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudskit/auth_controller_test.dart",
       "ownership": "generated"
     }
   ],

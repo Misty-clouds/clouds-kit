@@ -1,6 +1,6 @@
-# Clouds Kit — architecture
+# CloudsKit — architecture
 
-This is the authoritative description of what Clouds Kit is, what works today, and the direction
+This is the authoritative description of what CloudsKit is, what works today, and the direction
 it is being built in. Related documents:
 
 - [MANIFESTS.md](MANIFESTS.md) — file formats, current and proposed
@@ -17,13 +17,13 @@ it is being built in. Related documents:
 | **Proposed** | A designed interface with no implementation. It may change before it is built. |
 | **Future** | Intended direction. Not yet designed in detail. |
 
-Last reviewed November 19, 2026 against Clouds Kit `eb82e30` and CHQ `ad2eea2`.
+Last reviewed November 19, 2026 against CloudsKit `eb82e30`.
 
 ---
 
 ## 1. Purpose
 
-Clouds Kit is a reusable development toolkit for Cloudstech applications. It is built to do three
+CloudsKit is a reusable development toolkit for applications built by any team. It is built to do three
 things:
 
 1. **Create complete applications** — a backend, web and/or mobile app with shared contracts, working
@@ -37,7 +37,7 @@ Supported or planned frameworks: NestJS, Express, Next.js, React, Flutter, and R
 
 ### Principles (unchanged from the pilot)
 
-- **The toolkit never depends on an application** (CHQ, LYMB, or any client). Applications depend on
+- **The toolkit never depends on an application** (not the apps it was extracted from, nor any client). Applications depend on
   released toolkit artifacts.
 - **Applications keep their own rules** — tenancy, persistence, API client, audit, design. These come
   from the project profile or live in scaffold files the app owns.
@@ -57,10 +57,10 @@ Supported or planned frameworks: NestJS, Express, Next.js, React, Flutter, and R
 | **Capability** | Reusable functionality, its contract and fixtures, and optionally a framework-free runtime package. | `capabilities/<id>/` | catalog entry + `releases/packages/*.tgz` | **Works** (`documents`) |
 | **Framework integration** | The module that wires a capability into one framework. | `capabilities/<id>/modules/<module>/` | `releases/modules/<id>/<v>.json` | **Works** (NestJS, Next.js, Flutter) |
 | **Application blueprint** | A versioned composition of starters, capabilities, connections and optional example screens. | `blueprints/<id>/` *(future dir)* | `releases/blueprints/…` | **Draft** schema; [example](examples/booking.blueprint.json) |
-| **Project profile** | One app's selected framework, tenancy, persistence, paths, design guidance and conventions. | in the app: `.cloudstech/profile.json` | — | **Works** |
-| **Project manifest** *(new record, not an asset kind)* | A multi-app project's apps, roles, connections and selected presets. | in the project: `.cloudstech/project.json` | — | **Works** (`v1`, M1; [ADR-0002](adr/0002-project-records.md)) |
+| **Project profile** | One app's selected framework, tenancy, persistence, paths, design guidance and conventions. | in the app: `.cloudskit/profile.json` | — | **Works** |
+| **Project manifest** *(new record, not an asset kind)* | A multi-app project's apps, roles, connections and selected presets. | in the project: `.cloudskit/project.json` | — | **Works** (`v1`, M1; [ADR-0002](adr/0002-project-records.md)) |
 | **CI preset** | Versioned GitHub Actions configuration for the selected applications. | `presets/ci/<id>/` *(future dir)* | `releases/presets/ci/…` | **Draft** schema; [example](examples/github-actions-standard.ci-preset.json) |
-| **Infrastructure preset** | Versioned deployment configuration for the Clouds infrastructure tooling to execute. | `presets/infra/<id>/` *(future dir)* | `releases/presets/infra/…` | **Draft** schema; [example](examples/clouds-compose.infra-preset.json) |
+| **Infrastructure preset** | Versioned deployment configuration for a separate deployment tool to execute. | `presets/infra/<id>/` *(future dir)* | `releases/presets/infra/…` | **Draft** schema; [example](examples/compose-host.infra-preset.json) |
 | **Agent skill** | Instructions for choosing, assembling, extending and verifying these assets. | `skills/<name>/` | `releases/skills/<name>/<v>.json` | **Works** |
 
 How they relate:
@@ -72,9 +72,9 @@ blueprint ──pins──▶ starter@x.y.z           (one per selected app)
           ──owns──▶ connections, environment, example screens, cross-app verification
 
 module ──implements──▶ capability contract (e.g. documents/v1) ──fixtures──▶ TS + Dart tests
-       ──vendors────▶ capability runtime package (@cloudstech/<capability>-core)
+       ──vendors────▶ capability runtime package (@cloudskit/<capability>-core)
 
-project.json ──records intent──▶ project.lock.json ──points to──▶ apps/*/.cloudstech/kit.lock.json
+project.json ──records intent──▶ project.lock.json ──points to──▶ apps/*/.cloudskit/kit.lock.json
 ```
 
 Starters and modules stay independently useful. `create nestjs-api` and `kit add documents-nestjs`
@@ -89,12 +89,12 @@ and connects released assets, and adds composition files and optional example sc
 | Area | Today (source) | Supports the target? | Required extension |
 | --- | --- | --- | --- |
 | Framework ids | `frameworkIds` already lists all six frameworks. Detection covers `@nestjs/core`, `express`, `next`, `react`, `react-native`, and `flutter`. | Yes. | **Done (M1):** `primaryFramework` picks the most specific (Next.js over React, NestJS over Express, React Native over React). A `-react` module in a Next.js app still needs `--module`. |
-| Module manifest (`cloudstech.module/v1`) | Framework range, requires, options, files, patches, migrations, `contracts: string[]`. | Mostly. | `contracts` should say whether a module **provides** or **consumes** a contract (module/v2), so cross-app compatibility can be checked. New patch kinds for other frameworks: Express router registration, Next.js provider wiring, Flutter `main.dart` provider scope. |
+| Module manifest (`cloudskit.module/v1`) | Framework range, requires, options, files, patches, migrations, `contracts: string[]`. | Mostly. | `contracts` should say whether a module **provides** or **consumes** a contract (module/v2), so cross-app compatibility can be checked. New patch kinds for other frameworks: Express router registration, Next.js provider wiring, Flutter `main.dart` provider scope. |
 | Starter manifest | One framework, profile defaults, verification. | Yes, per app. | **Done (M2):** starters render with the final profile, so `server.port`, `server.corsOriginsEnv`, `web.apiBaseEnv` and `flutter.apiBaseDefine` set at `create` reach the code. `nestjs-api` 0.2.0 adds typed env config and CORS. |
-| Catalog (`cloudstech.catalog/v2`) | Capabilities, modules, starters, skills, packages, blueprints. | Presets still missing. | **Done (M3):** catalog/v2 adds `blueprints` (v1 is still read). Ids are unique across starters, modules and blueprints, because `create` takes either. `ciPresets` and `infraPresets` come with M6/M7. |
+| Catalog (`cloudskit.catalog/v2`) | Capabilities, modules, starters, skills, packages, blueprints. | Presets still missing. | **Done (M3):** catalog/v2 adds `blueprints` (v1 is still read). Ids are unique across starters, modules and blueprints, because `create` takes either. `ciPresets` and `infraPresets` come with M6/M7. |
 | Release | Scans `capabilities/`, `starters/`, `blueprints/`, `skills/`. | Presets still missing. | **Done (M3):** blueprints are released only when they and every choice are `pilot`/`stable`, and every pin exists at exactly that version with the right framework and capability ([ADR-0013](adr/0013-blueprint-engine.md)). `presets/` comes with M6/M7. |
-| Profile (`cloudstech.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | **Done (M2):** `server.port`, `server.corsOriginsEnv` and `flutter.apiBaseDefine` (optional; older profiles stay valid). |
-| Lock (`cloudstech.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). **Done (M3):** `example` files are recorded in the project lock, not the app lock ([ADR-0005](adr/0005-ownership-extensions.md), [ADR-0013](adr/0013-blueprint-engine.md)). |
+| Profile (`cloudskit.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | **Done (M2):** `server.port`, `server.corsOriginsEnv` and `flutter.apiBaseDefine` (optional; older profiles stay valid). |
+| Lock (`cloudskit.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). **Done (M3):** `example` files are recorded in the project lock, not the app lock ([ADR-0005](adr/0005-ownership-extensions.md), [ADR-0013](adr/0013-blueprint-engine.md)). |
 | Journal | Per root. Records original bytes before the first write. Supports rollback and `kit recover`. | Yes. All app paths are inside the project root. | **Done (M1):** changes to apps listed in `project.json` run under **one** journal at the project root, and every command checks both levels ([ADR-0006](adr/0006-multi-app-transactions.md), [ADR-0012](adr/0012-project-aware-app-commands.md)). **Done (M3):** blueprint creation copies a staged build under the same root journal, which now also records and removes the directories it creates. |
 | CLI | `create <starter\|blueprint>`; `kit add <module\|capability> --target <app>`; `project init\|show\|sync\|install`; `dev`; `--cwd`; `skills install --dir`. | Yes for blueprints. `app add`, `ci`, `infra` not yet. | **Done (M1):** `--target`, capability resolution, `skills install --dir`. **Done (M3):** blueprint `create`, prompts, `dev`, `project install`. |
 | Verification | `node-typescript`, `flutter`; at a project root, `contract-compatibility`. | Per app, plus contracts. | **Done (M3):** `contract-compatibility` in root `doctor --verify`. `integration-smoke` and a `react-native` profile remain. |
@@ -126,24 +126,24 @@ clouds-kit project init [--name n] [--app name=path]… | show | sync | install 
 clouds-kit doctor [--verify]                                         # at a project root: every app + project records
 clouds-kit release [--check]
 # Global: --cwd <dir>, --catalog <dir | git+url#ref>
-# --target <app>: a name from .cloudstech/project.json, or an app directory
+# --target <app>: a name from .cloudskit/project.json, or an app directory
 ```
 
-Through CHQ, `clouds create|kit|skills|profile|project|doctor|dev` forwards to `clouds-kit`, while
-`clouds deploy|status|logs|stop` stay CHQ's own deploy commands (D2).
+Other tools may wrap the CLI: a wrapper forwards `create|kit|skills|profile|project|doctor|dev` to
+`clouds-kit` and keeps its own deploy commands (D2).
 
 ### Designed ([ADR-0004](adr/0004-command-design.md)) — blueprint `create`, prompts and `dev` work since M3; the rest is proposed
 
 ```bash
 # Blueprints — same verb as starters; ids share one namespace.
-clouds-kit create booking lamat                                  # TTY: prompts per app, defaults preselected
-clouds-kit create booking lamat --yes                            # accept blueprint defaults, no prompts
-clouds-kit create booking lamat --backend nestjs --web nextjs --mobile flutter
-clouds-kit create booking lamat --backend nestjs --web none --mobile flutter
-clouds-kit create booking lamat --backend express --web react --mobile react-native
-clouds-kit create booking lamat … --with notifications --without haptics --ci github-actions-standard --infra clouds-compose
-clouds-kit create booking lamat … --dry-run                      # full multi-app plan, writes nothing
-clouds-kit create booking lamat … --dev                          # start dev processes after a successful create
+clouds-kit create booking bookly                                  # TTY: prompts per app, defaults preselected
+clouds-kit create booking bookly --yes                            # accept blueprint defaults, no prompts
+clouds-kit create booking bookly --backend nestjs --web nextjs --mobile flutter
+clouds-kit create booking bookly --backend nestjs --web none --mobile flutter
+clouds-kit create booking bookly --backend express --web react --mobile react-native
+clouds-kit create booking bookly … --with notifications --without haptics --ci github-actions-standard --infra compose-host
+clouds-kit create booking bookly … --dry-run                      # full multi-app plan, writes nothing
+clouds-kit create booking bookly … --dev                          # start dev processes after a successful create
 
 # Features into existing apps — the mechanism works since M1 (documents); these capabilities do not exist yet.
 clouds-kit kit add haptics --target apps/mobile
@@ -152,14 +152,14 @@ clouds-kit kit add booking --target api
 # Project-level
 clouds-kit app add web --framework nextjs                        # add an app the blueprint allows
 clouds-kit ci add github-actions-standard [--dry-run]
-clouds-kit infra add clouds-compose [--dry-run]
+clouds-kit infra add compose-host [--dry-run]
 clouds-kit dev [--only api,web]                                  # run each app's own dev command, with env wired
 ```
 
 Rules the proposal fixes:
 
 - **Prompts are a convenience, never a requirement.** Prompts appear only on an interactive
-  terminal. Without a TTY (CI, CHQ, coding agents), a missing choice is an error that lists the flags,
+  terminal. Without a TTY (CI, orchestrators, coding agents), a missing choice is an error that lists the flags,
   unless `--yes` accepts the blueprint defaults. Agents must always pass explicit flags.
 - `--backend/--web/--mobile` select the blueprint's app for that **role**. In `v1alpha1` a blueprint
   has at most one app per role. `none` omits an optional app.
@@ -207,15 +207,15 @@ Rules the proposal fixes:
 Directories exist only for selected apps and presets:
 
 ```text
-lamat/
+bookly/
   apps/
-    api/            NestJS or Express    (.cloudstech/profile.json + kit.lock.json)
+    api/            NestJS or Express    (.cloudskit/profile.json + kit.lock.json)
     web/            Next.js or React     (only if --web ≠ none)
     mobile/         Flutter or React Native (only if --mobile ≠ none)
   contracts/        contracts.json: contract ids, provider and consumers, pinned implementations
-  .cloudstech/      project.json (team) + project.lock.json (toolkit)
+  .cloudskit/      project.json (team) + project.lock.json (toolkit)
   .github/workflows/  only with --ci
-  infra/ + clouds.yaml  only with --infra
+  infra/ + deploy.yaml  only with --infra
   package.json, pnpm-workspace.yaml   workspace for the TypeScript apps — deferred (M3 installs each app on its own)
   README.md         how to configure, run, test, and add apps or capabilities (scaffold)
 ```
@@ -237,7 +237,7 @@ that call `flutter` directly. React Native apps are workspace members.
   development (enforced by the draft schema). The developer supplies them through `.env` (gitignored)
   locally, and through the infrastructure tooling's server env file or GitHub secrets elsewhere.
 - **Authentication integration.** Each connection declares an auth style. Browser clients use
-  `cookie`, native clients use `bearer`, matching CHQ's proven model. The `auth` capability supplies
+  `cookie`, native clients use `bearer`, matching the model proven in existing production apps. The `auth` capability supplies
   both sides. Until it exists, modules use their scaffold scope file (as documents does today), and
   the app wires identity.
 - **Shared contract versions.** A contract's shapes ship once, in the capability's runtime package
@@ -259,7 +259,7 @@ that call `flutter` directly. React Native apps are workspace members.
   2. A foreign file at a target path is a blocker (works today).
   3. *(Proposed)* A module may declare `detect` markers (an import, a route prefix, a table) that
      mean "this app already implements the capability its own way". A match is a blocker that names
-     the marker. This is what refused documents in CHQ's API during the pilot, generalized.
+     the marker. This is what refused documents in an existing app's API during the pilot, generalized.
 
 ---
 
@@ -280,7 +280,7 @@ Root-level files are recorded in `project.lock.json` and follow the same rules:
 - **Workflows** are whole `generated` files named `.github/workflows/clouds-*.yml`. The toolkit never
   edits a workflow it did not create. Team changes go in options, or in team-owned workflows beside
   them. An edited generated workflow gets a `.kit-new` on upgrade, like any other file.
-- **Infrastructure files.** `clouds.yaml`, the Compose file and `server.env.example` are `generated`.
+- **Infrastructure files.** `deploy.yaml`, the Compose file and `server.env.example` are `generated`.
   Dockerfiles are `scaffold`, because teams tune them.
 
 ---
@@ -289,12 +289,12 @@ Root-level files are recorded in `project.lock.json` and follow the same rules:
 
 | File | Scope | Owner | Holds | Status |
 | --- | --- | --- | --- | --- |
-| `<app>/.cloudstech/profile.json` | app | team | Tenancy, persistence, paths, transports, design, instructions, verification overrides. | **Works** |
-| `<app>/.cloudstech/kit.lock.json` | app | toolkit | Starter, module versions and artifact checksums, vendored package checksums, options, every file's hash and ownership, migrations, patches, conflicts, skills. | **Works** |
-| `<app>/.cloudstech/verification.json` | app | toolkit | Last `doctor --verify`: commands, exit codes, output tails. | **Works** |
-| `.cloudstech/project.json` | project | team | Name, blueprint ref, apps (role, path, framework, dev port), capabilities, connections, selected presets. | **Works** (`v1`, M1; blueprint and presets stay `null` until M3/M6/M7) |
-| `.cloudstech/project.lock.json` | project | toolkit | Toolkit version; catalog source, ref and checksum; blueprint, starter and preset versions with artifact checksums; contract map; root-level file records; pending post-commit steps. | **Works** (`v1`, M1: apps, starters and contract map; the rest arrives with M3/M6/M7) |
-| `.cloudstech/journal.json` (+ `journal/`) | app or project | toolkit | Exists only during an operation, or after one was killed. | **Works** (app, and project root since M1) |
+| `<app>/.cloudskit/profile.json` | app | team | Tenancy, persistence, paths, transports, design, instructions, verification overrides. | **Works** |
+| `<app>/.cloudskit/kit.lock.json` | app | toolkit | Starter, module versions and artifact checksums, vendored package checksums, options, every file's hash and ownership, migrations, patches, conflicts, skills. | **Works** |
+| `<app>/.cloudskit/verification.json` | app | toolkit | Last `doctor --verify`: commands, exit codes, output tails. | **Works** |
+| `.cloudskit/project.json` | project | team | Name, blueprint ref, apps (role, path, framework, dev port), capabilities, connections, selected presets. | **Works** (`v1`, M1; blueprint and presets stay `null` until M3/M6/M7) |
+| `.cloudskit/project.lock.json` | project | toolkit | Toolkit version; catalog source, ref and checksum; blueprint, starter and preset versions with artifact checksums; contract map; root-level file records; pending post-commit steps. | **Works** (`v1`, M1: apps, starters and contract map; the rest arrives with M3/M6/M7) |
+| `.cloudskit/journal.json` (+ `journal/`) | app or project | toolkit | Exists only during an operation, or after one was killed. | **Works** (app, and project root since M1) |
 
 Module versions are recorded **once**, in the app lock. The project lock points to each app lock
 instead of copying it. A change to an app listed in `project.json`, whether reached with `--target` or
@@ -309,7 +309,7 @@ stale project lock. `project sync` rewrites it.
 
 | Guarantee | How | Status |
 | --- | --- | --- |
-| **Preview** | `--dry-run` prints the full plan, including blockers, and writes nothing. `--json` gives the same plan to tools and CHQ. | **Works** for `kit add/upgrade`; **Proposed** for `create <blueprint>`, `ci add`, `infra add` |
+| **Preview** | `--dry-run` prints the full plan, including blockers, and writes nothing. `--json` gives the same plan to tools and orchestrators. | **Works** for `kit add/upgrade`; **Proposed** for `create <blueprint>`, `ci add`, `infra add` |
 | **Repeat execution** | Re-running an applied plan is a no-op. A deleted generated file is restored. Edits are kept. | **Works** |
 | **Edited-file detection** | The lock stores each rendered file's hash. `doctor` flags edited generated files, missing files, vendored checksum drift and unresolved `.kit-new` files. | **Works** |
 | **Interrupted operations** | The journal saves original bytes before the first write. A failure rolls back automatically. A killed process leaves the journal, every later command refuses to run, and `kit recover` restores. | **Works** (per app) |
@@ -384,84 +384,88 @@ possible duplicate checks. Upgrades follow §9 (`.kit-new` for edited files).
 - granting registry access
 
 The preset lists these steps under `activation`, and the CLI prints them. The toolkit never calls the
-GitHub API, and deploy workflows are manual (`workflow_dispatch`) and environment-gated. This matches
-CHQ's human-gating rules for production deploys and credential changes.
+GitHub API, and deploy workflows are manual (`workflow_dispatch`) and environment-gated. This keeps production
+deploys and credential changes behind a human.
 
 ---
 
 ## 11. Infrastructure presets (proposed)
 
-### The existing Clouds infrastructure tooling (inspected in CHQ)
+### The deployment tooling a preset targets
 
-| Piece | Where (CHQ) | What it does |
-| --- | --- | --- |
-| `clouds` CLI | `tools/clouds-cli` | `deploy [--only]`, `status`, `logs`, `stop`. Validates `clouds.yaml` (`project`, optional `watch.branch`, `compose.file`, `env.file` → `/etc/chq-apps/<file>.env`, `services{hostname, health}`). Requires every routed service to join the external `chq-apps` network and publish **no** ports. Waits for the Docker healthcheck. Upserts the Caddy route `clouds_<project>_<service>`. Reports the deployment to CHQ through `@chq/sdk`. |
-| `chq-agent` | `apps/chq-agent` | Typed deploy, rollback and redeploy executor plus metrics on each managed server. Runs as `deploy`. |
-| Bootstrap | `infra/bootstrap/install.sh` | Hardens the host, installs Docker, Caddy and the agent, and registers with a single-use install token. |
-| Mobile releases | `chq-mobile` | Builds and uploads store drafts. Never submits them for review. |
+The example preset targets a separate, Compose-based deployment tool (`deploy-cli` in the
+illustrative example), inspected during the pilot. It consists of:
+
+| Piece | What it does |
+| --- | --- |
+| Deploy CLI | `deploy [--only]`, `status`, `logs`, `stop`. Validates `deploy.yaml` (`project`, optional `watch.branch`, `compose.file`, `env.file` → `/etc/apps/<file>.env`, `services{hostname, health}`). Requires every routed service to join the external `apps-edge` network and publish **no** ports. Waits for the Docker healthcheck. Upserts a reverse-proxy (Caddy) route per service. Reports the deployment to the operator's control plane. |
+| Server agent | Typed deploy, rollback and redeploy executor plus metrics on each managed server. Runs as `deploy`. |
+| Bootstrap | Hardens the host, installs Docker, Caddy and the agent, and registers with a single-use install token. |
+| Mobile releases | Builds and uploads store drafts. Never submits them for review. |
 
 ### Boundary ([ADR-0008](adr/0008-infrastructure-boundary.md))
 
-**Clouds Kit generates deployment configuration from a versioned preset. The Clouds infrastructure
-tooling provisions and deploys.** The toolkit contains no deploy, SSH, provisioning, or server-agent
-code. The current behavior of `clouds deploy|status|logs|stop` is preserved, and a preset targets
-`clouds`' existing input contract. If a preset needs something `clouds` doesn't do, that is listed
-under `executor.missingFeatures` and becomes CHQ work. The toolkit never works around it.
+**CloudsKit generates deployment configuration from a versioned preset. A separate deployment
+tool provisions and deploys.** The toolkit contains no deploy, SSH, provisioning, or server-agent
+code. The deployment tool's `deploy|status|logs|stop` behavior is never changed, and a preset targets
+its existing input contract. If a preset needs something the tool doesn't do, that is listed
+under `executor.missingFeatures` and becomes work in the deployment tool. The toolkit never works around it.
 
 An infrastructure preset must provide:
 
 | Field | Purpose |
 | --- | --- |
-| `executor` | The tool (`clouds`), the input contract, the commands, and any `missingFeatures`. |
+| `executor` | The tool (`deploy-cli` in the example), the input contract, the commands, and any `missingFeatures`. |
 | `arrangement` | A named deployment arrangement (`single-host-shared-edge`). New arrangements, such as a separate database host or managed Postgres, are new presets. |
 | `supports` | Role × framework → `container` (deployed), `store` (mobile: built by a release pipeline, never deployed here), or `unsupported`. |
-| `files` | `clouds.yaml`, the Compose file, per-app Dockerfiles (`scaffold`), `server.env.example`, README. |
+| `files` | `deploy.yaml`, the Compose file, per-app Dockerfiles (`scaffold`), `server.env.example`, README. |
 | `environment` | The server env file location and the variables per role, with secret flags. |
-| `health` | Health path, interval and retries per role. These become Compose healthchecks, which `clouds` waits on. |
-| `migrations` | Strategy: `predeploy-job`, `app-start`, `manual`, or `none`. `clouds deploy` has no pre-deploy step today, so the example uses `app-start` and lists `predeploy-job` as a missing executor feature. |
+| `health` | Health path, interval and retries per role. These become Compose healthchecks, which the deployment tool waits on. |
+| `migrations` | Strategy: `predeploy-job`, `app-start`, `manual`, or `none`. The deployment tool has no pre-deploy step today, so the example uses `app-start` and lists `predeploy-job` as a missing executor feature. |
 | `storage` | Named volumes, their mount and whether they need backup. |
-| `network` | The external network, and `publishPorts: false` (schema-enforced, matching `clouds`). |
-| `verify` | Local (`docker compose config` plus `clouds` rules), CI (image builds), and server (`clouds deploy` healthy) steps. |
+| `network` | The external network, and `publishPorts: false` (schema-enforced, matching the deployment tool). |
+| `verify` | Local (`docker compose config` plus the deployment tool's rules), CI (image builds), and server (deploy reports healthy) steps. |
 | `activation` | Human steps: server bootstrap, DNS, writing the server env file, first deploy. |
 
 **Client independence.** A client app's runtime configuration, credentials and data stay in its own
 Compose project, its own env file on its server, and its own volumes and buckets. Nothing generated
-references CHQ's database, API or credentials. `clouds deploy` reports deployment *metadata* to CHQ,
-which is the operator's control plane. A team without CHQ can still run the generated Compose file
-with `docker compose`, but `clouds deploy` itself currently expects CHQ (`CHQ_API_URL`).
+references the deployment tool's own database, API or credentials. The deploy CLI reports deployment
+*metadata* to its operator's control plane. A team without that control plane can still run the
+generated Compose file with `docker compose`.
 
-**Selection is explicit** (`--infra <preset>`). No default. As the infrastructure tooling evolves, new
+**Selection is explicit** (`--infra <preset>`). No default. As the deployment tooling evolves, new
 arrangements arrive as new presets or preset majors, and existing projects keep their recorded
 version.
 
 ---
 
-## 12. CHQ integration and storage domains
+## 12. Orchestrator integration and storage domains
 
-CHQ can coordinate toolkit work, show results and keep execution history. Clouds Kit must work the
-same way directly on a developer's computer. CHQ never becomes a dependency of a generated app.
+An external agent orchestrator can coordinate toolkit work, show results and keep execution history.
+CloudsKit must work the same way directly on a developer's computer. An orchestrator never becomes a
+dependency of a generated app.
 
-**Works today** (CHQ, uncommitted pilot work recorded in [VERIFICATION.md](VERIFICATION.md)):
+**Proven in a pilot** (uncommitted work in a private orchestrator, recorded in
+[VERIFICATION.md](VERIFICATION.md)):
 
-- `clouds create|kit|skills|profile|doctor` forward to `clouds-kit` (`tools/clouds-cli/src/kit.ts`).
-- Delegations accept a `target` app. Its `.cloudstech/profile.json` chooses the design skill and the
+- A wrapper CLI forwards `create|kit|skills|profile|doctor` to `clouds-kit`.
+- Delegations accept a `target` app. Its `.cloudskit/profile.json` chooses the design skill and the
   verification profile (`pnpm-workspace-package` or `flutter-app`).
 - Every delegation writes `changes.patch` and `manifest.json` (base commit, skill hashes, toolkit
-  asset versions, verification) to `CHQ_DELEGATION_ARTIFACT_DIR`
-  (`apps/orchestrator/src/execution/artifacts.ts`) before its worktree is removed.
-  - The default directory is `/tmp/chq-delegation-artifacts`, which is **not durable**.
+  asset versions, verification) to a delegation artifact directory before its worktree is removed.
+  - The default directory is under `/tmp`, which is **not durable**.
 
-**CHQ integration requirement — durable coding artifacts** (a separate CHQ task; see
+**Orchestrator integration requirement — durable coding artifacts** (work in the orchestrator; see
 [ROADMAP.md](ROADMAP.md) C1 and [ADR-0009](adr/0009-storage-domains.md)):
 
-1. Write `changes.patch` and `manifest.json` to a **persistent local volume** mounted at
-   `CHQ_DELEGATION_ARTIFACT_DIR`.
-2. Compute SHA-256 for both files and upload them to a **private** R2 bucket used only for CHQ coding
-   artifacts. Use a key such as `delegations/<run-id>/<delegation-id>/{changes.patch,manifest.json}`
+1. Write `changes.patch` and `manifest.json` to a **persistent local volume** mounted at the
+   delegation artifact directory.
+2. Compute SHA-256 for both files and upload them to a **private** bucket used only for orchestrator
+   coding artifacts. Use a key such as `delegations/<run-id>/<delegation-id>/{changes.patch,manifest.json}`
    and least-privilege, write-only credentials.
 3. **Verify** the upload: read back the size and checksum.
 4. Record each file's local path, remote key, checksum and verification time on the delegation
-   record. The orchestrator owns the `agent` schema, so this is an orchestrator migration.
+   record. That is a migration in the orchestrator.
 5. On upload failure, **keep the local files** and mark the delegation `upload_pending`. A retry
    re-uploads from the local files. Local files are deleted only after a verified upload, and under a
    stated retention policy.
@@ -471,21 +475,21 @@ same way directly on a developer's computer. CHQ never becomes a dependency of a
 | Domain | Owner | Where | Credentials |
 | --- | --- | --- | --- |
 | Application uploads (e.g. the documents capability) | each client app | the app's own S3/R2 bucket | the app's runtime env |
-| Toolkit release distribution | Clouds Kit | git: `releases/` + tags on the toolkit remote (no remote yet). A binary artifact store only if ever justified (D3). | toolkit maintainers |
-| CHQ coding artifacts (patches + manifests) | CHQ orchestrator | persistent volume, then a private R2 bucket | orchestrator, write-only |
+| Toolkit release distribution | CloudsKit | git: `releases/` + tags on the toolkit remote (no remote yet). A binary artifact store only if ever justified (D3). | toolkit maintainers |
+| Orchestrator coding artifacts (patches + manifests) | the orchestrator | persistent volume, then a private bucket | orchestrator, write-only |
 
-CHQ's existing public `chq-artifacts` bucket, which holds agent and installer binaries, is CHQ
-infrastructure distribution. It is not any of these three.
+Any public bucket an orchestrator uses to distribute its own agent and installer binaries is its
+own infrastructure distribution. It is not any of these three.
 
 ---
 
 ## 13. Pilot decisions (D1–D8, still in force)
 
-- **D1 — Separate repository, sibling to CHQ.** `../clouds-kit`, versioned independently. CHQ has no
-  build-time dependency on it; the boundary is a process boundary (`clouds` → `clouds-kit`).
+- **D1 — Separate repository.** `clouds-kit`, versioned independently. Tools that use it have no
+  build-time dependency on it; the boundary is a process boundary (wrapper → `clouds-kit`).
 - **D2 — Two binaries, one command tree.** `clouds-kit` owns
   `create | kit | skills | profile | doctor | release` (and the proposed `project | app | ci | infra | dev`).
-  CHQ's existing `clouds` keeps `deploy | status | logs | stop` byte-for-byte and forwards the rest.
+  A wrapper CLI with its own deploy commands keeps them byte-for-byte and forwards the rest.
 - **D3 — Git-backed catalog and immutable artifacts, no registry service.** `releases/` holds versioned
   JSON artifacts and npm tarballs, each checksummed in `catalog/catalog.json` and `releases/SHA256SUMS`.
   A team pins a catalog with `git+https://…#<tag>`.
@@ -502,12 +506,12 @@ New decisions are in [adr/](adr/README.md) (ADR-0001 onward).
 
 | Brief said | Source shows | Consequence |
 | --- | --- | --- |
-| `tools/clouds-cli` supports deploy/status/logs/stop | Confirmed. It depends on `@chq/sdk` and reports to CHQ. | It cannot be the client-facing toolkit CLI, so CHQ forwards toolkit commands instead. |
-| Executor auto-loads CHQ's design skill | Confirmed | Now selected from the target's profile. |
+| The deployment CLI supports deploy/status/logs/stop | Confirmed. It depends on its operator's API client and reports to that control plane. | It cannot be the client-facing toolkit CLI, so it forwards toolkit commands instead. |
+| The orchestrator's executor auto-loads one fixed design skill | Confirmed | Now selected from the target's profile. |
 | Executor keeps no artifact | Confirmed | Verification profiles and patch/manifest artifacts added. |
-| Documents exist in CHQ and LYMB | Different protocols. LYMB's two-phase protocol is stronger. | The pilot uses LYMB's protocol with CHQ's filename handling. |
+| Documents exist in two existing production apps | Different protocols. The second app's two-phase protocol is stronger. | The pilot uses the two-phase protocol with the first app's filename handling. |
 | Flutter documents exist | They do not. | The Dart client is written to the contract and proven with fixtures. |
-| Booking exists somewhere (this task) | **No booking code in CHQ, LYMB or Suite.** | Booking will be the first capability written in the toolkit rather than extracted. It needs a reference consumer (Lamat) and stronger verification ([ROADMAP](ROADMAP.md) M5). |
+| Booking exists somewhere (this task) | **No booking code in any of the applications reviewed.** | Booking will be the first capability written in the toolkit rather than extracted. It needs a reference consumer (Bookly, a sample app) and stronger verification ([ROADMAP](ROADMAP.md) M5). |
 | Inferring tenancy | Unsafe | `profile init` refuses to guess. |
 
 ## 15. Installation semantics (works)
@@ -551,12 +555,12 @@ A foreign file at a target path blocks a fresh install. Supported versions and m
   (blueprint `create` prompts on a TTY since M3). Until
   modules declare provides/consumes (ADR-0010), the contract map treats the first backend app as the
   provider. `project init` looks at most three directories deep.
-- `node-typescript` verification runs the app's `lint` script if present. CHQ's API lint uses `--fix`,
+- `node-typescript` verification runs the app's `lint` script if present. Some apps' lint scripts use `--fix`,
   so use `verification.commands` to avoid mutating checks.
-- In CHQ's executor, verification profiles run only inside CHQ's own worktree. Delegating to a
+- In the piloted orchestrator, verification profiles run only inside its own worktree. Delegating to a
   separate client repository needs a repository-selection design. Durable artifact storage is the C1
   requirement above.
-- **Naming.** The project is **Clouds Kit** (repository and binary `clouds-kit`). The `@cloudstech/*`
-  npm scope and the `.cloudstech/` folder stay, because they are the company namespace. Released module
-  versions still have "Cloudstech toolkit" in generated-file headers, because they are immutable. Each
+- **Naming.** The project is **CloudsKit** (repository and binary `clouds-kit`). The `@cloudskit/*`
+  npm scope and the `.cloudskit/` folder stay, because they are the project's namespace. Released module
+  versions still have "CloudsKit toolkit" in generated-file headers, because they are immutable. Each
   module's next version carries the new name.

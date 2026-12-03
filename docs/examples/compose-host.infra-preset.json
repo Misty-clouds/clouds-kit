@@ -1,14 +1,14 @@
 {
-  "schema": "cloudstech.infra-preset/v1alpha1",
-  "$comment": "ILLUSTRATIVE — not released, not installable. Targets the existing CHQ `clouds` deploy contract (CHQ tools/clouds-cli). Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
-  "id": "clouds-compose",
+  "schema": "cloudskit.infra-preset/v1alpha1",
+  "$comment": "ILLUSTRATIVE — not released, not installable. Targets the input contract of a separate Compose-based deployment tool (`deploy-cli`). Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
+  "id": "compose-host",
   "version": "0.1.0",
   "status": "illustrative",
-  "summary": "One Compose project per application on a Clouds-managed host behind the shared Caddy edge; deployed with `clouds deploy`.",
+  "summary": "One Compose project per application on a managed host behind a shared Caddy edge; deployed with `deploy-cli deploy`.",
   "executor": {
-    "tool": "clouds",
-    "contract": "clouds.yaml as validated by CHQ tools/clouds-cli/src/manifest.ts, plus a Compose file whose services join the external chq-apps network, publish no ports and define a healthcheck",
-    "commands": ["clouds deploy [--only <service>]", "clouds status", "clouds logs <service>", "clouds stop"],
+    "tool": "deploy-cli",
+    "contract": "deploy.yaml as validated by the deployment tool, plus a Compose file whose services join the external apps-edge network, publish no ports and define a healthcheck",
+    "commands": ["deploy-cli deploy [--only <service>]", "deploy-cli status", "deploy-cli logs <service>", "deploy-cli stop"],
     "missingFeatures": ["predeploy-job: run a one-shot migration service and stop on failure before a new version receives traffic"]
   },
   "arrangement": "single-host-shared-edge",
@@ -21,14 +21,14 @@
     { "role": "mobile", "framework": "react-native", "runtime": "store" }
   ],
   "files": [
-    { "source": "clouds.yaml", "target": "clouds.yaml", "ownership": "generated" },
+    { "source": "deploy.yaml", "target": "deploy.yaml", "ownership": "generated" },
     { "source": "docker-compose.yml", "target": "infra/docker-compose.yml", "ownership": "generated" },
     { "source": "Dockerfile.node", "target": "infra/docker/Dockerfile.{{app.name}}", "ownership": "scaffold", "perApp": true, "when": "app.runtime=container" },
     { "source": "server.env.example", "target": "infra/server.env.example", "ownership": "generated" },
     { "source": "README.md", "target": "infra/README.md", "ownership": "generated" }
   ],
   "environment": {
-    "serverEnvFile": "/etc/chq-apps/{{project.name}}.env",
+    "serverEnvFile": "/etc/apps/{{project.name}}.env",
     "variables": [
       { "role": "backend", "name": "DATABASE_URL", "required": true, "secret": true, "description": "Points at the project's own Postgres service." },
       { "role": "*", "name": "POSTGRES_PASSWORD", "required": true, "secret": true, "description": "Password for the project's Postgres service." },
@@ -41,21 +41,21 @@
   ],
   "migrations": {
     "strategy": "app-start",
-    "description": "Until `clouds deploy` supports a pre-deploy job, the backend applies pending migrations before it reports healthy, so a failed migration fails the health check and the route is not switched."
+    "description": "Until `deploy-cli deploy` supports a pre-deploy job, the backend applies pending migrations before it reports healthy, so a failed migration fails the health check and the route is not switched."
   },
   "storage": [
     { "name": "postgres-data", "role": "backend", "mount": "/var/lib/postgresql/data", "backup": true, "description": "The application's own database volume, in its own Compose project." }
   ],
-  "network": { "external": "chq-apps", "publishPorts": false },
+  "network": { "external": "apps-edge", "publishPorts": false },
   "verify": [
-    { "step": "`docker compose config` succeeds; every routed service joins chq-apps, publishes no ports and has a healthcheck", "runsWhere": "local" },
+    { "step": "`docker compose config` succeeds; every routed service joins apps-edge, publishes no ports and has a healthcheck", "runsWhere": "local" },
     { "step": "Each container image builds (CI preset job container-build)", "runsWhere": "ci" },
-    { "step": "`clouds deploy` reports every service healthy and `clouds status` lists it", "runsWhere": "server" }
+    { "step": "`deploy-cli deploy` reports every service healthy and `deploy-cli status` lists it", "runsWhere": "server" }
   ],
   "activation": [
-    "Bootstrap or choose a Clouds-managed server (single-use install token from CHQ).",
+    "Bootstrap or choose a managed server with the deployment tool's installer (single-use install token).",
     "Point DNS for each service hostname at the server.",
-    "Write /etc/chq-apps/<project>.env on the server from infra/server.env.example.",
-    "Clone the repository under /home/deploy/<project> and run `clouds deploy` the first time."
+    "Write /etc/apps/<project>.env on the server from infra/server.env.example.",
+    "Clone the repository under /home/deploy/<project> and run `deploy-cli deploy` the first time."
   ]
 }
