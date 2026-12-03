@@ -33,6 +33,23 @@
           "version": "0.1.0"
         }
       ]
+    },
+    {
+      "apps": [
+        "api",
+        "mobile",
+        "web"
+      ],
+      "id": "fullstack",
+      "status": "pilot",
+      "summary": "NestJS API with accounts, signed-in Next.js web app, Postgres via Docker Compose, Kiro steering and hooks.",
+      "versions": [
+        {
+          "artifact": "releases/blueprints/fullstack/0.1.0.json",
+          "sha256": "479d37d5a39c00a1aea4741bdc245abc03c539cbf48311f08b9d067d07130cce",
+          "version": "0.1.0"
+        }
+      ]
     }
   ],
   "capabilities": [

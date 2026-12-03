@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run the API tests after API changes",
+      "description": "Created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). After the agent edits TypeScript under {{apps.api.path}}/src, it runs the API tests and fixes what it broke.",
+      "trigger": "PostFileSave",
+      "matcher": "{{apps.api.path}}/src/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed API code in {{apps.api.path}}/src. Run `npm test` in {{apps.api.path}} (it compiles, then runs node:test). If a test fails, fix the cause in the code you changed rather than the test, unless the test is wrong. Do not edit files that {{apps.api.path}}/.cloudskit/kit.lock.json lists as generated: change a scaffold file instead."
+      }
+    }
+  ]
+}
