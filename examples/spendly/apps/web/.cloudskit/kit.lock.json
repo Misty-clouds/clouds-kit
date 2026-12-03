@@ -1,0 +1,131 @@
+{
+  "modules": {
+    "auth-next": {
+      "artifact": {
+        "path": "releases/modules/auth-next/0.1.0.json",
+        "sha256": "c5da75cf6d87d6a7c2f4cb0e9ff4da7d47e3f6df73d95a5ec3568dfa6b605311"
+      },
+      "capability": "auth",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "scaffold",
+          "path": "lib/auth/transport.ts",
+          "sha256": "d09ed6c23879c7ca96895d353d13dfa144cad6d16fb3ca5f783d1b6a72f1aafb"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/auth/client.ts",
+          "sha256": "54b2278c68db178bb60098368d6a016f14823fd10dacdda58b1b1ecc610f9b46"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/auth/keys.ts",
+          "sha256": "f9c60e35ce9bb3831bca288f08b8fb07ec461dbdbc8916c44cd29e9558ebc0f4"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/auth/hooks.ts",
+          "sha256": "56e6e175a91a17c84b251f4693c24e6a58f035d1fb2ff37dbbd0d57803e3eea1"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/auth-client.test.ts",
+          "sha256": "2fd3a2cfcca0f869aa90da11f61977f6c1cf2e20f7d6ecbdf8911f6da8f3fb23"
+        }
+      ],
+      "installedAt": "2026-12-03T23:47:20.533Z",
+      "migrations": [],
+      "options": {
+        "queryRoot": "auth",
+        "route": "auth",
+        "tests": "node"
+      },
+      "packages": [],
+      "patches": [],
+      "updatedAt": "2026-12-03T23:47:20.533Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.1.0"
+    },
+    "records-next": {
+      "artifact": {
+        "path": "releases/modules/records-next/0.1.0.json",
+        "sha256": "145125c68b9d470c480f863a688a9bd7c7254da40889cab4753dd1f3449d15e2"
+      },
+      "capability": "records",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "generated",
+          "path": "lib/expenses/model.ts",
+          "sha256": "4d96a9a58cfbf2cf15a977777e9019bd22084762b023b6202f9ba27c656b57a4"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/expenses/fields.ts",
+          "sha256": "49b3398731dbeaa19cdcc3fbb078bbaf7c2dd0534e9bccc3a96b2c5c35fb4c66"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/expenses/client.ts",
+          "sha256": "5eeb38105faab11d3440e7612402248917ef3dc7e360d0e33cfe3234f65f1dc9"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "lib/expenses/transport.ts",
+          "sha256": "b898ec1061894bd8de4adb4ea5f6e924dce600eaa91a0111802ca5c08d19e2ad"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/expenses/keys.ts",
+          "sha256": "2b432e8fca7b04716e83b7d16fc6d63fd52c8b0ba2508f6f048eccef657ebe3c"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/expenses/hooks.ts",
+          "sha256": "c603484c7aa7068fe6693ae350078ab6b616f5166af391350cf0f237b4ca3178"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "app/expenses/page.tsx",
+          "sha256": "8f85b2864f797352c45d34f8a8e6e294c91762a6c3d7ec2b79723f65f39e62c1"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/expenses-client.test.ts",
+          "sha256": "76a3f84ad6bf05e734fbda5512679090b06fbf7a3665d9854daadacd55fe2db6"
+        }
+      ],
+      "installedAt": "2026-12-03T23:47:31.964Z",
+      "migrations": [],
+      "options": {
+        "appDir": "app",
+        "fields": "title:string,amount:number,category:string,spentOn:date",
+        "name": "expenses",
+        "page": "example",
+        "tests": "node"
+      },
+      "packages": [],
+      "patches": [],
+      "updatedAt": "2026-12-03T23:47:31.964Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.1.0"
+    }
+  },
+  "schema": "cloudskit.lock/v1",
+  "skills": {},
+  "starter": {
+    "createdAt": "2026-12-03T23:47:20.502Z",
+    "id": "nextjs-web",
+    "sha256": "f581a2a478910d4035bd65c8c4f195a803a3a81c34972ddad144c56083744417",
+    "verify": [
+      "node-typescript"
+    ],
+    "version": "0.1.0"
+  },
+  "toolkit": "0.5.1"
+}

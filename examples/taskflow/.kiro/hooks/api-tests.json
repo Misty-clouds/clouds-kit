@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run the API tests after API changes",
+      "description": "Created by CloudsKit (fullstack 0.1.0). After the agent edits TypeScript under apps/api/src, it runs the API tests and fixes what it broke.",
+      "trigger": "PostFileSave",
+      "matcher": "apps/api/src/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed API code in apps/api/src. Run `npm test` in apps/api (it compiles, then runs node:test). If a test fails, fix the cause in the code you changed rather than the test, unless the test is wrong. Do not edit files that apps/api/.cloudskit/kit.lock.json lists as generated: change a scaffold file instead."
+      }
+    }
+  ]
+}

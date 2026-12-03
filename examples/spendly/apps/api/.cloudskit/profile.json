@@ -1,0 +1,30 @@
+{
+  "design": {
+    "guidelines": [],
+    "skill": null
+  },
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "name": "spendly-api",
+  "paths": {
+    "flutterLib": "lib",
+    "flutterTest": "test",
+    "nestAppModule": "src/app.module.ts",
+    "nestModules": "src",
+    "webLib": "lib"
+  },
+  "persistence": {
+    "engine": "memory"
+  },
+  "schema": "cloudskit.profile/v1",
+  "server": {
+    "corsOriginsEnv": "CORS_ORIGINS",
+    "port": 4000
+  },
+  "tenancy": {
+    "mode": "single",
+    "ownerKey": "owner"
+  },
+  "verification": {}
+}

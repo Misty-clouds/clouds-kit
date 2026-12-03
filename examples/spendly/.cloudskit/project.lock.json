@@ -1,0 +1,192 @@
+{
+  "apps": {
+    "api": {
+      "framework": "nestjs",
+      "lock": "apps/api/.cloudskit/kit.lock.json",
+      "path": "apps/api",
+      "starter": {
+        "id": "nestjs-api",
+        "sha256": "2196f3de09de0d6d1b433751d740aa4a9ab953279b2b06471c7caeff377cd26e",
+        "version": "0.3.0"
+      }
+    },
+    "web": {
+      "framework": "nextjs",
+      "lock": "apps/web/.cloudskit/kit.lock.json",
+      "path": "apps/web",
+      "starter": {
+        "id": "nextjs-web",
+        "sha256": "f581a2a478910d4035bd65c8c4f195a803a3a81c34972ddad144c56083744417",
+        "version": "0.1.0"
+      }
+    }
+  },
+  "blueprint": {
+    "id": "fullstack",
+    "sha256": "479d37d5a39c00a1aea4741bdc245abc03c539cbf48311f08b9d067d07130cce",
+    "version": "0.1.0"
+  },
+  "catalog": {
+    "sha256": "209082caa0672a2fa1d1ef149e9a8d23eca6dfe397f00d2e41e82e642ee44996",
+    "source": "directory"
+  },
+  "contracts": {
+    "auth.http/v1": {
+      "consumers": [
+        "web"
+      ],
+      "implementations": {
+        "api": "auth-nestjs@0.1.0",
+        "web": "auth-next@0.1.0"
+      },
+      "provider": "api"
+    },
+    "records.http/v1": {
+      "consumers": [
+        "web"
+      ],
+      "implementations": {
+        "api": "records-nestjs@0.1.0",
+        "web": "records-next@0.1.0"
+      },
+      "provider": "api"
+    }
+  },
+  "createdAt": "2026-12-03T23:47:20.542Z",
+  "files": [
+    {
+      "ownership": "scaffold",
+      "path": ".env.example",
+      "sha256": "d321c7bea4ff23c1c91391f1758e676c9ae48411f6194ec74a1a8dc3074eb530",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".gitignore",
+      "sha256": "2cfb4c7d0c63614d90c19c60f594185bcc586682556abce111399042ffb78647",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/hooks/api-tests.json",
+      "sha256": "a5669965e18556be23d1acab3bdcfb7b3d5384539a570db89d90d66c7a708fb9",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/hooks/contracts-verify.json",
+      "sha256": "2806cf91c17bbdfceb4f1c6d3225ae7c93ed85e1a1888dee6bc9b6b68b64ac12",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/hooks/web-typecheck.json",
+      "sha256": "0b7335c910af32a2009391cc4e0ec27d2431185de6db8956ef62f2994911bbfe",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/steering/product.md",
+      "sha256": "45ccbe2af917d48e083db5c13610404da484d0703c4faf1591fe7578d2c8cdae",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/steering/structure.md",
+      "sha256": "274e4cbc85ba48496654fd0d1ca628bfc40a7b42ce2f030a56916be26a740218",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": ".kiro/steering/tech.md",
+      "sha256": "d576aa630f944544cb0dcc11791c1e10950f20421172044ed66956b082f1d9a3",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "apps/api/.dockerignore",
+      "sha256": "22c3bcb1a420bd7b50d928baad50f718502d694b7d69b58ad7ab2d6776024ea7",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "apps/api/Dockerfile",
+      "sha256": "64ea0527084be93c3a109c100b20b09e48f38e4bea92956850d4b5df1e123281",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "apps/web/.dockerignore",
+      "sha256": "a20905fd964ced35e39816d4a2f3e3f44a13c5ddf45d1e74adee5652eae0e813",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/app/globals.css",
+      "sha256": "57cd3889964ecc112d11a49d1070ef4242407b77b0dc1084b512aada92938682",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/app/layout.tsx",
+      "sha256": "f35f84a63560abb3257a2fb0fa231145a1b04fea0d93d6ec29cb504dfd52e80d",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/app/page.tsx",
+      "sha256": "fb72b619c427cde4d4391050db2f5278b98cdebe3ad43903c99a3fb06dcd2db5",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/app/sign-in/page.tsx",
+      "sha256": "87ed351733d8480d5960699ebb59620476101aea671d2468c7b59e74ebec9fef",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/components/app-frame.tsx",
+      "sha256": "2bce3cfea0ce4617343610de56bd514e00905dceec93183a3564e5f3b8899c50",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "apps/web/Dockerfile",
+      "sha256": "7c10e891bfaf926eadee43c56abf40bc88913e2370e72925e184c94e19cdf33d",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "example",
+      "path": "apps/web/lib/navigation.ts",
+      "sha256": "a379f9b38c48c902b281b74263650bcc352c196c3ca57d4868b83b1a78fe61d3",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "generated",
+      "path": "contracts/contracts.json",
+      "sha256": "08cc334c6128d714ae67e320e50ba5f2b62d8133a2666ea066b372a5a6fa4c56",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "docker-compose.yml",
+      "sha256": "7c92efd337d1e1739ffc03b8e49ebc46850866d7fb3284e7442939c93b6a6958",
+      "source": "fullstack@0.1.0"
+    },
+    {
+      "ownership": "scaffold",
+      "path": "README.md",
+      "sha256": "e54421c8f397e8f9fd970e846f3f6b736e18e73e0df118452b161e72f9a09ec3",
+      "source": "fullstack@0.1.0"
+    }
+  ],
+  "pending": [],
+  "presets": {
+    "ci": null,
+    "infra": null
+  },
+  "schema": "cloudskit.project-lock/v1",
+  "toolkit": "0.5.1",
+  "updatedAt": "2026-12-03T23:47:31.968Z"
+}

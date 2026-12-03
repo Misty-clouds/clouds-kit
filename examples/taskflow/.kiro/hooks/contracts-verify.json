@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify the project after contract or toolkit record changes",
+      "description": "Created by CloudsKit (fullstack 0.1.0). When the agent touches contracts/ or a .cloudskit record, run every app's checks and the contract compatibility check.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(contracts/.*\\.json|\\.cloudskit/[^/]+\\.json)$",
+      "action": {
+        "type": "command",
+        "command": "clouds-kit doctor --verify"
+      },
+      "timeout": 300
+    }
+  ]
+}

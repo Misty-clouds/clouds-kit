@@ -10,7 +10,7 @@
   - [x] 1.4 Run `clouds-kit doctor --verify` in both projects at the end
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 4.1, 4.2, 5.1_
 
-- [ ] 2. Generate into `examples/`
+- [x] 2. Generate into `examples/`
   - Run the script into `examples/` and check `.gitignore` excludes node_modules, build output,
     `.data` and `.env`
   - Add `examples/README.md`

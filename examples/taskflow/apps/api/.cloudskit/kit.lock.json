@@ -1,0 +1,189 @@
+{
+  "modules": {
+    "auth-nestjs": {
+      "artifact": {
+        "path": "releases/modules/auth-nestjs/0.1.0.json",
+        "sha256": "758f63a3e85cf1c0eabda3f56c5fe63c9284db0d21595ea068561c32e912ce7a"
+      },
+      "capability": "auth",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.tokens.ts",
+          "sha256": "317de386098f601cf33545f5fadfa98d290ac3ce17ffd7493ff1cdf84ff24efd"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.crypto.ts",
+          "sha256": "e6c20cb0a767e34a535ec7561ba31d5b6349165e9e2c42f683dd302a4a028d3a"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.stores.ts",
+          "sha256": "07fe776b3b2b0133ec315cf4e35c94d24115d2b9d1257ae73de4a7ecf10892e0"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.config.ts",
+          "sha256": "1a6400d6d8521575167b3a50f9e47ba1b94ae43d760df339266fe1f9a3af009e"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.service.ts",
+          "sha256": "b033f234d195402b7291d34438b42c212d36582c5961a200eaa43a4493b49bef"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.guard.ts",
+          "sha256": "3f71d340574669783321d9ed1ee14f997bcd3112a95b020caba3356d12f844fb"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.controller.ts",
+          "sha256": "9810cd18705b0752bf5f574158e31f56e78317f5f48361a78ce3709050127861"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/auth/auth.module.ts",
+          "sha256": "013d29018d13dd5b1bff6f92eb79367edd898c78ef46558e6b1656964db2e273"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "src/auth/auth.providers.ts",
+          "sha256": "012c61f1192593220016ec3d7f9fac84a76b7e0b36dc9397065b02f1cab5a1b9"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/auth.e2e.test.ts",
+          "sha256": "8d5f038bde1b0af8302cf8224429a93274a590ef1f729d2def62fa61a891d5d3"
+        }
+      ],
+      "installedAt": "2026-12-03T23:47:08.186Z",
+      "migrations": [],
+      "options": {
+        "cookieName": "session",
+        "dataDir": ".data",
+        "directory": "auth",
+        "envPrefix": "AUTH_",
+        "route": "auth",
+        "store": "file",
+        "tests": "node",
+        "ttlHours": "168"
+      },
+      "packages": [],
+      "patches": [
+        {
+          "kind": "nest-module-import",
+          "symbol": "AuthModule",
+          "target": "src/app.module.ts"
+        }
+      ],
+      "updatedAt": "2026-12-03T23:47:08.186Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.1.0"
+    },
+    "records-nestjs": {
+      "artifact": {
+        "path": "releases/modules/records-nestjs/0.1.0.json",
+        "sha256": "965685f9080781e0d2da5509648abbffc090d0c2260ef5d4ce09138f7657ec8d"
+      },
+      "capability": "records",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.model.ts",
+          "sha256": "3b4d457dc6738203f51eacd578e5f88fcf3b77bcddabca7c8b4ad9b685a1563f"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.fields.ts",
+          "sha256": "f5f1db54c766cbb382857a4638994b3ca4033b9c85c8d2dd39acdc9259082a51"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.tokens.ts",
+          "sha256": "3c5ebda3d401f9c4e29805113391c6b865585b4755b571e3270c7b88636649f4"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.stores.ts",
+          "sha256": "65ffb8663dff88058686d5516751f87a23cb4985fe6fa4981b13209528e22c34"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.postgres.ts",
+          "sha256": "bedd39b9fef0debbeda5db1306c920a0fee76f26d4bd47f6c19b95c333557aed"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.controller.ts",
+          "sha256": "fa8b38bdb560aad29e6b3c86bd4de7889c931892ffcc1be8cdf3f24bd0370737"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/tasks/records.module.ts",
+          "sha256": "c9457a7ac29edb92f3f0da9e4d81fcdde1835b4cf3328a35bd8d983a554133d2"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "src/tasks/records.scope.ts",
+          "sha256": "c2c1ed4abd6abfe522d715992f7e0f3de94746d99876776d1e7473e7891f9fac"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "src/tasks/records.providers.ts",
+          "sha256": "fdd5af389485c1015b6056fab2ece251e472781947d5c2a60d664fa40934fcbf"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/tasks.e2e.test.ts",
+          "sha256": "a92fcc7cf5336426f3defa0ef1884697473aae120e05725b579800e9c96b52fa"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/tasks.postgres.test.ts",
+          "sha256": "bffbb07caf591bd56968748b73edbf7d3817dc539ca7c3863609a357caf8bdc1"
+        }
+      ],
+      "installedAt": "2026-12-03T23:47:19.193Z",
+      "migrations": [],
+      "options": {
+        "dataDir": ".data",
+        "databaseUrlEnv": "DATABASE_URL",
+        "fields": "title:string,done:boolean,due:date?",
+        "name": "tasks",
+        "store": "postgres",
+        "tests": "node"
+      },
+      "packages": [],
+      "patches": [
+        {
+          "kind": "nest-module-import",
+          "symbol": "RecordsModule",
+          "target": "src/app.module.ts"
+        }
+      ],
+      "updatedAt": "2026-12-03T23:47:19.193Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.1.0"
+    }
+  },
+  "schema": "cloudskit.lock/v1",
+  "skills": {},
+  "starter": {
+    "createdAt": "2026-12-03T23:47:08.161Z",
+    "id": "nestjs-api",
+    "sha256": "2196f3de09de0d6d1b433751d740aa4a9ab953279b2b06471c7caeff377cd26e",
+    "verify": [
+      "node-typescript"
+    ],
+    "version": "0.3.0"
+  },
+  "toolkit": "0.5.1"
+}
