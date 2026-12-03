@@ -88,6 +88,7 @@ contracts change, so repeated operations are no-ops.
 | `documents-nestjs` 0.1.0, 0.2.0 | NestJS ≥10 <12 | Node ≥20.19 | CommonJS Nest apps. S3/R2 via `@aws-sdk` v3. Kysely ≥0.27 <0.30 is optional. Proven on Nest 11. |
 | `documents-next` 0.1.0 | Next.js ≥14 <17 | Node ≥20.19 | Needs `@tanstack/react-query` ≥5 and React ≥18.2. Proven on Next 16.2 / React 19. |
 | `documents-flutter` 0.1.0, 0.1.1 | Dart SDK ≥3.3 <4 | — | Riverpod 2 or 3 is optional. Proven on Flutter 3.44 / Dart 3.10. |
+| `records-flutter` 0.1.0 | Dart SDK ≥3.3 <4 | — | No runtime dependencies (the app implements `RecordsTransport`). Proven on Flutter 3.44. |
 | `nestjs-api` starter 0.1.0, 0.2.0 | NestJS 11 | Node ≥22 | node:test, strict TS. 0.2.0: typed env config, CORS from `server.corsOriginsEnv`, port from `server.port`. |
 | `nextjs-web` starter 0.1.0 | Next.js 16 (App Router), React 19 | Node ≥20.19 | TanStack Query provider, `lib/config.ts` API base from `web.apiBaseEnv`, node:test via tsx. Proven on Next 16.4. |
 | `flutter-app` starter 0.1.0 | Flutter 3, Dart ≥3.8 | — | flutter_lints 6 (zero issues), widget and config tests, API base via `--dart-define`. No platform runners (text-only artifacts). Proven on Flutter 3.44 / Dart 3.12. |

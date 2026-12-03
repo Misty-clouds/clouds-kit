@@ -79,6 +79,7 @@
       "contract": "records.http/v1",
       "id": "records",
       "modules": [
+        "records-flutter",
         "records-nestjs",
         "records-next"
       ],
@@ -194,6 +195,22 @@
         {
           "artifact": "releases/modules/documents-next/0.1.0.json",
           "sha256": "804280386dee72352af76caeebf1fceaeeb95b0e2d1a066af15339c28db8028d",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "capability": "records",
+      "framework": {
+        "id": "flutter",
+        "range": ">=3.3.0 <4.0.0"
+      },
+      "id": "records-flutter",
+      "summary": "Records client for Flutter: the field spec parsed in Dart, models, a transport interface, a typed records.http/v1 repository with bearer tokens and a ChangeNotifier list controller with optimistic updates, with contract and controller tests. Headless, with an optional app-owned screen generated from the fields.",
+      "versions": [
+        {
+          "artifact": "releases/modules/records-flutter/0.1.0.json",
+          "sha256": "4a5f6bff7bee8f1320e63ead471aca25e51226bcc7e672708c3c89183aabbbe1",
           "version": "0.1.0"
         }
       ]

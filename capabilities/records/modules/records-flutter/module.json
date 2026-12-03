@@ -1,0 +1,105 @@
+{
+  "schema": "cloudskit.module/v1",
+  "id": "records-flutter",
+  "capability": "records",
+  "version": "0.1.0",
+  "summary": "Records client for Flutter: the field spec parsed in Dart, models, a transport interface, a typed records.http/v1 repository with bearer tokens and a ChangeNotifier list controller with optimistic updates, with contract and controller tests. Headless, with an optional app-owned screen generated from the fields.",
+  "framework": {
+    "id": "flutter",
+    "range": ">=3.3.0 <4.0.0"
+  },
+  "runtime": {
+    "dart": ">=3.3.0 <4.0.0"
+  },
+  "requires": {
+    "profile": [
+      "flutter.package"
+    ]
+  },
+  "options": [
+    {
+      "key": "name",
+      "description": "Resource name, the same as the API's: lowercase and plural, e.g. tasks. The repository calls /<name>; the example screen goes in lib/<name>/",
+      "pattern": "[a-z][a-z0-9]{0,39}"
+    },
+    {
+      "key": "fields",
+      "description": "Field spec, the same as the API's: name:type pairs separated by commas, ? for optional, types string|number|boolean|date",
+      "pattern": "(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??(?:,(?!(?:id|ownerId|createdAt|updatedAt):)[a-z][a-zA-Z0-9]{0,39}:(?:string|number|boolean|date)\\??){0,39}"
+    },
+    {
+      "key": "screen",
+      "description": "Also create an app-owned, unbranded screen with a list and a form generated from the fields (example) or not (none)",
+      "default": "none",
+      "pattern": "none|example"
+    }
+  ],
+  "contracts": [
+    "records.http/v1"
+  ],
+  "files": [
+    {
+      "source": "records_fields.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/records/records_fields.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_models.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/records/records_models.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_transport.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/records/records_transport.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_repository.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/records/records_repository.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_controller.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudskit/records/records_controller.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_contract_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudskit/records_contract_test.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_controller_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudskit/records_controller_test.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "records_screen.dart",
+      "target": "{{profile.paths.flutterLib}}/{{options.name}}/{{options.name}}_screen.dart",
+      "ownership": "scaffold",
+      "when": "options.screen=example"
+    }
+  ],
+  "verify": [
+    "flutter"
+  ],
+  "nextSteps": [
+    "Implement RecordsTransport over this app's HTTP client: JSON in and out, `Authorization: Bearer` when send() passes a token, and RecordsException.fromBody for a non-2xx response. In an auth-app project, wrap the existing HttpAuthTransport and map AuthApiException to RecordsException.",
+    "Create RecordsRepository(transport, token: () async => auth.token) and a RecordsController(repository), call load(), and rebuild with ListenableBuilder. `fields` in lib/cloudskit/records/records_fields.dart describes the form.",
+    "With --set screen=example, RecordsScreen(repository: …) is in lib/<name>/<name>_screen.dart. Add it to AppShell as a ShellDestination in lib/main.dart: the module never edits main.dart.",
+    "The API must use the same --set name=… --set fields=… (records-nestjs)."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "54d34fb",
+        "paths": [
+          "capabilities/records/shared/records.ts",
+          "capabilities/auth/modules/auth-flutter/files/auth_transport.dart"
+        ],
+        "notes": "Authored for the toolkit (ADR-0011) to the records.http/v1 contract: a Dart port of the shared field model, following the auth-flutter transport, repository and controller pattern. Proven against the contract fixtures."
+      }
+    ]
+  }
+}
