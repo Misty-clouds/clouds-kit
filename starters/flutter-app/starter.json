@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.starter/v1",
+  "schema": "cloudskit.starter/v1",
   "id": "flutter-app",
   "version": "0.2.0",
   "summary": "Native Flutter app shell (Dart 3.8+, Material 3 light/dark theme, adaptive navigation bar/rail with home and settings screens, widget tests, API base via --dart-define), unbranded and ready for toolkit modules.",
@@ -7,7 +7,7 @@
   "runtime": { "dart": ">=3.8.0 <4.0.0" },
   "renames": { "gitignore": ".gitignore" },
   "profile": {
-    "schema": "cloudstech.profile/v1",
+    "schema": "cloudskit.profile/v1",
     "name": "{{app.name}}",
     "tenancy": { "mode": "single", "ownerKey": "owner" },
     "persistence": { "engine": "none" },

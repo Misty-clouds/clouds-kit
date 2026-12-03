@@ -58,7 +58,7 @@ async function writeModule(id: string, framework: { id: string; range: string },
     join(dir, "module.json"),
     JSON.stringify(
       {
-        schema: "cloudstech.module/v1",
+        schema: "cloudskit.module/v1",
         id,
         capability: "demo",
         version: "0.1.0",
@@ -76,7 +76,7 @@ async function writeModule(id: string, framework: { id: string; range: string },
 }
 
 const profile = (name: string) =>
-  JSON.stringify({ schema: "cloudstech.profile/v1", name, tenancy: { mode: "single", ownerKey: "acme" }, persistence: { engine: "none" }, web: { transport: "fetch" } });
+  JSON.stringify({ schema: "cloudskit.profile/v1", name, tenancy: { mode: "single", ownerKey: "acme" }, persistence: { engine: "none" }, web: { transport: "fetch" } });
 
 before(async () => {
   base = await mkdtemp(join(tmpdir(), "kit-project-"));
@@ -84,7 +84,7 @@ before(async () => {
   proj = join(base, "lamat");
   await write(
     join(kit, "capabilities", "demo", "capability.json"),
-    JSON.stringify({ schema: "cloudstech.capability/v1", id: "demo", summary: "Demo", contract: "demo/v1", status: "pilot" })
+    JSON.stringify({ schema: "cloudskit.capability/v1", id: "demo", summary: "Demo", contract: "demo/v1", status: "pilot" })
   );
   await writeModule("demo-nest", { id: "nestjs", range: ">=10.0.0 <12.0.0" }, { "src/demo/demo.ts": "export const demo = 1;\n", "src/demo/extra.ts": "export const extra = 1;\n" });
   await writeModule("demo-next", { id: "nextjs", range: ">=14.0.0 <17.0.0" }, { "lib/demo/client.ts": "export const client = 1;\n", "lib/demo/extra.ts": "export const extra = 1;\n" });
@@ -92,9 +92,9 @@ before(async () => {
 
   await write(join(proj, "package.json"), JSON.stringify({ name: "lamat", private: true }) + "\n");
   await write(join(proj, "apps/api/package.json"), JSON.stringify({ name: "api", dependencies: { "@nestjs/core": "^11.0.0", express: "^5.0.0" } }) + "\n");
-  await write(join(proj, "apps/api/.cloudstech/profile.json"), profile("api"));
+  await write(join(proj, "apps/api/.cloudskit/profile.json"), profile("api"));
   await write(join(proj, "apps/web/package.json"), JSON.stringify({ name: "web", dependencies: { next: "^15.0.0", react: "^19.0.0" } }) + "\n");
-  await write(join(proj, "apps/web/.cloudstech/profile.json"), profile("web"));
+  await write(join(proj, "apps/web/.cloudskit/profile.json"), profile("web"));
   await write(join(proj, "apps/mobile/pubspec.yaml"), "name: mobile\nenvironment:\n  sdk: ^3.5.0\ndependencies:\n  flutter:\n    sdk: flutter\n");
   await write(join(proj, "apps/mobile/example/pubspec.yaml"), "name: example\ndependencies:\n  flutter:\n    sdk: flutter\n");
   await write(join(proj, "packages/tools/package.json"), JSON.stringify({ name: "tools", dependencies: { zod: "^4.0.0" } }) + "\n");
@@ -103,8 +103,8 @@ before(async () => {
 
 after(() => rm(base, { recursive: true, force: true }));
 
-const readProject = async () => projectManifest.parse(JSON.parse(await readFile(join(proj, ".cloudstech/project.json"), "utf8")));
-const readProjectLockFile = async () => projectLock.parse(JSON.parse(await readFile(join(proj, ".cloudstech/project.lock.json"), "utf8")));
+const readProject = async () => projectManifest.parse(JSON.parse(await readFile(join(proj, ".cloudskit/project.json"), "utf8")));
+const readProjectLockFile = async () => projectLock.parse(JSON.parse(await readFile(join(proj, ".cloudskit/project.lock.json"), "utf8")));
 
 describe("project records and app targeting", () => {
   test("project init discovers apps by framework, never descends into an app, and writes both records", async () => {
@@ -119,9 +119,9 @@ describe("project records and app targeting", () => {
     assert.equal(manifest.name, "lamat");
     assert.match(r.out, /profile init --cwd apps\/mobile --set tenancy\.mode=single\|organization/);
     const lock = await readProjectLockFile();
-    assert.equal(lock.apps.api!.lock, "apps/api/.cloudstech/kit.lock.json");
+    assert.equal(lock.apps.api!.lock, "apps/api/.cloudskit/kit.lock.json");
     assert.deepEqual(lock.contracts, {});
-    assert.ok(!existsSync(join(proj, ".cloudstech/journal.json")));
+    assert.ok(!existsSync(join(proj, ".cloudskit/journal.json")));
     assert.match(cli(["project", "init"]).err, /already exists/);
   });
 
@@ -149,8 +149,8 @@ describe("project records and app targeting", () => {
     assert.deepEqual((await readProjectLockFile()).contracts, {
       "demo/v1": { provider: "api", consumers: ["web"], implementations: { api: "demo-nest@0.1.0", web: "demo-next@0.1.0" } },
     });
-    assert.ok(!existsSync(join(proj, ".cloudstech/journal.json")));
-    assert.ok(!existsSync(join(proj, "apps/api/.cloudstech/journal.json")));
+    assert.ok(!existsSync(join(proj, ".cloudskit/journal.json")));
+    assert.ok(!existsSync(join(proj, "apps/api/.cloudskit/journal.json")));
   });
 
   test("no implementation for the target's framework is a blocker; --module must implement the capability", () => {
@@ -172,7 +172,7 @@ describe("project records and app targeting", () => {
 
   test("an injected failure rolls every touched path back, including the project lock", async () => {
     await rm(join(proj, "apps/web/lib/demo/client.ts"));
-    await rm(join(proj, ".cloudstech/project.lock.json"));
+    await rm(join(proj, ".cloudskit/project.lock.json"));
     const before = await snapshot(proj);
     const r = cli(["kit", "add", "demo", "--target", "web", "--no-install"], { env: { CLOUDS_KIT_TEST_FAIL_AT: "3" } });
     assert.equal(r.status, 1);
@@ -184,8 +184,8 @@ describe("project records and app targeting", () => {
     const before = await snapshot(proj);
     const crash = cli(["kit", "add", "demo", "--target", "web", "--no-install"], { env: { CLOUDS_KIT_TEST_CRASH_AT: "2" } });
     assert.equal(crash.status, 137, crash.err);
-    assert.ok(existsSync(join(proj, ".cloudstech/journal.json")), "journal at the project root");
-    assert.ok(!existsSync(join(proj, "apps/web/.cloudstech/journal.json")), "no app-level journal");
+    assert.ok(existsSync(join(proj, ".cloudskit/journal.json")), "journal at the project root");
+    assert.ok(!existsSync(join(proj, "apps/web/.cloudskit/journal.json")), "no app-level journal");
 
     const fromApp = cli(["kit", "add", "demo-nest", "--no-install"], { cwd: join(proj, "apps/api") });
     assert.equal(fromApp.status, 1);
@@ -206,11 +206,11 @@ describe("project records and app targeting", () => {
     const before = await snapshot(proj);
     // Not listed in project.json → an app-level journal.
     await write(join(proj, "apps/other/package.json"), JSON.stringify({ name: "other", dependencies: { "@nestjs/core": "^11.0.0" } }) + "\n");
-    await write(join(proj, "apps/other/.cloudstech/profile.json"), profile("other"));
+    await write(join(proj, "apps/other/.cloudskit/profile.json"), profile("other"));
     const withOther = await snapshot(proj);
     const crash = cli(["kit", "add", "demo", "--target", "apps/other", "--no-install"], { env: { CLOUDS_KIT_TEST_CRASH_AT: "2" } });
     assert.equal(crash.status, 137, crash.err);
-    assert.ok(existsSync(join(proj, "apps/other/.cloudstech/journal.json")));
+    assert.ok(existsSync(join(proj, "apps/other/.cloudskit/journal.json")));
     // The root recover restores the apps project.json lists; an unlisted app is recovered from inside it.
     assert.equal(cli(["kit", "recover"], { cwd: join(proj, "apps/other") }).status, 0);
     assert.deepEqual(await snapshot(proj), withOther);
@@ -226,20 +226,20 @@ describe("project records and app targeting", () => {
     assert.match(doc.out, /✓ project lamat: api \(nestjs\), mobile \(flutter\), web \(nextjs\)/);
     assert.match(doc.out, /✓ \[api\] demo-nest@0\.1\.0/);
     assert.match(doc.out, /! mobile: no profile yet/);
-    assert.match(doc.out, /✓ \.cloudstech\/project\.lock\.json matches/);
+    assert.match(doc.out, /✓ \.cloudskit\/project\.lock\.json matches/);
 
-    const manifest = JSON.parse(await readFile(join(proj, ".cloudstech/project.json"), "utf8"));
+    const manifest = JSON.parse(await readFile(join(proj, ".cloudskit/project.json"), "utf8"));
     manifest.apps.web.framework = "react";
-    await writeFile(join(proj, ".cloudstech/project.json"), JSON.stringify(manifest));
+    await writeFile(join(proj, ".cloudskit/project.json"), JSON.stringify(manifest));
     doc = cli(["doctor"]);
     assert.equal(doc.status, 1);
     assert.match(doc.out, /web: project\.json says react; apps\/web looks like nextjs/);
     assert.match(doc.out, /project\.lock\.json is out of date \(apps\) — run `clouds-kit project sync`/);
     manifest.apps.web.framework = "nextjs";
-    await writeFile(join(proj, ".cloudstech/project.json"), JSON.stringify(manifest));
+    await writeFile(join(proj, ".cloudskit/project.json"), JSON.stringify(manifest));
 
-    await rm(join(proj, ".cloudstech/project.lock.json"));
-    assert.match(cli(["doctor"]).out, /no \.cloudstech\/project\.lock\.json/);
+    await rm(join(proj, ".cloudskit/project.lock.json"));
+    assert.match(cli(["doctor"]).out, /no \.cloudskit\/project\.lock\.json/);
     assert.equal(cli(["project", "sync"]).status, 0);
     assert.match(cli(["project", "show"]).out, /contract demo\/v1: provider api; api demo-nest@0\.1\.0, web demo-next@0\.1\.0/);
     assert.equal(cli(["doctor"]).status, 0);

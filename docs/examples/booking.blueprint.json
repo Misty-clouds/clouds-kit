@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.blueprint/v1alpha1",
+  "schema": "cloudskit.blueprint/v1alpha1",
   "$comment": "ILLUSTRATIVE — not released, not installable. Every referenced starter and module is planned, not built. Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
   "id": "booking",
   "version": "0.1.0",
@@ -15,7 +15,7 @@
         {
           "framework": "nestjs",
           "status": "planned",
-          "starter": "nestjs-api@0.2.0",
+          "starter": "nestjs-api@0.3.0",
           "profile": { "persistence": { "engine": "kysely", "migrationsDir": "src/database/migrations" } },
           "modules": { "booking": "booking-nestjs@0.1.0", "auth": "auth-nestjs@0.1.0", "notifications": "notifications-nestjs@0.1.0" },
           "devPort": 3000
@@ -63,7 +63,7 @@
         {
           "framework": "flutter",
           "status": "planned",
-          "starter": "flutter-app@0.1.0",
+          "starter": "flutter-app@0.2.0",
           "profile": { "flutter": { "stateManagement": "riverpod" } },
           "modules": {
             "booking": "booking-flutter@0.1.0",

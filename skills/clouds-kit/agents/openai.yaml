@@ -1,4 +1,4 @@
 interface:
   display_name: "Clouds Kit"
-  short_description: "Install and verify reusable Cloudstech capabilities"
+  short_description: "Install and verify reusable CloudsKit capabilities"
   default_prompt: "Use $clouds-kit to add a toolkit capability to this application and verify it."

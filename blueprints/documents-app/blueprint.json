@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.blueprint/v1",
+  "schema": "cloudskit.blueprint/v1",
   "id": "documents-app",
   "version": "0.1.0",
   "status": "pilot",
@@ -31,7 +31,7 @@
           "framework": "nextjs",
           "status": "pilot",
           "starter": "nextjs-web@0.1.0",
-          "modules": { "documents": "documents-next@0.1.0" },
+          "modules": { "documents": "documents-next@0.2.0" },
           "examples": [
             {
               "id": "documents-page",
@@ -53,7 +53,7 @@
         {
           "framework": "flutter",
           "status": "pilot",
-          "starter": "flutter-app@0.1.0",
+          "starter": "flutter-app@0.2.0",
           "modules": { "documents": "documents-flutter@0.1.1" },
           "examples": [
             {

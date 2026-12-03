@@ -11,7 +11,7 @@ When working with capabilities, follow this structure:
 
 ```
 capabilities/<id>/
-├── capability.json              # cloudstech.capability/v1 format
+├── capability.json              # cloudskit.capability/v1 format
 ├── contract/
 │   ├── README.md               # Contract documentation
 │   └── fixtures/               # Canonical request/response examples
@@ -93,7 +93,7 @@ Runtime packages in `packages/<id>-core/`:
 Example:
 ```json
 // In module's generated files or module.json dependencies
-"@cloudstech/documents-core": "1.2.3"  // Exact version
+"@cloudskit/documents-core": "1.2.3"  // Exact version
 ```
 
 ## Migrations

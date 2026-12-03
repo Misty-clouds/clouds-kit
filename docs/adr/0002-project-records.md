@@ -14,9 +14,9 @@ That is proven in the pilot, including CHQ's monorepo. A multi-app project also 
 ## Decision
 Add two files at the project root:
 
-- **`.cloudstech/project.json`** — the team's intent: apps, roles, paths, frameworks, dev ports,
+- **`.cloudskit/project.json`** — the team's intent: apps, roles, paths, frameworks, dev ports,
   capabilities, connections, selected presets. The team owns it (like `profile.json`).
-- **`.cloudstech/project.lock.json`** — the toolkit's resolution: toolkit version, catalog source and
+- **`.cloudskit/project.lock.json`** — the toolkit's resolution: toolkit version, catalog source and
   checksum, blueprint, starter and preset versions with checksums, the contract map, root-level file
   records, and pending post-commit steps. The toolkit owns it.
 

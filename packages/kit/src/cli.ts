@@ -46,9 +46,9 @@ const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
   doctor [--verify] [--json]             (at a project root: every app, and the project records)
   release [--check]                      (toolkit maintainers, from the toolkit root)
 
---target <app>: an app name from .cloudstech/project.json, or an app directory.
+--target <app>: an app name from .cloudskit/project.json, or an app directory.
 Global: --cwd <dir>  --catalog <dir | git+url#ref>  (or CLOUDS_KIT_CATALOG)
-Through the Cloudstech CLI the same commands are \`clouds create|kit|skills|profile|project|doctor …\`.`;
+Through the CloudsKit CLI the same commands are \`clouds create|kit|skills|profile|project|doctor …\`.`;
 
 interface Args {
   positional: string[];
@@ -273,7 +273,7 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     const ws = findWorkspaceRoot(cwd);
-    if (!ws) throw new KitError("No .cloudstech/project.json here or above", ["Run `clouds-kit project init` at the repository root."]);
+    if (!ws) throw new KitError("No .cloudskit/project.json here or above", ["Run `clouds-kit project init` at the repository root."]);
     if (sub === "show") {
       const manifest = await readProjectManifest(ws);
       const lock = await readProjectLock(ws);
@@ -309,7 +309,7 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === "dev") {
     const ws = findWorkspaceRoot(cwd);
-    if (!ws) throw new KitError("No .cloudstech/project.json here or above", ["clouds-kit dev runs at a project root (created from a blueprint or adopted with `project init`)."]);
+    if (!ws) throw new KitError("No .cloudskit/project.json here or above", ["clouds-kit dev runs at a project root (created from a blueprint or adopted with `project init`)."]);
     const manifest = await readProjectManifest(ws);
     const only = str(args, "--only")?.split(",").filter(Boolean);
     const plan = await planDev(ws, manifest, only);

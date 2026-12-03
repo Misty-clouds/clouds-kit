@@ -3,8 +3,8 @@
 .env
 .env.*
 !.env.example
-.cloudstech/journal.json
-.cloudstech/journal/
-.cloudstech/verification.json
+.cloudskit/journal.json
+.cloudskit/journal/
+.cloudskit/verification.json
 # Local app data: the API's development user store and signing secret.
 .data/

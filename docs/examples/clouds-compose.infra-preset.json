@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.infra-preset/v1alpha1",
+  "schema": "cloudskit.infra-preset/v1alpha1",
   "$comment": "ILLUSTRATIVE — not released, not installable. Targets the existing CHQ `clouds` deploy contract (CHQ tools/clouds-cli). Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
   "id": "clouds-compose",
   "version": "0.1.0",

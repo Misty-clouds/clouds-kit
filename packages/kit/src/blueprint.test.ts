@@ -91,13 +91,13 @@ describe("release checks", () => {
   const known = (): KnownAssets => ({
     modules: new Map([
       ["documents-nestjs", new Map([["0.2.0", { framework: "nestjs", capability: "documents" }]])],
-      ["documents-next", new Map([["0.1.0", { framework: "nextjs", capability: "documents" }]])],
+      ["documents-next", new Map([["0.2.0", { framework: "nextjs", capability: "documents" }]])],
       ["documents-flutter", new Map([["0.1.1", { framework: "flutter", capability: "documents" }]])],
     ]),
     starters: new Map([
       ["nestjs-api", new Map([["0.3.0", { framework: "nestjs" }]])],
       ["nextjs-web", new Map([["0.1.0", { framework: "nextjs" }]])],
-      ["flutter-app", new Map([["0.1.0", { framework: "flutter" }]])],
+      ["flutter-app", new Map([["0.2.0", { framework: "flutter" }]])],
     ]),
     capabilities: new Map([["documents", "documents.http/v1"]]),
   });
@@ -113,13 +113,13 @@ describe("release checks", () => {
     broken.apps.web!.choices[0]!.status = "planned";
     broken.apps.web!.choices[0]!.modules.documents = "documents-next@0.9.0";
     broken.apps.mobile!.choices[0]!.starter = "nextjs-web@0.1.0";
-    broken.apps.api!.choices[0]!.modules.documents = "documents-next@0.1.0";
+    broken.apps.api!.choices[0]!.modules.documents = "documents-next@0.2.0";
     const problems = checkBlueprint(broken, known(), await files()).join("\n");
     assert.match(problems, /status is planned/);
     assert.match(problems, /apps\.web nextjs is planned/);
     assert.match(problems, /documents-next@0\.9\.0, which is not released/);
     assert.match(problems, /starter nextjs-web@0\.1\.0, which is nextjs/);
-    assert.match(problems, /module documents-next@0\.1\.0, which is nextjs/);
+    assert.match(problems, /module documents-next@0\.2\.0, which is nextjs/);
     const illustrative = { ...structuredClone(bp), status: "illustrative" as const };
     assert.match(checkBlueprint(illustrative, known(), await files()).join("\n"), /status is illustrative/);
   });
@@ -164,7 +164,7 @@ describe("journal", () => {
     const second = await Journal.begin(fresh, "test", { createdRoot: true, failpoints: false });
     await second.write(join(fresh, "x", "y.txt"), "new");
     // A crash: the journal stays; `recover` restores from disk.
-    assert.ok(existsSync(join(fresh, ".cloudstech", "journal.json")));
+    assert.ok(existsSync(join(fresh, ".cloudskit", "journal.json")));
     await recover(fresh);
     assert.ok(!existsSync(fresh), "the created root is gone");
   });
@@ -192,11 +192,11 @@ describe("create <blueprint>", () => {
     const root = join(base, "webonly");
     assert.ok(!existsSync(join(root, "apps", "mobile")));
     assert.deepEqual(pending.map((p) => [p.app, p.step]), [["api", "npm install"], ["web", "npm install"]]);
-    const project = JSON.parse(await readFile(join(root, ".cloudstech", "project.json"), "utf8"));
+    const project = JSON.parse(await readFile(join(root, ".cloudskit", "project.json"), "utf8"));
     assert.equal(project.blueprint, "documents-app@0.1.0");
     assert.deepEqual(project.connections, [{ auth: "cookie", contract: "documents.http/v1", from: "web", to: "api" }]);
     assert.equal(project.apps.api.devPort, 3000);
-    const lock = JSON.parse(await readFile(join(root, ".cloudstech", "project.lock.json"), "utf8"));
+    const lock = JSON.parse(await readFile(join(root, ".cloudskit", "project.lock.json"), "utf8"));
     assert.equal(lock.blueprint.id, "documents-app");
     assert.deepEqual(lock.contracts["documents.http/v1"].consumers, ["web"]);
     assert.ok(lock.files.some((f: { path: string; ownership: string }) => f.path === "apps/web/app/documents/page.tsx" && f.ownership === "example"));

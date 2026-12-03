@@ -186,7 +186,7 @@
     "runtime": {
       "node": ">=20.19"
     },
-    "schema": "cloudstech.module/v1",
+    "schema": "cloudskit.module/v1",
     "summary": "Auth API for NestJS: email/password sign-up and sign-in, scrypt hashes, signed sessions as httpOnly cookies (browsers) or bearer tokens (native), and request.user for every other module.",
     "upgrades": [],
     "verify": [
@@ -194,6 +194,6 @@
     ],
     "version": "0.1.0"
   },
-  "schema": "cloudstech.artifact/v1",
+  "schema": "cloudskit.artifact/v1",
   "version": "0.1.0"
 }

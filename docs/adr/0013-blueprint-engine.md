@@ -6,7 +6,7 @@ Status: Accepted · 2026-11-21 · implements [ADR-0003](0003-pinned-composition.
 [ADR-0005](0005-ownership-extensions.md)
 
 ## Context
-M3 turned the draft blueprint into `cloudstech.blueprint/v1` and built `create <blueprint> <name>`.
+M3 turned the draft blueprint into `cloudskit.blueprint/v1` and built `create <blueprint> <name>`.
 It is proven with `documents-app`. Building it settled choices the earlier ADRs left open, and it
 changed one of them: ADR-0006 said starters are planned "in memory".
 
@@ -32,7 +32,7 @@ changed one of them: ADR-0006 said starters are planned "in memory".
    the same run releases. The blueprint and every choice must be `pilot`, `stable` or `deprecated`.
    Pinned starters and modules must exist at exactly that version, with the choice's framework and
    the declared capability. Every template must exist, and blueprint ids may not collide with
-   starter or module ids. The catalog becomes `cloudstech.catalog/v2` (adds `blueprints`); v1 is
+   starter or module ids. The catalog becomes `cloudskit.catalog/v2` (adds `blueprints`); v1 is
    still read.
 5. **Examples are recorded at the project level.** `example` files are listed in
    `project.lock.json → files` with their source blueprint. They are app-owned, never upgraded, and

@@ -4,7 +4,7 @@ Status: Accepted · 2026-11-19 · refines [ADR-0002](0002-project-records.md), i
 [ADR-0004](0004-command-design.md) and [ADR-0006](0006-multi-app-transactions.md)
 
 ## Context
-M1 made the project records real (`cloudstech.project/v1`, `cloudstech.project-lock/v1`) and added
+M1 made the project records real (`cloudskit.project/v1`, `cloudskit.project-lock/v1`) and added
 `project init|show|sync`, `--target`, and `kit add <capability>`. Building it forced choices the
 earlier ADRs left open, and one that changes an ADR-0002 consequence.
 

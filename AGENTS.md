@@ -59,7 +59,7 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 
 ```bash
 pnpm typecheck && pnpm test                                    # engine scenarios, draft schemas, capability tests
-DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test
+DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudskit/documents-core test
 pnpm release && pnpm release:check                             # immutable artifacts + catalog
 scripts/pilot.sh "$(mktemp -d)"                                # fresh-app proof through the CLI
 scripts/pilot-project.sh "$(mktemp -d)"                        # multi-app proof (engine changes)
@@ -69,7 +69,7 @@ scripts/pilot-blueprint.sh "$(mktemp -d)"                      # blueprint proof
 - **A module change** must also be proven in an existing application (`scripts/pilot-existing-chq.sh`),
   with the result recorded in `docs/VERIFICATION.md`.
 - **A docs-only change** needs working relative links, accurate status labels, and
-  `pnpm --filter @cloudstech/clouds-kit test` if examples changed.
+  `pnpm --filter @cloudskit/clouds-kit test` if examples changed.
 
 Report failures with their output. Never describe unverified work as done. Never commit, create a
 remote, push, tag for distribution or publish without the owner's explicit authorization.

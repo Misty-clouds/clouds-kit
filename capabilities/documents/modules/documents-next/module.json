@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "documents-next",
   "capability": "documents",
   "version": "0.2.0",
@@ -55,8 +55,8 @@
   ],
   "packages": [
     {
-      "name": "@cloudstech/documents-core",
-      "version": "0.1.0"
+      "name": "@cloudskit/documents-core",
+      "version": "0.2.0"
     }
   ],
   "contracts": [

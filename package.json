@@ -8,7 +8,7 @@
     "build": "pnpm -r --filter './packages/**' --filter './capabilities/**' run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
-    "release": "pnpm --filter @cloudstech/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release",
-    "release:check": "pnpm --filter @cloudstech/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release --check"
+    "release": "pnpm --filter @cloudskit/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release",
+    "release:check": "pnpm --filter @cloudskit/clouds-kit run build && node packages/kit/dist/clouds-kit.cjs release --check"
   }
 }

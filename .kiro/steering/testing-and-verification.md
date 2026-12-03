@@ -44,7 +44,7 @@ scripts/pilot-blueprint.sh "$(mktemp -d)"
 ### Runtime Package with Persistence
 ```bash
 DOCUMENTS_TEST_DATABASE_URL=postgres://user:pass@localhost/disposable \
-  pnpm --filter @cloudstech/documents-core test
+  pnpm --filter @cloudskit/documents-core test
 # Use a disposable database!
 ```
 
@@ -67,7 +67,7 @@ flutter test      # In a pilot app
 
 ### Draft Schema or Examples
 ```bash
-pnpm --filter @cloudstech/clouds-kit test
+pnpm --filter @cloudskit/clouds-kit test
 # Covers schema-draft.test.ts
 ```
 

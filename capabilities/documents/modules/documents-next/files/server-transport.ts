@@ -1,9 +1,9 @@
-// Created by the Cloudstech toolkit (documents-next {{module.version}}).
+// Created by the CloudsKit toolkit (documents-next {{module.version}}).
 // Project-owned: upgrades never modify this file. Server-side transport for
 // RSC prefetching: forwards the signed-in user's cookies to the API.
 import "server-only";
 import { cookies } from "next/headers";
-import { createDocumentsTransport, type DocumentsTransport } from "@cloudstech/documents-core/client";
+import { createDocumentsTransport, type DocumentsTransport } from "@cloudskit/documents-core/client";
 
 export async function createServerDocumentsTransport(): Promise<DocumentsTransport> {
   const cookieHeader = (await cookies()).toString();

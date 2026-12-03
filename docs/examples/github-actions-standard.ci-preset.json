@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.ci-preset/v1alpha1",
+  "schema": "cloudskit.ci-preset/v1alpha1",
   "$comment": "ILLUSTRATIVE — not released, not installable. Format: docs/MANIFESTS.md; checked by packages/kit/src/schema-draft.test.ts.",
   "id": "github-actions-standard",
   "version": "0.1.0",

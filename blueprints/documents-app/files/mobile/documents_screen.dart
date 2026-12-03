@@ -4,8 +4,8 @@
 // Show it with:
 //   home: DocumentsScreen(repository: DocumentsRepository(HttpDocumentsTransport(apiBaseUrl()!)))
 import 'package:flutter/material.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_models.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_repository.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_models.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_repository.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key, required this.repository});

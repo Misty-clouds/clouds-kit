@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.module/v1",
+  "schema": "cloudskit.module/v1",
   "id": "documents-nestjs",
   "capability": "documents",
   "version": "0.2.0",
@@ -91,7 +91,7 @@
   ],
   "packages": [
     {
-      "name": "@cloudstech/documents-core",
+      "name": "@cloudskit/documents-core",
       "version": "0.2.0"
     }
   ],

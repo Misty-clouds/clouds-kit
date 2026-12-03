@@ -8,5 +8,5 @@
 | Storage keys | `owners/<constant>/…` | `owners/<organizationId>/…` (or the app's prefix) |
 | Cross-scope reads | n/a | a separately named, audited method — never a flag |
 
-Examples in Cloudstech's own estate: CHQ is single-tenant (one owner, no tenant columns);
+Examples in CloudsKit's own estate: CHQ is single-tenant (one owner, no tenant columns);
 LYMB is organization-scoped (`OrgScope` first parameter, `organization_id NOT NULL`).

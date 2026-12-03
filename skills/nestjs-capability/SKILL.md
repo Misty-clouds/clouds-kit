@@ -14,7 +14,7 @@ the toolkit's patterns within them.
 
 ## Workflow
 
-1. Read the app's instruction files and `.cloudstech/profile.json`. Note: tenancy mode, persistence
+1. Read the app's instruction files and `.cloudskit/profile.json`. Note: tenancy mode, persistence
    engine and migration directory, audit requirements, response contract, and any write-ownership
    rules (which process may write which schema).
 2. Prefer an existing toolkit module (`clouds-kit kit list`). Write new code only for what the app
