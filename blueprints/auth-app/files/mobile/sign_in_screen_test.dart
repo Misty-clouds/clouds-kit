@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned.
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:{{profile.flutter.package}}/auth/sign_in_screen.dart';

@@ -1,5 +1,5 @@
 "use client";
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
 // restyle it with your design system. It is never upgraded.
 import { useState, type FormEvent } from "react";
 import { AuthRequestError } from "{{profile.web.importAlias}}{{profile.paths.webLib}}/auth/client";

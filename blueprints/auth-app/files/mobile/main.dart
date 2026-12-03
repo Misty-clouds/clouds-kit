@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaces the
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaces the
 // starter's lib/main.dart to put the app behind sign-in. It is never upgraded.
 //
 // Run it against the API (Android emulator: use http://10.0.2.2:3000):

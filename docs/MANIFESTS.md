@@ -1,4 +1,4 @@
-# Clouds Kit — manifest formats
+# CloudsKit — manifest formats
 
 Every file the toolkit reads or writes has a versioned `schema` id, and readers reject ids they do
 not know. The **authoritative definitions are the Zod schemas**, and this page only summarizes them:

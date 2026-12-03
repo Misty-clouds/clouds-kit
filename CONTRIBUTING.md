@@ -1,4 +1,4 @@
-# Contributing to Clouds Kit
+# Contributing to CloudsKit
 
 Start with [AGENTS.md](AGENTS.md), which has the rules every change must follow, humans included.
 This guide covers *how*: setup, what to version, which checks to run, and how to add each kind of

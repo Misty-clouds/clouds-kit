@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
 // restyle it with your design system or delete it. It is never upgraded.
 //
 // Show it with:

@@ -1,6 +1,6 @@
-# Clouds Kit — architecture
+# CloudsKit — architecture
 
-This is the authoritative description of what Clouds Kit is, what works today, and the direction
+This is the authoritative description of what CloudsKit is, what works today, and the direction
 it is being built in. Related documents:
 
 - [MANIFESTS.md](MANIFESTS.md) — file formats, current and proposed
@@ -17,13 +17,13 @@ it is being built in. Related documents:
 | **Proposed** | A designed interface with no implementation. It may change before it is built. |
 | **Future** | Intended direction. Not yet designed in detail. |
 
-Last reviewed November 19, 2026 against Clouds Kit `eb82e30` and CHQ `ad2eea2`.
+Last reviewed November 19, 2026 against CloudsKit `eb82e30` and CHQ `ad2eea2`.
 
 ---
 
 ## 1. Purpose
 
-Clouds Kit is a reusable development toolkit for CloudsKit applications. It is built to do three
+CloudsKit is a reusable development toolkit for CloudsKit applications. It is built to do three
 things:
 
 1. **Create complete applications** — a backend, web and/or mobile app with shared contracts, working
@@ -402,7 +402,7 @@ CHQ's human-gating rules for production deploys and credential changes.
 
 ### Boundary ([ADR-0008](adr/0008-infrastructure-boundary.md))
 
-**Clouds Kit generates deployment configuration from a versioned preset. The Clouds infrastructure
+**CloudsKit generates deployment configuration from a versioned preset. The Clouds infrastructure
 tooling provisions and deploys.** The toolkit contains no deploy, SSH, provisioning, or server-agent
 code. The current behavior of `clouds deploy|status|logs|stop` is preserved, and a preset targets
 `clouds`' existing input contract. If a preset needs something `clouds` doesn't do, that is listed
@@ -438,7 +438,7 @@ version.
 
 ## 12. CHQ integration and storage domains
 
-CHQ can coordinate toolkit work, show results and keep execution history. Clouds Kit must work the
+CHQ can coordinate toolkit work, show results and keep execution history. CloudsKit must work the
 same way directly on a developer's computer. CHQ never becomes a dependency of a generated app.
 
 **Works today** (CHQ, uncommitted pilot work recorded in [VERIFICATION.md](VERIFICATION.md)):
@@ -471,7 +471,7 @@ same way directly on a developer's computer. CHQ never becomes a dependency of a
 | Domain | Owner | Where | Credentials |
 | --- | --- | --- | --- |
 | Application uploads (e.g. the documents capability) | each client app | the app's own S3/R2 bucket | the app's runtime env |
-| Toolkit release distribution | Clouds Kit | git: `releases/` + tags on the toolkit remote (no remote yet). A binary artifact store only if ever justified (D3). | toolkit maintainers |
+| Toolkit release distribution | CloudsKit | git: `releases/` + tags on the toolkit remote (no remote yet). A binary artifact store only if ever justified (D3). | toolkit maintainers |
 | CHQ coding artifacts (patches + manifests) | CHQ orchestrator | persistent volume, then a private R2 bucket | orchestrator, write-only |
 
 CHQ's existing public `chq-artifacts` bucket, which holds agent and installer binaries, is CHQ
@@ -556,7 +556,7 @@ A foreign file at a target path blocks a fresh install. Supported versions and m
 - In CHQ's executor, verification profiles run only inside CHQ's own worktree. Delegating to a
   separate client repository needs a repository-selection design. Durable artifact storage is the C1
   requirement above.
-- **Naming.** The project is **Clouds Kit** (repository and binary `clouds-kit`). The `@cloudskit/*`
+- **Naming.** The project is **CloudsKit** (repository and binary `clouds-kit`). The `@cloudskit/*`
   npm scope and the `.cloudskit/` folder stay, because they are the company namespace. Released module
   versions still have "CloudsKit toolkit" in generated-file headers, because they are immutable. Each
   module's next version carries the new name.

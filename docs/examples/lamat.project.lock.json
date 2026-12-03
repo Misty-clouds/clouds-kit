@@ -8,19 +8,19 @@
     "api": {
       "path": "apps/api",
       "framework": "nestjs",
-      "starter": { "id": "nestjs-api", "version": "0.3.0", "sha256": "1fc916b3d59e2debf11916ac5fd8ff34b1abbf6a489f7040ca4ce53cdf30f15d" },
+      "starter": { "id": "nestjs-api", "version": "0.3.0", "sha256": "2196f3de09de0d6d1b433751d740aa4a9ab953279b2b06471c7caeff377cd26e" },
       "lock": "apps/api/.cloudskit/kit.lock.json"
     },
     "web": {
       "path": "apps/web",
       "framework": "nextjs",
-      "starter": { "id": "nextjs-web", "version": "0.1.0", "sha256": "8f7270b8ca0ee3fe4dafbbe38d89930a2fee659142d03646078dbe4dbe0f3ce7" },
+      "starter": { "id": "nextjs-web", "version": "0.1.0", "sha256": "f581a2a478910d4035bd65c8c4f195a803a3a81c34972ddad144c56083744417" },
       "lock": "apps/web/.cloudskit/kit.lock.json"
     },
     "mobile": {
       "path": "apps/mobile",
       "framework": "flutter",
-      "starter": { "id": "flutter-app", "version": "0.2.0", "sha256": "53e0ffe6e678a52076c67e292dd08fd0eeea25f19fff6c8b1fb920f020f1c072" },
+      "starter": { "id": "flutter-app", "version": "0.2.0", "sha256": "8323bd6d060b5ac2ce39d8fa050e4e0b93ba5a50b3ffbaa3021ee3845e501b71" },
       "lock": "apps/mobile/.cloudskit/kit.lock.json"
     }
   },

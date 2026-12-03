@@ -60,7 +60,7 @@ changed one of them: ADR-0006 said starters are planned "in memory".
   proof.
 - Apps are processed in role order (backend, web, mobile). Released manifests sort their keys, so
   file order alone would not give that.
-- `create` refuses a target inside an existing Clouds Kit project or app. Adding apps to a project is
+- `create` refuses a target inside an existing CloudsKit project or app. Adding apps to a project is
   `app add` (proposed).
 - Blueprint `environment` values are documented in `.env.example`. `dev` wires connections, but not
   arbitrary blueprint variables.

@@ -233,7 +233,7 @@ describe("create <blueprint>", () => {
   test("a create inside an existing project is refused", async () => {
     await assert.rejects(
       createFromBlueprint({ open, blueprint: "documents-app", name: "nested", dir: join(base, "webonly", "nested"), selection: selection({ yes: true }), sets: {}, examples: true, install: false, dryRun: true, log: () => {} }),
-      /inside an existing Clouds Kit project/
+      /inside an existing CloudsKit project/
     );
   });
 });

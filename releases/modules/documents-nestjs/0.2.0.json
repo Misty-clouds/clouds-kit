@@ -222,7 +222,7 @@
             "apps/api/src/documents/documents.controller.ts",
             "apps/api/src/documents/r2-storage.service.ts"
           ],
-          "repository": "CHQ"
+          "repository": "a private production application"
         }
       ]
     },

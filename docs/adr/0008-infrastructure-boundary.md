@@ -13,7 +13,7 @@ deployment configuration from the Clouds infrastructure tooling. That tooling is
 - the bootstrap installer
 
 ## Decision
-- **Clouds Kit may generate deployment configuration from a versioned infrastructure preset.** That
+- **CloudsKit may generate deployment configuration from a versioned infrastructure preset.** That
   covers `clouds.yaml`, Compose files, Dockerfiles, and server env examples. It must never provision,
   deploy, SSH, hold credentials, or ship server-agent code.
 - A preset targets the infrastructure tooling's **existing input contract** and must not require

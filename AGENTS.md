@@ -1,4 +1,4 @@
-# AGENTS.md — how to work in Clouds Kit
+# AGENTS.md — how to work in CloudsKit
 
 Rules for any agent or developer changing this repository. Read this first, then:
 

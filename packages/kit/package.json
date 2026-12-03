@@ -1,7 +1,7 @@
 {
   "name": "@cloudskit/clouds-kit",
   "version": "0.5.0",
-  "description": "Clouds Kit CLI: starters, capability modules, agent skills, installation records and verification.",
+  "description": "CloudsKit CLI: starters, capability modules, agent skills, installation records and verification.",
   "license": "MIT",
   "private": true,
   "bin": { "clouds-kit": "dist/clouds-kit.cjs" },

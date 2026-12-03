@@ -116,7 +116,7 @@
   "provenance": {
     "sources": [
       {
-        "repository": "CHQ",
+        "repository": "a private production application",
         "commit": "70f3e50",
         "paths": [
           "packages/sdk/src/query-keys.ts",

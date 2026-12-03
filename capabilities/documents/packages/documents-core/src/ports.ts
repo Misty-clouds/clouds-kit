@@ -87,7 +87,7 @@ export interface DocumentAudit {
 }
 
 export interface DocumentPolicy {
-  /** Largest accepted object. CHQ uses 25 MB, LYMB 4 MB — it is the app's decision. */
+  /** Largest accepted object, for example 25 MB or 4 MB: it is the app's decision. */
   maxBytes: number;
   /** When set, only these MIME types are accepted. */
   allowedMimeTypes?: readonly string[];

@@ -1,13 +1,13 @@
 ---
 name: clouds-kit
-description: Select, install, customize and verify Clouds Kit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.
+description: Select, install, customize and verify CloudsKit starters, blueprints and capability modules in any application. Use before adding a reusable capability (documents, invoices, bookings, payments, notifications, auth), creating a new app from a starter, or creating a multi-app project from a blueprint.
 version: 0.3.0
 frameworks: [any]
 model_task: coding
 kind: coding
 ---
 
-# Clouds Kit
+# CloudsKit
 
 The toolkit supplies proven functionality; the application keeps its own design, branding,
 business rules and boundaries. Never trade an application rule for toolkit convenience.

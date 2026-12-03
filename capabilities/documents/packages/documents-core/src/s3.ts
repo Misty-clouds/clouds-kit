@@ -22,7 +22,7 @@ export interface S3StorageConfig {
 
 /**
  * Reads S3/R2 settings from an environment map using a caller-chosen prefix,
- * so each app keeps its own names (CHQ: CLOUDFLARE_R2_*, LYMB: R2_*).
+ * so each app keeps its own names (for example CLOUDFLARE_R2_* or R2_*).
  * Returns undefined when any required value is missing — storage is then
  * "not configured" and the service answers 503 rather than guessing.
  */

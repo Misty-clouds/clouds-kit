@@ -83,7 +83,7 @@
             "apps/mobile/lib",
             "apps/mobile/pubspec.yaml"
           ],
-          "repository": "CHQ"
+          "repository": "a private production application"
         },
         {
           "commit": "37a9a08",

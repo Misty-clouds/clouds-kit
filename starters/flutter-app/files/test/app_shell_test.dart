@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(_wrap(const AppShell()));
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Created with Clouds Kit. This shell is unbranded: bring your own theme and screens.'),
+    expect(find.text('Created with CloudsKit. This shell is unbranded: bring your own theme and screens.'),
         findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Settings')));

@@ -208,7 +208,7 @@ export async function createFromBlueprint(input: {
   // Target checks before anything else, so a doomed create never stages.
   if (existsSync(root) && (await readdir(root)).length) throw new KitError(`${root} exists and is not empty`);
   const enclosing = findWorkspaceRoot(dirname(root)) ?? findUp(dirname(root), [PROFILE_FILE]);
-  if (enclosing) throw new KitError(`${root} is inside an existing Clouds Kit project or app (${enclosing})`, ["Create the project somewhere else; nested projects are not supported."]);
+  if (enclosing) throw new KitError(`${root} is inside an existing CloudsKit project or app (${enclosing})`, ["Create the project somewhere else; nested projects are not supported."]);
 
   // 1. Resolve.
   const chosen = await resolveSelection(bp, input.selection, input.prompter);

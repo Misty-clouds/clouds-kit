@@ -1,4 +1,4 @@
-# Clouds Kit — roadmap
+# CloudsKit — roadmap
 
 Milestones are sequenced by dependency, not by date. A milestone is done only when **every**
 acceptance criterion is proven by a command recorded in [VERIFICATION.md](VERIFICATION.md).
