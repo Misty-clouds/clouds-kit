@@ -120,7 +120,7 @@ Example in module.json:
 Every module must:
 1. Test against contract fixtures
 2. Pass in fresh starter app
-3. Pass in existing app (pilot-existing-chq.sh)
+3. Pass in existing app (pilot-existing.sh)
 4. Declare verification profile in module.json
 
 #[[file:CONTRIBUTING.md]]

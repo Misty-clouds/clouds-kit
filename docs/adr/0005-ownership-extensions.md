@@ -15,7 +15,7 @@ customize.
 - **Workflows** are whole files named `.github/workflows/clouds-*.yml`, owned as `generated`, and
   recorded in the project lock. The toolkit never edits or overwrites a workflow it did not write.
   Team changes belong in preset options, or in separate team-owned workflows.
-- **Infrastructure:** `clouds.yaml`, the Compose file and `server.env.example` are `generated`.
+- **Infrastructure:** `deploy.yaml`, the Compose file and `server.env.example` are `generated`.
   Dockerfiles are `scaffold`.
 - **No merge markers or managed regions inside files.** An edited generated file gets
   `<file>.kit-new` on upgrade, exactly as module files do today.

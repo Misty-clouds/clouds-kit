@@ -8,15 +8,15 @@
 | --- | --- | --- |
 | [booking.blueprint.json](booking.blueprint.json) | blueprint | Booking with NestJS/Express, Next.js/React, Flutter/React Native choices; booking and auth required; notifications and haptics optional. |
 | [github-actions-standard.ci-preset.json](github-actions-standard.ci-preset.json) | CI preset | Per-app checks and builds, image release preparation with a justified `packages: write`, and an approval-gated manual deploy. |
-| [clouds-compose.infra-preset.json](clouds-compose.infra-preset.json) | infrastructure preset | Generation for CHQ's existing `clouds deploy` contract, and the missing pre-deploy migration feature. |
-| [lamat.project.json](lamat.project.json) | project manifest | What `create booking lamat --backend nestjs --web nextjs --mobile flutter --ci … --infra …` records. |
-| [lamat.project.lock.json](lamat.project.lock.json) | project lock | The resolved versions, the contract map and root-level files. Checksums are zero placeholders. |
+| [compose-host.infra-preset.json](compose-host.infra-preset.json) | infrastructure preset | Generation for a separate deployment tool's existing input contract, and the missing pre-deploy migration feature. |
+| [bookly.project.json](bookly.project.json) | project manifest | What `create booking bookly --backend nestjs --web nextjs --mobile flutter --ci … --infra …` records. |
+| [bookly.project.lock.json](bookly.project.lock.json) | project lock | The resolved versions, the contract map and root-level files. Checksums are zero placeholders. |
 
 All starters and modules referenced here are **planned**. `packages/kit/src/schema-draft.test.ts`
 checks that:
 
 - every file parses against its draft schema and starts its `$comment` with `ILLUSTRATIVE`
-- `resolveComposition` reproduces `lamat.project.json` and handles each `create` variant from the brief
+- `resolveComposition` reproduces `bookly.project.json` and handles each `create` variant from the brief
 - the lock agrees with the blueprint and the manifest
 - no illustrative id is released
 

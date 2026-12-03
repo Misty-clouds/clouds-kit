@@ -5,20 +5,20 @@ acceptance criterion is proven by a command recorded in [VERIFICATION.md](VERIFI
 Design references: [ARCHITECTURE.md](ARCHITECTURE.md) and [adr/](adr/README.md).
 
 ```text
-M0 foundation ─▶ M1 project engine ─▶ M2 starters ─▶ M3 blueprint engine ─▶ M4 auth ─▶ M5 booking + Lamat
+M0 foundation ─▶ M1 project engine ─▶ M2 starters ─▶ M3 blueprint engine ─▶ M4 auth ─▶ M5 booking + sample app
                                                          │                                  │
                                                          ├─▶ M6 CI presets ─────────────────┤
-                                                         └─▶ M7 infra presets (needs CHQ I1)┘
+                                                         └─▶ M7 infra presets (needs I1) ───┘
                                                                                              ▼
                                                                M8 framework expansion (Express, React, RN)
-Independent tracks:  D1 distribution (needs authorization)   C1 CHQ durable artifacts   I1 clouds pre-deploy job
+Independent tracks:  D1 distribution (needs authorization)   C1 orchestrator durable artifacts   I1 deploy-tool pre-deploy job
 ```
 
 **Why this order:**
 - The composition engine (M1, M3) is proven with assets that already work (documents), so engine bugs
   and booking-design bugs never show up at the same time.
 - Auth comes before booking because booking scopes reservations by identity, and auth can be
-  extracted from proven CHQ/LYMB code.
+  extracted from code proven in existing production apps.
 - Framework expansion comes last, because each framework multiplies the work of every capability.
 
 ---

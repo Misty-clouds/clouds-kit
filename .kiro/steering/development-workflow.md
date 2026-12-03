@@ -36,7 +36,7 @@ pnpm release:check
 | Project level | `scripts/pilot-project.sh "$(mktemp -d)"` |
 | Blueprint | `pnpm release` then `scripts/pilot-blueprint.sh "$(mktemp -d)"` |
 | Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudskit/documents-core test` |
-| Module for existing apps | `scripts/pilot-existing-chq.sh` |
+| Module for existing apps | `scripts/pilot-existing.sh` |
 | Flutter module | `flutter analyze && flutter test` in pilot app |
 
 ## What to Version
