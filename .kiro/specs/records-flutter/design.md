@@ -13,8 +13,8 @@ SDK.
 - `schema`: `cloudskit.module/v1`, `capability`: `records`, `version`: `0.1.0`.
 - `contracts`: `["records.http/v1"]`.
 - `requires.profile`: `["flutter.package"]`.
-- `options`: copy `name`, `fields` and `route` from `records-next` **with identical keys,
-  defaults and patterns**, so one command line works for every framework. Add
+- `options`: copy `name` and `fields` from `records-next` **with identical keys,
+  defaults and patterns**, so one command line works for every framework. The API always mounts the resource at `/<name>` (there is no `route` option). Add
   `screen` (`none|example`, default `none`).
 - `files`:
 
@@ -29,7 +29,10 @@ SDK.
 | `records_controller_test.dart` | `test/cloudskit/records_controller_test.dart` | generated |
 | `records_screen.dart` (only `when options.screen=example`) | `lib/{{options.name}}/{{options.name}}_screen.dart` | example |
 
-Check how `documents-next` declares a conditional `page=example` file and use the same mechanism.
+Module files may only be `generated` or `scaffold` (no `example`), so the screen is `scaffold`,
+like the records-next page. Check how records-next declares its conditional `page=example` file
+and use the same mechanism. The field model is shared: read `capabilities/records/shared/records.ts`
+and port its grammar, reserved names (`id`, `ownerId`, `createdAt`, `updatedAt`) and validation exactly.
 
 ## Components
 
@@ -50,15 +53,16 @@ once and parsed at runtime, exactly as the TypeScript modules do.
 
 `RecordItem { String id; Map<String, Object?> values; DateTime createdAt; DateTime updatedAt; }`
 with `fromJson`/`toJson` driven by `fields`. Dates are `yyyy-mm-dd` on the wire and `DateTime` in
-Dart. `RecordsException(int status, String code, String message)`. Match the error body in the
-fixtures exactly.
+Dart. `RecordsException(int statusCode, String message, Map<String, String>? fieldErrors)`, matching
+the contract error body `{ statusCode, message, fieldErrors? }` (400 carries `fieldErrors`; 401,
+404 and 503 do not). Optional fields always come back, as `null` when empty.
 
 ### `records_transport.dart` and `records_repository.dart`
 
 Reuse the transport shape of `auth_transport.dart`:
 `Future<Object?> send(String method, String path, {Object? body, String? bearerToken})`. The
 repository takes the transport, a token provider (`Future<String?> Function()`, wired from
-`AuthController`) and `basePath = '/{{options.route}}'`.
+`AuthController`) and `basePath = '/{{options.name}}'`.
 
 ### `records_controller.dart`
 
