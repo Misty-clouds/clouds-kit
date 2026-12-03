@@ -112,3 +112,18 @@ dd { margin: 0; }
   .content main { padding: 20px 16px; }
   .page-header { flex-direction: column; }
 }
+
+/* TaskFlow dashboard (app-owned). */
+a.button { text-decoration: none; }
+.empty h2 { margin-bottom: 6px; }
+.empty .button { margin-top: 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat { display: grid; gap: 2px; }
+.stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.stat-value { font-size: 2.2rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat-alert { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.stat-alert .stat-value { color: var(--danger); }
+.due-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.due-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.due-list li:last-child { border-bottom: none; }
+.overdue { color: var(--danger); font-weight: 600; white-space: nowrap; }

@@ -16,11 +16,11 @@
   - Add `examples/README.md`
   - _Requirements: 1.5_
 
-- [ ] 3. TaskFlow dashboard
-  - [ ] 3.1 `apps/web/lib/dashboard.ts`: `taskSummary(tasks, today)` returning open, done and
+- [x] 3. TaskFlow dashboard
+  - [x] 3.1 `apps/web/lib/dashboard.ts`: `taskSummary(tasks, today)` returning open, done and
     due-or-overdue counts, with a `node:test` test
-  - [ ] 3.2 `apps/web/app/page.tsx`: counts and empty state from the generated list hook
-  - [ ] 3.3 App name "TaskFlow" in the frame and title
+  - [x] 3.2 `apps/web/app/page.tsx`: counts and empty state from the generated list hook
+  - [x] 3.3 App name "TaskFlow" in the frame and title
   - _Requirements: 2.1, 2.2, 2.3_
 
 - [ ] 4. Spendly dashboard
