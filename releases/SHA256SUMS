@@ -1,9 +1,14 @@
+4d50b0fd64508f0f4796f54bf08e20a0019f7492aca5be2714075377f0601d86  blueprints/auth-app/0.1.0.json
 14ace96eb55a4cfa87bd5345bfafce2d89f867f710d4f85e0a91fab1670525d9  blueprints/documents-app/0.1.0.json
+be18fc3ebbb02e1902f54b4e1d73548c381607f13b137d7a80d102cc4acc05b0  modules/auth-flutter/0.1.0.json
+958f3128c7d72aff87605dea9d2aae4e1526d28fddd836792b73ff9c1632865f  modules/auth-nestjs/0.1.0.json
+2b02808345231a44cb542a6563c9c6c4ceaabea61c9bfecdde7f3e86e0dca49b  modules/auth-next/0.1.0.json
 1c9fb1dd92a3e4f08eca62315e58211f9538e69c76f3fbbb85a18855358f3839  modules/documents-flutter/0.1.0.json
 6639ed40192b0ad00545b69edf2c318e3bb3cea463c014a1e4ff53c900b2f2ac  modules/documents-flutter/0.1.1.json
 c56e37768445d47b402f8470b7dedd449a1f6ef3915620bbdbce0fa6872624f5  modules/documents-nestjs/0.1.0.json
 822edddf87f6f349e6a43b4f0aa94d37703ba49727de5895ce286ba1c9aac5b2  modules/documents-nestjs/0.2.0.json
 c2ec3557c60df69627d7992eae7112edd126b1c18b43157f00ce972bf4a4a9a9  modules/documents-next/0.1.0.json
+811ac0a71c7028ada6f82594237aab46017437d1f8ff19504f91023a72ffdfe7  modules/documents-next/0.2.0.json
 600b12a1b386cbf10b1d3fb5c569e79e6a712b10c437e1e46521498565ef104f  packages/cloudstech-documents-core-0.1.0.source.sha256
 8d2e9f67fe1a3247c863837e8132b0327c671bb44c1311631c812f138ca1cf71  packages/cloudstech-documents-core-0.1.0.tgz
 07a5a403962b0e694b366610a614b95bc4ab5e6261086cd1f8562ff8d6ce2449  packages/cloudstech-documents-core-0.2.0.source.sha256
@@ -14,6 +19,7 @@ f8f2c4667168df4bc4ff6f5a74916f3bb7b41ccdb46c342310984c5c7bbc99c0  skills/clouds-
 5807c47003cecea5f9860ce4937588515f81f4b58f4c6152d2a56db44aab58d0  skills/documents-integration/0.1.0.json
 d010833c620f24ee0c44b3b4bf6b024d6cdb837e9d801da14385e810d42f2856  skills/nestjs-capability/0.1.0.json
 448cad0f7354d6703872cb758c33c5bc96a3820152d6accad6876a08213ba985  starters/flutter-app/0.1.0.json
+176b52a1243415aa92dbd4304f5c4695122bb4a432d9ff31f9d033782210c083  starters/flutter-app/0.2.0.json
 04b6494d977312c4eaf04f931a4979281d393a447dcfcb20787e73b7a188eeba  starters/nestjs-api/0.1.0.json
 45d9ecb55803e19cecbdec9ae2e5a94f23d607c68c7fec17d827eb9e74ae783c  starters/nestjs-api/0.2.0.json
 5bb1d7b3be12889987044aa478972923ff40dfb29886b88901055cb8ed626638  starters/nestjs-api/0.3.0.json

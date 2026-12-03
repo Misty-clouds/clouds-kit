@@ -1,0 +1,102 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "auth-next",
+  "capability": "auth",
+  "version": "0.1.0",
+  "summary": "Auth client for Next.js: typed auth.http/v1 client over cookie sessions and TanStack Query hooks (useSession, useSignIn, useSignUp, useSignOut). Headless: no UI.",
+  "framework": {
+    "id": "nextjs",
+    "range": ">=14.0.0 <17.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@tanstack/react-query": ">=5.0.0",
+      "react": ">=18.2.0"
+    },
+    "profile": [
+      "web.transport"
+    ]
+  },
+  "assertions": [
+    {
+      "when": "profile.web.transport=custom",
+      "check": "profile.web.requestImport!=",
+      "message": "profile web.transport is \"custom\": set web.requestImport to the module exporting `authRequest` (an AuthRequest over your API client)"
+    }
+  ],
+  "options": [
+    {
+      "key": "route",
+      "description": "Where the API mounted the auth routes",
+      "default": "auth",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    },
+    {
+      "key": "queryRoot",
+      "description": "Root segment of the auth query keys",
+      "default": "auth",
+      "pattern": "[a-zA-Z][a-zA-Z0-9-]*"
+    },
+    {
+      "key": "tests",
+      "description": "Generate a node:test client test (node) or none",
+      "default": "node",
+      "pattern": "node|none"
+    }
+  ],
+  "contracts": [
+    "auth.http/v1"
+  ],
+  "files": [
+    {
+      "source": "transport.ts",
+      "target": "{{profile.paths.webLib}}/auth/transport.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "client.ts",
+      "target": "{{profile.paths.webLib}}/auth/client.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "keys.ts",
+      "target": "{{profile.paths.webLib}}/auth/keys.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "hooks.ts",
+      "target": "{{profile.paths.webLib}}/auth/hooks.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "client.test.ts",
+      "target": "test/auth-client.test.ts",
+      "ownership": "generated",
+      "when": "options.tests=node"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "nextSteps": [
+    "Client components: import { useSession, useSignIn, useSignUp, useSignOut } from the generated lib/auth/hooks.ts.",
+    "The browser never sees a token: the API sets an httpOnly cookie, so the API must allow this app's origin with credentials (CORS).",
+    "Build the sign-in screens with this app's own design system: the module ships no components."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "ac186fd",
+        "paths": [
+          "capabilities/auth/contract/README.md",
+          "capabilities/documents/modules/documents-next/files/transport.ts"
+        ],
+        "notes": "Authored for the toolkit (ADR-0011) to the auth.http/v1 contract, following the documents-next transport and query-key conventions."
+      }
+    ]
+  }
+}

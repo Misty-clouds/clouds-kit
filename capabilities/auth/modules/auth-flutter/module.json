@@ -1,0 +1,88 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "auth-flutter",
+  "capability": "auth",
+  "version": "0.1.0",
+  "summary": "Auth client for Flutter: Dart models, transport interface, repository, token store interface and a ChangeNotifier session controller, with contract and controller tests. Headless.",
+  "framework": {
+    "id": "flutter",
+    "range": ">=3.3.0 <4.0.0"
+  },
+  "runtime": {
+    "dart": ">=3.3.0 <4.0.0"
+  },
+  "requires": {
+    "profile": [
+      "flutter.package"
+    ]
+  },
+  "options": [
+    {
+      "key": "route",
+      "description": "Where the API mounted the auth routes",
+      "default": "auth",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    }
+  ],
+  "contracts": [
+    "auth.http/v1"
+  ],
+  "files": [
+    {
+      "source": "auth_models.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_models.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth_transport.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_transport.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth_repository.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_repository.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "token_store.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/token_store.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth_controller.dart",
+      "target": "{{profile.paths.flutterLib}}/cloudstech/auth/auth_controller.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth_contract_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudstech/auth_contract_test.dart",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth_controller_test.dart",
+      "target": "{{profile.paths.flutterTest}}/cloudstech/auth_controller_test.dart",
+      "ownership": "generated"
+    }
+  ],
+  "verify": [
+    "flutter"
+  ],
+  "nextSteps": [
+    "Implement AuthTransport over this app's HTTP client (JSON in and out; send `Authorization: Bearer` only when send() passes a token).",
+    "Back TokenStore with secure storage (e.g. flutter_secure_storage: Keychain/Keystore) before shipping; MemoryTokenStore forgets the session on every launch.",
+    "Create one AuthController(AuthRepository(transport), store), call restore() at startup, and switch UI on its status with ListenableBuilder.",
+    "Build sign-in screens with this app's own theme — the module ships no widgets."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "ac186fd",
+        "paths": [
+          "capabilities/auth/contract/README.md"
+        ],
+        "notes": "Authored, not extracted (ADR-0011): the Dart models are written to the auth.http/v1 contract and proven against its fixtures. No reference consumer has proven it yet."
+      }
+    ]
+  }
+}

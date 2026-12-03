@@ -15,15 +15,15 @@ Frameworks: NestJS, Express, Next.js, React, Flutter, and React Native.
 
 ## Status — what works and what is planned
 
-Toolkit 0.4.0 (pilot). Local repository only, with no hosted remote or published registry yet.
+Toolkit 0.5.0 (pilot). Local repository only, with no hosted remote or published registry yet.
 
 | | Today | Planned (see [ROADMAP](docs/ROADMAP.md)) |
 | --- | --- | --- |
-| Starters | **Works:** `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (native Flutter) | Express, React, React Native (M8) |
-| Capabilities | **Works:** `documents` for NestJS, Next.js and Flutter | `auth` (M4), `booking` (M5), `haptics` and `notifications` (M8) |
+| Starters | **Works:** `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (native Flutter, Material 3 app shell) | Express, React, React Native (M8) |
+| Capabilities | **Works:** `documents` and `auth` (email/password; cookie sessions for browsers, bearer for native) for NestJS, Next.js and Flutter | Database-backed users and organizations for `auth` (M4), `booking` (M5), `haptics` and `notifications` (M8) |
 | Install into existing apps | **Works:** `kit add <module\|capability> [--target <app>]` with preview, transactions, recovery, upgrades | More capabilities (M4, M5, M8) |
 | Multi-app repositories | **Works:** `project init\|show\|sync\|install`, `project.json` + `project.lock.json`, root `doctor --verify` and `kit recover` (M1, M3) | `app add` |
-| Multi-app projects (blueprints) | **Works:** `create <blueprint> <name>` with role flags, `--yes`, TTY prompts, `--dry-run`, one transaction, `contracts/contracts.json`, contract compatibility, `clouds-kit dev` (M3). Released: `documents-app`. | booking blueprint and Lamat (M5); [booking design](docs/examples/booking.blueprint.json) is illustrative |
+| Multi-app projects (blueprints) | **Works:** `create <blueprint> <name>` with role flags, `--yes`, TTY prompts, `--dry-run`, one transaction, `contracts/contracts.json`, contract compatibility, `clouds-kit dev` (M3). Released: `documents-app`, `auth-app` (API + signed-in web app + Flutter app shell). | booking blueprint and Lamat (M5); [booking design](docs/examples/booking.blueprint.json) is illustrative |
 | GitHub Actions presets | **Draft:** schema and example | `ci add` / `create --ci` (M6) |
 | Infrastructure presets | **Draft:** schema and example targeting CHQ's `clouds deploy` | `infra add` / `create --infra` (M7) |
 | Agent skills | **Works:** `clouds-kit`, `documents-integration`, `nestjs-capability` | Blueprint and preset skills when those ship |
@@ -53,6 +53,11 @@ Review the profile, then `kit add`.
 **A whole project from a blueprint** (works since M3):
 
 ```bash
+clouds-kit create auth-app acme --yes                     # API + signed-in Next.js app + Flutter app shell
+cd acme && clouds-kit dev                                 # open http://localhost:3001 and create an account
+clouds-kit kit add documents --target api                 # add a feature to the running project…
+clouds-kit kit add documents --target web --set page=example   # …and its screen, already behind sign-in
+
 clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flutter   # or --yes; --web none …
 clouds-kit create documents-app docsy --yes --dry-run      # the full multi-app plan, writes nothing
 cd docsy && clouds-kit doctor --verify                     # every app, plus contract compatibility

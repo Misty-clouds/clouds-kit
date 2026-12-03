@@ -1,0 +1,1 @@
+{ "user": { "id": "0194f0b2-9d2f-7e4b-8b62-3a7d4f2c8b21", "email": "ada@example.com", "name": "Ada Lovelace", "createdAt": "2026-12-03T10:00:00.000Z" }, "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTk0ZjBiMi05ZDJmLTdlNGItOGI2Mi0zYTdkNGYyYzhiMjEiLCJpYXQiOjE3NjQ3NTYwMDAsImV4cCI6MTc2NTM2MDgwMH0.c2lnbmF0dXJl", "expiresAt": "2026-12-10T10:00:00.000Z" }

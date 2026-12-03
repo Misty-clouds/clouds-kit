@@ -1,0 +1,172 @@
+{
+  "schema": "cloudstech.module/v1",
+  "id": "auth-nestjs",
+  "capability": "auth",
+  "version": "0.1.0",
+  "summary": "Auth API for NestJS: email/password sign-up and sign-in, scrypt hashes, signed sessions as httpOnly cookies (browsers) or bearer tokens (native), and request.user for every other module.",
+  "framework": {
+    "id": "nestjs",
+    "range": ">=10.0.0 <12.0.0"
+  },
+  "runtime": {
+    "node": ">=20.19"
+  },
+  "requires": {
+    "packages": {
+      "@nestjs/common": ">=10.0.0",
+      "@nestjs/core": ">=10.0.0",
+      "reflect-metadata": ">=0.1.13"
+    },
+    "profile": [
+      "tenancy.mode"
+    ]
+  },
+  "assertions": [
+    {
+      "check": "profile.tenancy.mode=single",
+      "message": "auth-nestjs 0.1 supports single-tenant apps (profile tenancy.mode=single); organization membership is planned"
+    }
+  ],
+  "options": [
+    {
+      "key": "route",
+      "description": "Controller mount path",
+      "default": "auth",
+      "pattern": "[a-z0-9][a-z0-9/-]*"
+    },
+    {
+      "key": "directory",
+      "description": "Folder under paths.nestModules for the generated module",
+      "default": "auth",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    {
+      "key": "store",
+      "description": "User store wired in auth.providers.ts: file (a git-ignored JSON file, survives restarts) or memory",
+      "default": "file",
+      "pattern": "file|memory"
+    },
+    {
+      "key": "dataDir",
+      "description": "Folder, relative to the app root, for the file store and the generated development secret",
+      "default": ".data",
+      "pattern": "[a-zA-Z0-9._][a-zA-Z0-9._/-]*"
+    },
+    {
+      "key": "cookieName",
+      "description": "Name of the httpOnly session cookie",
+      "default": "session",
+      "pattern": "[a-zA-Z][a-zA-Z0-9_-]*"
+    },
+    {
+      "key": "ttlHours",
+      "description": "Session lifetime in hours",
+      "default": "168",
+      "pattern": "[1-9][0-9]{0,4}"
+    },
+    {
+      "key": "envPrefix",
+      "description": "Prefix of the auth environment variables",
+      "default": "AUTH_",
+      "pattern": "[A-Z][A-Z0-9_]*_"
+    },
+    {
+      "key": "tests",
+      "description": "Generate a node:test HTTP test (node) or none",
+      "default": "node",
+      "pattern": "node|none"
+    }
+  ],
+  "env": [
+    {
+      "name": "{{options.envPrefix}}SECRET",
+      "required": true,
+      "secret": true,
+      "description": "Session signing key, at least 32 characters (e.g. `openssl rand -base64 32`). Required in production; development generates one under the data folder"
+    }
+  ],
+  "contracts": [
+    "auth.http/v1"
+  ],
+  "files": [
+    {
+      "source": "auth.tokens.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.tokens.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.crypto.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.crypto.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.stores.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.stores.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.config.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.config.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.service.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.service.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.guard.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.guard.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.controller.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.controller.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.module.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.module.ts",
+      "ownership": "generated"
+    },
+    {
+      "source": "auth.providers.ts",
+      "target": "{{profile.paths.nestModules}}/{{options.directory}}/auth.providers.ts",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "auth.e2e.test.ts",
+      "target": "test/auth.e2e.test.ts",
+      "ownership": "generated",
+      "when": "options.tests=node"
+    }
+  ],
+  "patches": [
+    {
+      "kind": "nest-module-import",
+      "target": "{{profile.paths.nestAppModule}}",
+      "symbol": "AuthModule",
+      "from": "./{{options.directory}}/auth.module"
+    }
+  ],
+  "verify": [
+    "node-typescript"
+  ],
+  "nextSteps": [
+    "Every request now carries request.user when signed in; protect routes with @UseGuards(RequireAuth) and read the caller with @CurrentUser().",
+    "Set the auth SECRET variable from .env.example (32+ characters) wherever NODE_ENV=production; development generates one in the data folder (.data/ by default).",
+    "Before deploying, replace the development user store in auth.providers.ts with a database-backed UserStore."
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "repository": "clouds-kit",
+        "commit": "ac186fd",
+        "paths": [
+          "capabilities/auth/contract/README.md"
+        ],
+        "notes": "Authored for the toolkit (ADR-0011), written to the auth.http/v1 contract. Session model follows the proven split: httpOnly cookies for browsers, bearer tokens for native clients."
+      }
+    ]
+  }
+}

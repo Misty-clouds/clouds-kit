@@ -20,14 +20,14 @@ Toolkit 0.4.0 (pilot). Local repository only.
 
 **What Works:**
 - Starters: nestjs-api, nextjs-web, flutter-app
-- Capabilities: documents (NestJS, Next.js, Flutter)
+- Capabilities: documents and auth (NestJS, Next.js, Flutter)
 - Multi-app repositories and projects
-- Blueprint: documents-app
+- Blueprints: documents-app, auth-app
 
 **What Doesn't Exist Yet:**
 - CI presets (Draft)
 - Infrastructure presets (Draft)  
-- auth and booking capabilities (Planned)
+- booking capability (Planned); auth organizations and database-backed users (Planned)
 - Express, React, React Native starters (Planned)
 
 ## Important Files
