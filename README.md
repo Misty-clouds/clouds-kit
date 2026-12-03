@@ -35,14 +35,19 @@ no command uses it), **Proposed** (designed interface, not built), **Future** (d
 
 Needs Node.js 20.19+, pnpm 10 and Git. Every code block below can be pasted into a shell as-is.
 
-**1. Build the CLI** (writes `packages/kit/dist/clouds-kit.cjs`):
+**1. Build and install the CLI** (once, from the clone):
 
 ```bash
 pnpm install
 pnpm build
-alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
+(cd packages/kit && npm link)
 clouds-kit kit list
 ```
+
+`npm link` puts `clouds-kit` on your PATH in every terminal, pointing at this clone, so a later
+`git pull && pnpm build` updates it. Remove it with `npm unlink -g @cloudstech/clouds-kit`. If your npm
+cannot write global packages (an `EACCES` error), use an alias in each terminal instead:
+`alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"`, run from the clone.
 
 `kit list` shows the capabilities, their framework modules, the starters and the agent skills.
 
@@ -56,8 +61,8 @@ clouds-kit dev
 ```
 
 `dev` starts the API and the web app with ports, the API URL and CORS wired. Open
-http://localhost:3001 and create an account. Then, **in a second terminal** in `acme` (with the same
-alias), add the documents feature to the API and its example screen to the web app:
+http://localhost:3001 and create an account. Then, **in a second terminal** in `acme`, add the documents feature to the API and
+its example screen to the web app:
 
 ```bash
 clouds-kit kit add documents --target api
