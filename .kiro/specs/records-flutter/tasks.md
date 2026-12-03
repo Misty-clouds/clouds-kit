@@ -24,9 +24,9 @@
   - [x] 4.4 Write `records_contract_test.dart`: every fixture round-trips
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 5. Controller
-  - [ ] 5.1 Write `records_controller.dart` with optimistic updates and rollback
-  - [ ] 5.2 Write `records_controller_test.dart` with a fake transport
+- [x] 5. Controller
+  - [x] 5.1 Write `records_controller.dart` with optimistic updates and rollback
+  - [x] 5.2 Write `records_controller_test.dart` with a fake transport
   - _Requirements: 3.1, 3.2, 3.3_
 
 - [ ] 6. Example screen
