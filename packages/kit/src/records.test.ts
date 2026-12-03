@@ -79,7 +79,9 @@ describe("records capability", () => {
   });
 
   test("the modules share option keys, patterns and defaults for the spec", async () => {
-    const [nest, next, flutter] = await Promise.all(["records-nestjs", "records-next", "records-flutter"].map(manifest));
+    const nest = await manifest("records-nestjs");
+    const next = await manifest("records-next");
+    const flutter = await manifest("records-flutter");
     for (const key of ["name", "fields"]) {
       const shape = (m: typeof nest) => {
         const option = m.options.find((o) => o.key === key)!;

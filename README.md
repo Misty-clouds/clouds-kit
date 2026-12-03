@@ -78,7 +78,7 @@ docker compose up --build
 | Kind | Available | Status |
 | --- | --- | --- |
 | Blueprints (whole projects) | `fullstack` (API + web + mobile + Docker + Kiro), `auth-app`, `documents-app` | Works |
-| Capabilities (features for every app) | `auth` (email/password, cookie sessions for browsers, bearer tokens for native), `records` (per-user CRUD for any resource, file or Postgres storage with generated schema), `documents` (private file storage on S3-compatible buckets) | Works for NestJS and Next.js; `auth` and `documents` also for Flutter |
+| Capabilities (features for every app) | `auth` (email/password, cookie sessions for browsers, bearer tokens for native), `records` (per-user CRUD for any resource, file or Postgres storage with generated schema), `documents` (private file storage on S3-compatible buckets) | Works for NestJS, Next.js and Flutter |
 | Starters (single apps) | `nestjs-api` (NestJS 11), `nextjs-web` (Next.js 16), `flutter-app` (Material 3 shell) | Works |
 | Agent skills | `clouds-kit`, `documents-integration`, `nestjs-capability`, installed with `clouds-kit skills install` | Works |
 | CI and infrastructure presets | GitHub Actions workflows and deploy configuration generated from versioned presets | Draft: schema only, no command yet |

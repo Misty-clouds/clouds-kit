@@ -10,6 +10,7 @@ c8846ad08c3af0c92baf1e34de89ddcc634382202c23f37de5859bd79226f0d4  modules/docume
 8a94b2f9e62cb51bf9df748555039b2ec00d4410c4dbb27fdad56724a08a8b74  modules/documents-nestjs/0.2.0.json
 804280386dee72352af76caeebf1fceaeeb95b0e2d1a066af15339c28db8028d  modules/documents-next/0.1.0.json
 b657d8b80464595421ea571ec390ab727d742965ea70ce8bd3a07b90519fc256  modules/documents-next/0.2.0.json
+4a5f6bff7bee8f1320e63ead471aca25e51226bcc7e672708c3c89183aabbbe1  modules/records-flutter/0.1.0.json
 965685f9080781e0d2da5509648abbffc090d0c2260ef5d4ce09138f7657ec8d  modules/records-nestjs/0.1.0.json
 145125c68b9d470c480f863a688a9bd7c7254da40889cab4753dd1f3449d15e2  modules/records-next/0.1.0.json
 e4a5411f00f0fecafe87b1f3d74d55ae17a6b85d0b158774477f9035ecbeb080  packages/cloudskit-documents-core-0.1.0.source.sha256

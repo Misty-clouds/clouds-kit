@@ -34,10 +34,10 @@
     written only with `--set screen=example`
   - _Requirements: 4.1, 4.2, 4.3_
 
-- [ ] 7. Release and prove
-  - [ ] 7.1 `pnpm typecheck && pnpm test && pnpm release && pnpm release:check`
-  - [ ] 7.2 Create a fresh `auth-app` project, `kit add records --target mobile --set name=tasks
+- [x] 7. Release and prove
+  - [x] 7.1 `pnpm typecheck && pnpm test && pnpm release && pnpm release:check`
+  - [x] 7.2 Create a fresh `auth-app` project, `kit add records --target mobile --set name=tasks
     --set fields="title:string,done:boolean,due:date?" --set screen=example`, add the screen to
     the shell, then `clouds-kit doctor --verify`
-  - [ ] 7.3 Record the result in `docs/VERIFICATION.md`
+  - [x] 7.3 Record the result in `docs/VERIFICATION.md`
   - _Requirements: 5.1, 5.2, 5.3_

@@ -264,3 +264,26 @@ The [demo](DEMO.md) path, run with the built CLI on the merged branch:
 - Gap: the sidebar does not get a Tasks link automatically (no engine patch kind for it). Adding
   it is a one-line edit to the app-owned `apps/web/lib/navigation.ts`.
 - `docker compose down -v` removed everything.
+
+## records-flutter 0.1.0, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, Flutter 3.44.2, on branch `spec/records-flutter`
+(spec: `.kiro/specs/records-flutter/`).
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | pass |
+| Engine and capability tests | `pnpm test` | pass — 62 engine tests; `records.test.ts` now also checks that records-flutter refuses what `parseFields` refuses, shares the `name`/`fields` option patterns and defaults with records-next and records-nestjs, keeps only the example screen conditional, and renders every file for both demo specs; documents-core 14 pass |
+| Release | `pnpm release && pnpm release:check` | pass — released records-flutter 0.1.0; the catalog's `records` capability lists records-flutter, records-nestjs, records-next |
+| Fresh project, mobile | `create auth-app tf --yes`, `kit add records --target mobile --set name=tasks --set fields="title:string,done:boolean,due:date?" --set screen=example`, the screen added to `AppShell` as a `ShellDestination` in `apps/mobile/lib/main.dart` (with a small `AuthRecordsTransport` that wraps `HttpAuthTransport` and maps `AuthApiException` to `RecordsException`), then `doctor --verify` | pass — `flutter analyze` (also clean with `--fatal-infos`) and `flutter test` (56 tests, including the generated records contract and controller tests); a malformed spec (`fields=title,id:string`) is refused before any write |
+| Same project, with the API | `kit add records --target api` (same spec), `doctor --verify` | pass — api, web and mobile verify; `records.http/v1`: api provides, mobile consumes, same major |
+| Live API from Dart | a throwaway `flutter test` in that app against the built API on port 4377 (removed afterwards) | pass — 401 signed out; sign up through `AuthController`; `RecordsController` load, create (date as `DateTime`), update clearing `due`, `get`, 400 with `fieldErrors.title = Required`, remove, then 404 |
+| Second spec and the example screen | the module files rendered for `expenses` / `title:string,amount:number,category:string,spentOn:date` and for `tasks` into a scratch auth-app mobile app, plus a throwaway widget test (list, empty-form validation, create, edit, swipe to delete) | pass for both specs; `flutter analyze --fatal-infos` clean |
+| Records regression | `scripts/pilot-records.sh "$(mktemp -d)"` | pass — R1–R3 (R4 Postgres skipped: no `RECORDS_TEST_DATABASE_URL`) |
+| Blueprint regression | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass — B1–B8 |
+
+**Not verified:** the example screen on a device or simulator (no platform runners in the starter;
+covered only by the widget test above); `pilot-existing.sh` (no existing app uses records);
+`pilot.sh` and `pilot-project.sh` (no engine change). **Known:** the module does not wire
+`main.dart` (no patch kind for it); the developer adds the `ShellDestination` and the transport
+adapter by hand, as the module's next steps say.

@@ -1,6 +1,6 @@
 # records.http/v1 contract
 
-Per-user CRUD for one named resource. Every records module (NestJS server, Next.js hooks) is written
+Per-user CRUD for one named resource. Every records module (NestJS server, Next.js hooks, Flutter client) is written
 against these routes, the shared field model in [`../shared/records.ts`](../shared/records.ts) and the
 fixtures in `fixtures/`. A fixture change is a contract change: update every module in the same
 release.
