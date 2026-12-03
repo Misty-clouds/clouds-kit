@@ -216,7 +216,7 @@
   "provenance": {
     "sources": [
       {
-        "repository": "lymb",
+        "repository": "a second production application",
         "commit": "37a9a08",
         "paths": [
           "apps/api/src/documents/documents.controller.ts",

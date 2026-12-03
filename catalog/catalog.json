@@ -119,7 +119,7 @@
       "versions": [
         {
           "artifact": "releases/modules/documents-flutter/0.1.1.json",
-          "sha256": "99c0409fce33b68b0260ad4c425cb4584640e4c01c2f03742b46ee2691872971",
+          "sha256": "7751334181b746c58cc088a6ac0c50014781823703d23ad66fad4470f3acbead",
           "version": "0.1.1"
         }
       ]
@@ -135,7 +135,7 @@
       "versions": [
         {
           "artifact": "releases/modules/documents-nestjs/0.2.0.json",
-          "sha256": "6751b49c8010840deab852997de4a9719534d0ef9ea28405d2b6307457837291",
+          "sha256": "8a94b2f9e62cb51bf9df748555039b2ec00d4410c4dbb27fdad56724a08a8b74",
           "version": "0.2.0"
         }
       ]
@@ -151,7 +151,7 @@
       "versions": [
         {
           "artifact": "releases/modules/documents-next/0.2.0.json",
-          "sha256": "5fbd983939041cb2f4a22188157e8a80e24d19b2114fde4ea1262d1ca586be7b",
+          "sha256": "b657d8b80464595421ea571ec390ab727d742965ea70ce8bd3a07b90519fc256",
           "version": "0.2.0"
         }
       ]
