@@ -1,4 +1,4 @@
-// Created by Clouds Kit (auth-nestjs {{module.version}}).
+// Created by CloudsKit (auth-nestjs {{module.version}}).
 // Project-owned: upgrades never modify this file. This is where auth meets this app's
 // user storage and configuration.
 import type { Provider } from "@nestjs/common";

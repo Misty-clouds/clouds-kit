@@ -1,5 +1,5 @@
 name: {{app.dartName}}
-description: "{{app.name}} — created with Clouds Kit."
+description: "{{app.name}} — created with CloudsKit."
 publish_to: "none"
 version: 0.1.0+1
 

@@ -208,8 +208,8 @@ export async function initProfile(root: string, sets: Record<string, string>, fo
   }
   const inferred: string[] = [];
   // Tenancy is an authorization boundary, so it is never inferred. Keyword
-  // matching is not safe: CHQ's rules say "not multi-tenant" and list
-  // organization_id as forbidden; LYMB's mention "single-owner shortcut" as banned.
+  // matching is not safe: one app's rules may say "not multi-tenant" and list
+  // organization_id as forbidden; another's may mention "single-owner shortcut" as banned.
   if (!sets["tenancy.mode"]) {
     const hints = instructionText
       .split("\n")

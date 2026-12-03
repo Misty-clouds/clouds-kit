@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
                         Text('Welcome to {{app.name}}', style: theme.textTheme.headlineSmall),
                         const SizedBox(height: 8),
                         Text(
-                          'Created with Clouds Kit. This shell is unbranded: bring your own '
+                          'Created with CloudsKit. This shell is unbranded: bring your own '
                           'theme and screens.',
                           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                         ),

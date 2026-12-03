@@ -4,7 +4,7 @@ inclusion: always
 
 # Common Commands Reference
 
-Quick reference for working with Clouds Kit. All commands use the `clouds-kit` CLI.
+Quick reference for working with CloudsKit. All commands use the `clouds-kit` CLI.
 
 ## Development Setup
 

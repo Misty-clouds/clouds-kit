@@ -1,5 +1,5 @@
 "use client";
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned and unbranded:
 // restyle it with your design system. It is never upgraded.
 //
 // Every route except the public ones renders inside this frame, and only for a signed-in user,

@@ -32,4 +32,4 @@ a restart.
 ## Consequences
 - The CHQ orchestrator needs a migration (it owns the `agent` schema), an R2 client with write-only
   credentials, a retry path, and a mounted volume. That is a separate CHQ task.
-- Clouds Kit itself stores nothing remotely, and works offline from a local or git catalog.
+- CloudsKit itself stores nothing remotely, and works offline from a local or git catalog.

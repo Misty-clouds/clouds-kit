@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: replace it with
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: replace it with
 // your app's HTTP client once you have one. It is never upgraded.
 import 'dart:convert';
 import 'dart:io';

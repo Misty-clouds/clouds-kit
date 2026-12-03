@@ -1,4 +1,4 @@
-# Kiro Configuration for Clouds Kit
+# Kiro Configuration for CloudsKit
 
 This directory contains Kiro-specific configuration to help the AI assistant work better with this project.
 

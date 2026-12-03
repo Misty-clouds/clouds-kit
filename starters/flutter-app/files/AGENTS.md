@@ -1,6 +1,6 @@
 # AGENTS.md — {{app.name}}
 
-Created from the Clouds Kit `{{starter.id}}` starter {{starter.version}}. This file is yours: extend it with
+Created from the CloudsKit `{{starter.id}}` starter {{starter.version}}. This file is yours: extend it with
 this application's own rules.
 
 1. **Read `.cloudskit/profile.json` first.** `flutter.package` and `flutter.stateManagement` decide

@@ -1,4 +1,4 @@
-// Created by Clouds Kit (auth-next {{module.version}}).
+// Created by CloudsKit (auth-next {{module.version}}).
 // Project-owned: upgrades never modify this file. It decides how auth requests reach this app's API.
 {{#if profile.web.transport=custom}}
 // The app's own API client owns base URL, credentials and errors. It must throw AuthRequestError

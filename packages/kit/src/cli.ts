@@ -25,7 +25,7 @@ import {
   type Target,
 } from "./workspace";
 
-const USAGE = `clouds-kit ${toolkitVersion} — Clouds Kit
+const USAGE = `clouds-kit ${toolkitVersion} — CloudsKit
 
   create <starter> <dir> [--version <range>] [--set path=value]… [--pm pnpm|npm] [--no-install]
   create <blueprint> <name> [--backend <fw|none>] [--web <fw|none>] [--mobile <fw|none>] [--yes]

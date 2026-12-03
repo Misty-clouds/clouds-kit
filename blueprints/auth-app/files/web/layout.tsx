@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaced the
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned: it replaced the
 // starter's layout to add the stylesheet and the signed-in frame. It is never upgraded.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

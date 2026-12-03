@@ -1,4 +1,4 @@
-// Example created by Clouds Kit ({{blueprint.id}} {{blueprint.version}}). App-owned.
+// Example created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). App-owned.
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';

@@ -1,6 +1,6 @@
 # {{project.name}}
 
-Created with Clouds Kit from the `{{blueprint.id}}` blueprint ({{blueprint.version}}). This README is
+Created with CloudsKit from the `{{blueprint.id}}` blueprint ({{blueprint.version}}). This README is
 yours: rewrite it as the project grows.
 
 | App | Path | Framework | Local URL |

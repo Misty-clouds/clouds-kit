@@ -1,5 +1,5 @@
 "use client";
-// Created by Clouds Kit (documents-next {{module.version}}) because you passed --set page=example.
+// Created by CloudsKit (documents-next {{module.version}}) because you passed --set page=example.
 // Project-owned and unbranded: restyle it with your design system or delete it. Upgrades never touch it.
 import { useRef, useState } from "react";
 import {

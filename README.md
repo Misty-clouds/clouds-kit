@@ -1,4 +1,4 @@
-# Clouds Kit (`clouds-kit`)
+# CloudsKit (`clouds-kit`)
 
 A reusable development toolkit for CloudsKit applications. It creates applications from versioned
 starters, installs features (capability modules) into new or existing apps, and records exactly what
