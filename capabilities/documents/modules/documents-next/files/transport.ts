@@ -1,13 +1,13 @@
-// Created by the Cloudstech toolkit (documents-next {{module.version}}).
+// Created by the CloudsKit toolkit (documents-next {{module.version}}).
 // Project-owned: upgrades never modify this file. It decides how documents
 // requests reach this app's API.
-import { createDocumentsTransport } from "@cloudstech/documents-core/client";
+import { createDocumentsTransport } from "@cloudskit/documents-core/client";
 {{#if profile.web.transport=custom}}
 // The app's own API client owns base URL, credentials, refresh and errors.
 import { documentsRequest } from "{{profile.web.requestImport}}";
 {{/if}}
 {{#if profile.web.transport=fetch}}
-import type { DocumentsRequest } from "@cloudstech/documents-core/client";
+import type { DocumentsRequest } from "@cloudskit/documents-core/client";
 
 export class DocumentsRequestError extends Error {
   constructor(

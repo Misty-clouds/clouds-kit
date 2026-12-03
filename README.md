@@ -1,6 +1,6 @@
 # Clouds Kit (`clouds-kit`)
 
-A reusable development toolkit for Cloudstech applications. It creates applications from versioned
+A reusable development toolkit for CloudsKit applications. It creates applications from versioned
 starters, installs features (capability modules) into new or existing apps, and records exactly what
 it wrote so changes can be previewed, repeated, upgraded and recovered. Apps adopt it **without**
 taking on another app's database, API, control plane, design or business rules.
@@ -45,7 +45,7 @@ clouds-kit kit list
 ```
 
 `npm link` puts `clouds-kit` on your PATH in every terminal, pointing at this clone, so a later
-`git pull && pnpm build` updates it. Remove it with `npm unlink -g @cloudstech/clouds-kit`. If your npm
+`git pull && pnpm build` updates it. Remove it with `npm unlink -g @cloudskit/clouds-kit`. If your npm
 cannot write global packages (an `EACCES` error), use an alias in each terminal instead:
 `alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"`, run from the clone.
 
@@ -90,7 +90,7 @@ The starters are `nestjs-api`, `nextjs-web` and `flutter-app`; `--set server.por
 change profile values. `kit info` shows compatibility, options, files, environment variables and
 provenance; `--dry-run` prints the full plan and writes nothing. `skills install` copies
 framework-matched agent skills into `.agents/skills`, and `doctor --verify` records its result in
-`.cloudstech/verification.json`.
+`.cloudskit/verification.json`.
 
 **In an existing app**, run `clouds-kit profile init --set tenancy.mode=single|organization …` first.
 Review the profile, then `kit add`.
@@ -106,7 +106,7 @@ clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flu
 On a terminal, missing choices are prompted. Without one (CI, agents), pass every role flag or `--yes`.
 
 **In a multi-app repository** (works since M1). Tenancy is never guessed, so set it once per app;
-`project init` then discovers the apps by framework and writes `.cloudstech/project.json`. A
+`project init` then discovers the apps by framework and writes `.cloudskit/project.json`. A
 capability resolves to each target app's framework module (`documents-nestjs`, `documents-next`):
 
 ```bash

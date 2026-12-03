@@ -42,7 +42,7 @@ export type Ownership = z.infer<typeof ownership>;
 
 export const moduleManifest = z
   .object({
-    schema: z.literal("cloudstech.module/v1"),
+    schema: z.literal("cloudskit.module/v1"),
     id,
     capability: id,
     version: semverText,
@@ -140,7 +140,7 @@ export type ModuleManifest = z.infer<typeof moduleManifest>;
 
 export const starterManifest = z
   .object({
-    schema: z.literal("cloudstech.starter/v1"),
+    schema: z.literal("cloudskit.starter/v1"),
     id,
     version: semverText,
     summary: z.string(),
@@ -158,7 +158,7 @@ export type StarterManifest = z.infer<typeof starterManifest>;
 
 export const capabilityManifest = z
   .object({
-    schema: z.literal("cloudstech.capability/v1"),
+    schema: z.literal("cloudskit.capability/v1"),
     id,
     summary: z.string(),
     contract: z.string(),
@@ -169,7 +169,7 @@ export type CapabilityManifest = z.infer<typeof capabilityManifest>;
 
 export const projectProfile = z
   .object({
-    schema: z.literal("cloudstech.profile/v1"),
+    schema: z.literal("cloudskit.profile/v1"),
     name: z.string().min(1),
     tenancy: z
       .object({
@@ -258,7 +258,7 @@ export type FileRecord = z.infer<typeof fileRecord>;
 
 export const lockFile = z
   .object({
-    schema: z.literal("cloudstech.lock/v1"),
+    schema: z.literal("cloudskit.lock/v1"),
     toolkit: z.string(),
     starter: z
       .object({ id: z.string(), version: z.string(), sha256: z.string(), createdAt: z.string(), verify: z.array(z.string()).default([]) })
@@ -292,7 +292,7 @@ export type LockFile = z.infer<typeof lockFile>;
 export type ModuleLock = LockFile["modules"][string];
 
 export const artifact = z.object({
-  schema: z.literal("cloudstech.artifact/v1"),
+  schema: z.literal("cloudskit.artifact/v1"),
   kind: z.enum(["module", "starter", "skill", "blueprint"]),
   id: z.string(),
   version: z.string(),
@@ -306,7 +306,7 @@ const versionEntry = z.object({ version: z.string(), artifact: z.string(), sha25
 
 /** v2 (toolkit 0.4.0, M3) adds blueprints; v1 catalogs are still read, with no blueprints. */
 export const catalog = z.object({
-  schema: z.enum(["cloudstech.catalog/v1", "cloudstech.catalog/v2"]),
+  schema: z.enum(["cloudskit.catalog/v1", "cloudskit.catalog/v2"]),
   capabilities: z.array(
     z.object({ id: z.string(), summary: z.string(), contract: z.string(), status: z.string(), modules: z.array(z.string()) })
   ),
@@ -359,14 +359,14 @@ const projectPath = z
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
 
 /**
- * `.cloudstech/project.json` — the team's record of a multi-app project: which
+ * `.cloudskit/project.json` — the team's record of a multi-app project: which
  * apps exist, their roles and frameworks, and how they connect. Team-owned;
  * the toolkit writes it once (`project init` or a blueprint) and never edits
  * it afterwards. Single-app repositories do not need one.
  */
 export const projectManifest = z
   .object({
-    schema: z.literal("cloudstech.project/v1"),
+    schema: z.literal("cloudskit.project/v1"),
     $comment: z.string().optional(),
     name: id,
     /** The blueprint the project was created from; null for adopted or hand-assembled projects. */
@@ -410,13 +410,13 @@ export type ProjectManifest = z.infer<typeof projectManifest>;
 const resolvedAsset = z.object({ id, version: semverText, sha256: hash }).strict();
 
 /**
- * `.cloudstech/project.lock.json` — the toolkit's record of what it resolved
+ * `.cloudskit/project.lock.json` — the toolkit's record of what it resolved
  * and wrote at the project root. Toolkit-owned. It points to each app's
  * `kit.lock.json` and never copies module versions or per-file records.
  */
 export const projectLock = z
   .object({
-    schema: z.literal("cloudstech.project-lock/v1"),
+    schema: z.literal("cloudskit.project-lock/v1"),
     $comment: z.string().optional(),
     toolkit: z.string(),
     /** The catalog the last project-level operation resolved against; null when none was needed. */
@@ -496,7 +496,7 @@ const blueprintChoice = z
 
 export const blueprintManifest = z
   .object({
-    schema: z.literal("cloudstech.blueprint/v1"),
+    schema: z.literal("cloudskit.blueprint/v1"),
     $comment: z.string().optional(),
     id,
     version: semverText,
@@ -592,7 +592,7 @@ export type BlueprintManifest = z.infer<typeof blueprintManifest>;
 /** `contracts/contracts.json` — generated from the app locks; which app provides and consumes each contract (ADR-0010). */
 export const contractsFile = z
   .object({
-    schema: z.literal("cloudstech.contracts/v1"),
+    schema: z.literal("cloudskit.contracts/v1"),
     $comment: z.string().optional(),
     contracts: z.record(
       z.string(),

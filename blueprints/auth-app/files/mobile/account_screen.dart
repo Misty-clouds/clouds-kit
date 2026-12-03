@@ -2,7 +2,7 @@
 // restyle it with your design system or replace it. It is never upgraded.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_controller.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_controller.dart';
 
 /// The signed-in user's profile and a sign-out button.
 class AccountScreen extends StatefulWidget {

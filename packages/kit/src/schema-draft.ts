@@ -76,7 +76,7 @@ const blueprintApp = z
 
 export const blueprintManifest = z
   .object({
-    schema: z.literal("cloudstech.blueprint/v1alpha1"),
+    schema: z.literal("cloudskit.blueprint/v1alpha1"),
     $comment: comment,
     id,
     version: semverText,
@@ -207,7 +207,7 @@ const workflowPath = relPath.refine((p) => p.startsWith(".github/workflows/") &&
 
 export const ciPresetManifest = z
   .object({
-    schema: z.literal("cloudstech.ci-preset/v1alpha1"),
+    schema: z.literal("cloudskit.ci-preset/v1alpha1"),
     $comment: comment,
     id,
     version: semverText,
@@ -309,7 +309,7 @@ export type CiPresetManifest = z.infer<typeof ciPresetManifest>;
 
 export const infraPresetManifest = z
   .object({
-    schema: z.literal("cloudstech.infra-preset/v1alpha1"),
+    schema: z.literal("cloudskit.infra-preset/v1alpha1"),
     $comment: comment,
     id,
     version: semverText,

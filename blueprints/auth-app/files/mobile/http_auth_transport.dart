@@ -3,7 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:{{profile.flutter.package}}/cloudstech/auth/auth_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/auth/auth_transport.dart';
 
 /// Calls the auth API over dart:io (iOS, Android, desktop). JSON in and out;
 /// sends `Authorization: Bearer` only when the repository passes a token.

@@ -1,5 +1,5 @@
 {
-  "schema": "cloudstech.blueprint/v1",
+  "schema": "cloudskit.blueprint/v1",
   "id": "auth-app",
   "version": "0.1.0",
   "status": "pilot",

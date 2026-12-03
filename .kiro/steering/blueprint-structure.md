@@ -20,7 +20,7 @@ Blueprints are purely compositional:
 
 ```
 blueprints/<id>/
-├── blueprint.json              # cloudstech.blueprint/v1 format
+├── blueprint.json              # cloudskit.blueprint/v1 format
 └── files/
     ├── README.md              # Root project template
     ├── gitignore              # Root gitignore template
@@ -32,7 +32,7 @@ blueprints/<id>/
 
 ```json
 {
-  "schema": "cloudstech.blueprint/v1",
+  "schema": "cloudskit.blueprint/v1",
   "id": "blueprint-name",
   "version": "1.0.0",
   "name": "Human Readable Name",

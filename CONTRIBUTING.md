@@ -63,10 +63,10 @@ Then, by change type:
 | Starter | `pnpm release`, then `scripts/pilot-starters.sh "$(mktemp -d)"` (and `scripts/pilot.sh` for `nestjs-api`) |
 | Project level (`workspace.ts`, `--target`, journals) | `scripts/pilot-project.sh "$(mktemp -d)"` (NestJS + Next.js + Flutter; needs Flutter) |
 | Blueprint engine, a blueprint, or a starter or module a blueprint pins | `pnpm release`, then `scripts/pilot-blueprint.sh "$(mktemp -d)"` (every flag combination verified, rollback, crash recovery, release refusal, `dev`; needs Flutter and free ports 4310–4311) |
-| Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudstech/documents-core test` (use a disposable database) |
+| Runtime package with persistence | `DOCUMENTS_TEST_DATABASE_URL=postgres://…/disposable pnpm --filter @cloudskit/documents-core test` (use a disposable database) |
 | Module that existing apps use | `scripts/pilot-existing-chq.sh` (a throwaway CHQ worktree and a disposable pgvector database) |
 | Flutter module | `flutter analyze` (zero new issues) and `flutter test` in a pilot app |
-| Draft schemas or `docs/examples/` | `pnpm --filter @cloudstech/clouds-kit test` covers `schema-draft.test.ts` |
+| Draft schemas or `docs/examples/` | `pnpm --filter @cloudskit/clouds-kit test` covers `schema-draft.test.ts` |
 | Docs | Relative links resolve. Commands shown as working actually exist in `packages/kit/src/cli.ts`. |
 
 Record new proofs in [docs/VERIFICATION.md](docs/VERIFICATION.md), including failures and anything not
@@ -75,7 +75,7 @@ verified.
 ## Adding things
 
 ### A capability
-1. `capabilities/<id>/capability.json` (`cloudstech.capability/v1`), with the contract id and status.
+1. `capabilities/<id>/capability.json` (`cloudskit.capability/v1`), with the contract id and status.
 2. `contract/fixtures/*.json`: canonical request and response examples. Every implementing language
    tests against them.
 3. Optional `packages/<id>-core`: framework-free domain logic, Zod contracts, and ports for
@@ -116,7 +116,7 @@ plus `references/` and `agents/`. Skills carry no application's rules. They poin
 target's instructions and profile, and describe only commands that work.
 
 ### A blueprint
-`blueprints/<id>/blueprint.json` (`cloudstech.blueprint/v1`, [MANIFESTS](docs/MANIFESTS.md)) plus `files/`.
+`blueprints/<id>/blueprint.json` (`cloudskit.blueprint/v1`, [MANIFESTS](docs/MANIFESTS.md)) plus `files/`.
 A blueprint composes released assets and holds no functionality (AGENTS T7):
 - One app per role. Each choice pins a released starter and one released module per capability, at
   exact versions. Profile overrides and `devPort` wire the apps; connections say which client calls

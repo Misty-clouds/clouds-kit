@@ -1,6 +1,6 @@
 /**
  * Runtime configuration, read once at startup from the environment.
- * The default port came from `.cloudstech/profile.json` (`server.port`) when the app was created.
+ * The default port came from `.cloudskit/profile.json` (`server.port`) when the app was created.
  */
 export interface AppConfig {
   port: number;

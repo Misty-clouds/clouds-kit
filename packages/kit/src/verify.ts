@@ -18,7 +18,7 @@ export interface VerificationResult {
 }
 
 export interface VerificationRecord {
-  schema: "cloudstech.verification/v1";
+  schema: "cloudskit.verification/v1";
   toolkit: string;
   at: string;
   starter: string | null;
@@ -94,7 +94,7 @@ export async function runVerification(
     if (exitCode !== 0) break;
   }
   const record: VerificationRecord = {
-    schema: "cloudstech.verification/v1",
+    schema: "cloudskit.verification/v1",
     toolkit: toolkitVersion,
     at: new Date().toISOString(),
     starter: lock.starter ? `${lock.starter.id}@${lock.starter.version}` : null,
@@ -102,7 +102,7 @@ export async function runVerification(
     passed: results.length > 0 && results.every((result) => result.exitCode === 0),
     results,
   };
-  await mkdir(join(root, ".cloudstech"), { recursive: true });
+  await mkdir(join(root, ".cloudskit"), { recursive: true });
   await writeFile(join(root, VERIFICATION_FILE), stableJson(record));
   return record;
 }

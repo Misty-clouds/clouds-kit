@@ -49,13 +49,13 @@ clouds-kit kit add documents --target web --set page=example
 ```
 
 Each command previews with `--dry-run`, installs in one transaction, and records what it wrote in the
-app's `.cloudstech/kit.lock.json`.
+app's `.cloudskit/kit.lock.json`.
 
 ## What the toolkit owns
 
-- `.cloudstech/` records what was created: `project.json` (yours to edit) and `project.lock.json`
+- `.cloudskit/` records what was created: `project.json` (yours to edit) and `project.lock.json`
   (the toolkit's).
 - `contracts/contracts.json` is generated from the app locks: which app provides each API contract and
   which apps consume it.
-- Module files listed in each app's `.cloudstech/kit.lock.json` as `generated` are upgraded with
+- Module files listed in each app's `.cloudskit/kit.lock.json` as `generated` are upgraded with
   `clouds-kit kit upgrade`. Everything else, including the example screens, is yours.

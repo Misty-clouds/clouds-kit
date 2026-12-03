@@ -1,6 +1,6 @@
 ---
 name: documents-integration
-description: Integrate the Cloudstech documents capability (private two-phase uploads, scoped listing, signed downloads, soft delete) into a NestJS API, Next.js app or Flutter app, and customize its authorization scope, persistence, storage, audit and UI. Use when an app needs file uploads or a documents screen.
+description: Integrate the CloudsKit documents capability (private two-phase uploads, scoped listing, signed downloads, soft delete) into a NestJS API, Next.js app or Flutter app, and customize its authorization scope, persistence, storage, audit and UI. Use when an app needs file uploads or a documents screen.
 version: 0.1.0
 frameworks: [nestjs, nextjs, flutter]
 model_task: coding
@@ -9,7 +9,7 @@ kind: coding
 
 # Documents capability
 
-Load `clouds-kit` first. Contract: `documents.http/v1` (`@cloudstech/documents-core` contracts;
+Load `clouds-kit` first. Contract: `documents.http/v1` (`@cloudskit/documents-core` contracts;
 Dart models are proven against the same fixtures).
 
 ## The model

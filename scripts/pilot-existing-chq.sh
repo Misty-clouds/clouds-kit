@@ -34,7 +34,7 @@ ok "baseline ready"
 
 step "API (NestJS, Kysely, single-tenant): documents-nestjs 0.1.0"
 cd "$W/apps/api"
-run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudstech \
+run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudskit \
   --set persistence.engine=kysely --set persistence.migrationsDir=../../packages/db/src/migrations \
   --set persistence.schema=ops --set "persistence.afterMigration=pnpm db:migrate latest && pnpm db:generate" \
   --set 'verification.commands=["pnpm run typecheck","pnpm run test","pnpm run build"]'
@@ -56,7 +56,7 @@ import "reflect-metadata";
 import { strict as assert } from "node:assert";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { MemoryObjectStorage } from "@cloudstech/documents-core";
+import { MemoryObjectStorage } from "@cloudskit/documents-core";
 import { DatabaseModule } from "./src/database/database.module";
 import { DatabaseService } from "./src/database/database.service";
 import { DocumentsModule } from "./src/kit-documents/documents.module";
@@ -80,13 +80,13 @@ async function main() {
   try {
     const ticket = await call("POST", "/uploads", { name: "SOW 100%.pdf", mimeType: "application/pdf", sizeBytes: 2048, subjectType: "project", subjectId: "p-1" });
     assert.equal(ticket.status, 201, JSON.stringify(ticket.body));
-    storage.put(`owners/cloudstech/documents/${ticket.body.id}`, { sizeBytes: 2048, contentType: "application/pdf" });
+    storage.put(`owners/cloudskit/documents/${ticket.body.id}`, { sizeBytes: 2048, contentType: "application/pdf" });
     assert.equal((await call("POST", `/${ticket.body.id}/complete`)).status, 200);
     assert.equal((await call("GET", "?search=100%25&subjectType=project&subjectId=p-1")).body.total, 1);
     assert.equal((await call("GET", `/${ticket.body.id}/download`)).status, 200);
     if (process.env.EXPECT_GET === "1") assert.equal((await call("GET", `/${ticket.body.id}`)).body.name, "SOW 100%.pdf");
     const row = (await app.get(DatabaseService).db.selectFrom("ops.kit_document" as never).selectAll().where("id" as never, "=", ticket.body.id as never).executeTakeFirstOrThrow()) as Record<string, unknown>;
-    assert.equal(row.owner_key, "cloudstech");
+    assert.equal(row.owner_key, "cloudskit");
     user = undefined;
     assert.equal((await call("GET", "")).status, 401);
     user = { id: "0194f0b2-0000-7000-8000-000000000001" };
@@ -114,7 +114,7 @@ step "Web (Next.js, @chq/sdk only): documents-next 0.1.0"
 cd "$W/apps/web"
 cat >lib/documents-request.ts <<'EOF'
 import { request } from "@chq/sdk";
-import type { DocumentsRequest } from "@cloudstech/documents-core/client";
+import type { DocumentsRequest } from "@cloudskit/documents-core/client";
 import { api } from "./api";
 
 /** CHQ-owned adapter: toolkit documents calls go through @chq/sdk (L6). */
@@ -132,7 +132,7 @@ export const documentsRequest: DocumentsRequest = ({ method, path, query, body }
     }
   );
 EOF
-run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudstech --set web.transport=custom \
+run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudskit --set web.transport=custom \
   --set web.requestImport=@/lib/documents-request \
   --set 'verification.commands=["pnpm run typecheck","pnpm exec eslint lib/documents lib/documents-request.ts","pnpm run build"]'
 run $KIT kit add documents-next --set route=kit-documents --set queryRoot=kit-documents
@@ -141,8 +141,8 @@ ok "typecheck + CHQ ESLint (no raw fetch) + next build pass"
 
 step "Mobile (Flutter, Riverpod): documents-flutter 0.1.0"
 cd "$W/apps/mobile"
-run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudstech \
-  --set 'verification.commands=["flutter analyze --no-fatal-infos --no-fatal-warnings","flutter analyze lib/cloudstech test/cloudstech","flutter test test/cloudstech"]'
+run $KIT profile init --set tenancy.mode=single --set tenancy.ownerKey=cloudskit \
+  --set 'verification.commands=["flutter analyze --no-fatal-infos --no-fatal-warnings","flutter analyze lib/cloudskit test/cloudskit","flutter test test/cloudskit"]'
 run $KIT kit add documents-flutter --set route=kit-documents
 run $KIT doctor --verify
 ok "whole-app analyze has no errors; generated Dart has zero issues; contract/repository tests pass"

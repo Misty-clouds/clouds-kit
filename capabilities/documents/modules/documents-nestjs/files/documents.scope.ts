@@ -1,7 +1,7 @@
-// Created by the Cloudstech toolkit (documents-nestjs {{module.version}}).
+// Created by the CloudsKit toolkit (documents-nestjs {{module.version}}).
 // Project-owned: upgrades never modify this file.
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import type { DocumentScope } from "@cloudstech/documents-core";
+import type { DocumentScope } from "@cloudskit/documents-core";
 import type { DocumentScopeResolver } from "./documents.tokens";
 
 /**

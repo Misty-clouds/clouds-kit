@@ -109,7 +109,7 @@ export async function renderStarter(input: {
     files.push([render(renamed, fileContext, `starter path ${source}`), render(content, fileContext, `${manifest.id}/${source}`)]);
   }
   const lock = lockFile.parse({
-    schema: "cloudstech.lock/v1",
+    schema: "cloudskit.lock/v1",
     toolkit: toolkitVersion,
     starter: { id: manifest.id, version: manifest.version, sha256: entry.sha256, createdAt: new Date().toISOString(), verify: manifest.verify },
   });
@@ -245,7 +245,7 @@ export async function initProfile(root: string, sets: Record<string, string>, fo
   }
 
   const raw: Record<string, unknown> = {
-    schema: "cloudstech.profile/v1",
+    schema: "cloudskit.profile/v1",
     name: info.packageJson?.name ?? info.pubspec?.name ?? root.split(/[\\/]/).pop(),
     tenancy: { mode: sets["tenancy.mode"], ownerKey: "owner" },
     persistence: { engine },
@@ -433,7 +433,7 @@ export async function doctor(input: {
     if (!profiles.length && !profile?.verification.commands?.length) add("warn", "no verification profiles recorded");
     else {
       verification = await runVerification(root, profiles, profile, input.log);
-      add(verification.passed ? "ok" : "error", `verification ${verification.passed ? "passed" : "failed"} (.cloudstech/verification.json)`);
+      add(verification.passed ? "ok" : "error", `verification ${verification.passed ? "passed" : "failed"} (.cloudskit/verification.json)`);
     }
   }
   return { findings, verification };

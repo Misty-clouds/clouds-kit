@@ -359,7 +359,7 @@ export async function createFromBlueprint(input: {
     }
     await put(join(staging, PROJECT_FILE), stableJson(project));
     const seed = projectLock.parse({
-      schema: "cloudstech.project-lock/v1",
+      schema: "cloudskit.project-lock/v1",
       toolkit: toolkitVersion,
       catalog: null,
       blueprint: { id: bp.id, version: bp.version, sha256: entry.sha256 },

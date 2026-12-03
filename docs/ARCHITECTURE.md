@@ -23,7 +23,7 @@ Last reviewed November 19, 2026 against Clouds Kit `eb82e30` and CHQ `ad2eea2`.
 
 ## 1. Purpose
 
-Clouds Kit is a reusable development toolkit for Cloudstech applications. It is built to do three
+Clouds Kit is a reusable development toolkit for CloudsKit applications. It is built to do three
 things:
 
 1. **Create complete applications** — a backend, web and/or mobile app with shared contracts, working
@@ -57,8 +57,8 @@ Supported or planned frameworks: NestJS, Express, Next.js, React, Flutter, and R
 | **Capability** | Reusable functionality, its contract and fixtures, and optionally a framework-free runtime package. | `capabilities/<id>/` | catalog entry + `releases/packages/*.tgz` | **Works** (`documents`) |
 | **Framework integration** | The module that wires a capability into one framework. | `capabilities/<id>/modules/<module>/` | `releases/modules/<id>/<v>.json` | **Works** (NestJS, Next.js, Flutter) |
 | **Application blueprint** | A versioned composition of starters, capabilities, connections and optional example screens. | `blueprints/<id>/` *(future dir)* | `releases/blueprints/…` | **Draft** schema; [example](examples/booking.blueprint.json) |
-| **Project profile** | One app's selected framework, tenancy, persistence, paths, design guidance and conventions. | in the app: `.cloudstech/profile.json` | — | **Works** |
-| **Project manifest** *(new record, not an asset kind)* | A multi-app project's apps, roles, connections and selected presets. | in the project: `.cloudstech/project.json` | — | **Works** (`v1`, M1; [ADR-0002](adr/0002-project-records.md)) |
+| **Project profile** | One app's selected framework, tenancy, persistence, paths, design guidance and conventions. | in the app: `.cloudskit/profile.json` | — | **Works** |
+| **Project manifest** *(new record, not an asset kind)* | A multi-app project's apps, roles, connections and selected presets. | in the project: `.cloudskit/project.json` | — | **Works** (`v1`, M1; [ADR-0002](adr/0002-project-records.md)) |
 | **CI preset** | Versioned GitHub Actions configuration for the selected applications. | `presets/ci/<id>/` *(future dir)* | `releases/presets/ci/…` | **Draft** schema; [example](examples/github-actions-standard.ci-preset.json) |
 | **Infrastructure preset** | Versioned deployment configuration for the Clouds infrastructure tooling to execute. | `presets/infra/<id>/` *(future dir)* | `releases/presets/infra/…` | **Draft** schema; [example](examples/clouds-compose.infra-preset.json) |
 | **Agent skill** | Instructions for choosing, assembling, extending and verifying these assets. | `skills/<name>/` | `releases/skills/<name>/<v>.json` | **Works** |
@@ -72,9 +72,9 @@ blueprint ──pins──▶ starter@x.y.z           (one per selected app)
           ──owns──▶ connections, environment, example screens, cross-app verification
 
 module ──implements──▶ capability contract (e.g. documents/v1) ──fixtures──▶ TS + Dart tests
-       ──vendors────▶ capability runtime package (@cloudstech/<capability>-core)
+       ──vendors────▶ capability runtime package (@cloudskit/<capability>-core)
 
-project.json ──records intent──▶ project.lock.json ──points to──▶ apps/*/.cloudstech/kit.lock.json
+project.json ──records intent──▶ project.lock.json ──points to──▶ apps/*/.cloudskit/kit.lock.json
 ```
 
 Starters and modules stay independently useful. `create nestjs-api` and `kit add documents-nestjs`
@@ -89,12 +89,12 @@ and connects released assets, and adds composition files and optional example sc
 | Area | Today (source) | Supports the target? | Required extension |
 | --- | --- | --- | --- |
 | Framework ids | `frameworkIds` already lists all six frameworks. Detection covers `@nestjs/core`, `express`, `next`, `react`, `react-native`, and `flutter`. | Yes. | **Done (M1):** `primaryFramework` picks the most specific (Next.js over React, NestJS over Express, React Native over React). A `-react` module in a Next.js app still needs `--module`. |
-| Module manifest (`cloudstech.module/v1`) | Framework range, requires, options, files, patches, migrations, `contracts: string[]`. | Mostly. | `contracts` should say whether a module **provides** or **consumes** a contract (module/v2), so cross-app compatibility can be checked. New patch kinds for other frameworks: Express router registration, Next.js provider wiring, Flutter `main.dart` provider scope. |
+| Module manifest (`cloudskit.module/v1`) | Framework range, requires, options, files, patches, migrations, `contracts: string[]`. | Mostly. | `contracts` should say whether a module **provides** or **consumes** a contract (module/v2), so cross-app compatibility can be checked. New patch kinds for other frameworks: Express router registration, Next.js provider wiring, Flutter `main.dart` provider scope. |
 | Starter manifest | One framework, profile defaults, verification. | Yes, per app. | **Done (M2):** starters render with the final profile, so `server.port`, `server.corsOriginsEnv`, `web.apiBaseEnv` and `flutter.apiBaseDefine` set at `create` reach the code. `nestjs-api` 0.2.0 adds typed env config and CORS. |
-| Catalog (`cloudstech.catalog/v2`) | Capabilities, modules, starters, skills, packages, blueprints. | Presets still missing. | **Done (M3):** catalog/v2 adds `blueprints` (v1 is still read). Ids are unique across starters, modules and blueprints, because `create` takes either. `ciPresets` and `infraPresets` come with M6/M7. |
+| Catalog (`cloudskit.catalog/v2`) | Capabilities, modules, starters, skills, packages, blueprints. | Presets still missing. | **Done (M3):** catalog/v2 adds `blueprints` (v1 is still read). Ids are unique across starters, modules and blueprints, because `create` takes either. `ciPresets` and `infraPresets` come with M6/M7. |
 | Release | Scans `capabilities/`, `starters/`, `blueprints/`, `skills/`. | Presets still missing. | **Done (M3):** blueprints are released only when they and every choice are `pilot`/`stable`, and every pin exists at exactly that version with the right framework and capability ([ADR-0013](adr/0013-blueprint-engine.md)). `presets/` comes with M6/M7. |
-| Profile (`cloudstech.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | **Done (M2):** `server.port`, `server.corsOriginsEnv` and `flutter.apiBaseDefine` (optional; older profiles stay valid). |
-| Lock (`cloudstech.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). **Done (M3):** `example` files are recorded in the project lock, not the app lock ([ADR-0005](adr/0005-ownership-extensions.md), [ADR-0013](adr/0013-blueprint-engine.md)). |
+| Profile (`cloudskit.profile/v1`) | Per app: tenancy, persistence, paths, web transport, Flutter, design, instructions. | Per app, yes. | **Done (M2):** `server.port`, `server.corsOriginsEnv` and `flutter.apiBaseDefine` (optional; older profiles stay valid). |
+| Lock (`cloudskit.lock/v1`) | Per app: starter, modules, files, migrations, skills. | Per app, yes. | Unchanged. **Done (M1):** the project lock sits beside it ([ADR-0002](adr/0002-project-records.md)). **Done (M3):** `example` files are recorded in the project lock, not the app lock ([ADR-0005](adr/0005-ownership-extensions.md), [ADR-0013](adr/0013-blueprint-engine.md)). |
 | Journal | Per root. Records original bytes before the first write. Supports rollback and `kit recover`. | Yes. All app paths are inside the project root. | **Done (M1):** changes to apps listed in `project.json` run under **one** journal at the project root, and every command checks both levels ([ADR-0006](adr/0006-multi-app-transactions.md), [ADR-0012](adr/0012-project-aware-app-commands.md)). **Done (M3):** blueprint creation copies a staged build under the same root journal, which now also records and removes the directories it creates. |
 | CLI | `create <starter\|blueprint>`; `kit add <module\|capability> --target <app>`; `project init\|show\|sync\|install`; `dev`; `--cwd`; `skills install --dir`. | Yes for blueprints. `app add`, `ci`, `infra` not yet. | **Done (M1):** `--target`, capability resolution, `skills install --dir`. **Done (M3):** blueprint `create`, prompts, `dev`, `project install`. |
 | Verification | `node-typescript`, `flutter`; at a project root, `contract-compatibility`. | Per app, plus contracts. | **Done (M3):** `contract-compatibility` in root `doctor --verify`. `integration-smoke` and a `react-native` profile remain. |
@@ -126,7 +126,7 @@ clouds-kit project init [--name n] [--app name=path]… | show | sync | install 
 clouds-kit doctor [--verify]                                         # at a project root: every app + project records
 clouds-kit release [--check]
 # Global: --cwd <dir>, --catalog <dir | git+url#ref>
-# --target <app>: a name from .cloudstech/project.json, or an app directory
+# --target <app>: a name from .cloudskit/project.json, or an app directory
 ```
 
 Through CHQ, `clouds create|kit|skills|profile|project|doctor|dev` forwards to `clouds-kit`, while
@@ -209,11 +209,11 @@ Directories exist only for selected apps and presets:
 ```text
 lamat/
   apps/
-    api/            NestJS or Express    (.cloudstech/profile.json + kit.lock.json)
+    api/            NestJS or Express    (.cloudskit/profile.json + kit.lock.json)
     web/            Next.js or React     (only if --web ≠ none)
     mobile/         Flutter or React Native (only if --mobile ≠ none)
   contracts/        contracts.json: contract ids, provider and consumers, pinned implementations
-  .cloudstech/      project.json (team) + project.lock.json (toolkit)
+  .cloudskit/      project.json (team) + project.lock.json (toolkit)
   .github/workflows/  only with --ci
   infra/ + clouds.yaml  only with --infra
   package.json, pnpm-workspace.yaml   workspace for the TypeScript apps — deferred (M3 installs each app on its own)
@@ -289,12 +289,12 @@ Root-level files are recorded in `project.lock.json` and follow the same rules:
 
 | File | Scope | Owner | Holds | Status |
 | --- | --- | --- | --- | --- |
-| `<app>/.cloudstech/profile.json` | app | team | Tenancy, persistence, paths, transports, design, instructions, verification overrides. | **Works** |
-| `<app>/.cloudstech/kit.lock.json` | app | toolkit | Starter, module versions and artifact checksums, vendored package checksums, options, every file's hash and ownership, migrations, patches, conflicts, skills. | **Works** |
-| `<app>/.cloudstech/verification.json` | app | toolkit | Last `doctor --verify`: commands, exit codes, output tails. | **Works** |
-| `.cloudstech/project.json` | project | team | Name, blueprint ref, apps (role, path, framework, dev port), capabilities, connections, selected presets. | **Works** (`v1`, M1; blueprint and presets stay `null` until M3/M6/M7) |
-| `.cloudstech/project.lock.json` | project | toolkit | Toolkit version; catalog source, ref and checksum; blueprint, starter and preset versions with artifact checksums; contract map; root-level file records; pending post-commit steps. | **Works** (`v1`, M1: apps, starters and contract map; the rest arrives with M3/M6/M7) |
-| `.cloudstech/journal.json` (+ `journal/`) | app or project | toolkit | Exists only during an operation, or after one was killed. | **Works** (app, and project root since M1) |
+| `<app>/.cloudskit/profile.json` | app | team | Tenancy, persistence, paths, transports, design, instructions, verification overrides. | **Works** |
+| `<app>/.cloudskit/kit.lock.json` | app | toolkit | Starter, module versions and artifact checksums, vendored package checksums, options, every file's hash and ownership, migrations, patches, conflicts, skills. | **Works** |
+| `<app>/.cloudskit/verification.json` | app | toolkit | Last `doctor --verify`: commands, exit codes, output tails. | **Works** |
+| `.cloudskit/project.json` | project | team | Name, blueprint ref, apps (role, path, framework, dev port), capabilities, connections, selected presets. | **Works** (`v1`, M1; blueprint and presets stay `null` until M3/M6/M7) |
+| `.cloudskit/project.lock.json` | project | toolkit | Toolkit version; catalog source, ref and checksum; blueprint, starter and preset versions with artifact checksums; contract map; root-level file records; pending post-commit steps. | **Works** (`v1`, M1: apps, starters and contract map; the rest arrives with M3/M6/M7) |
+| `.cloudskit/journal.json` (+ `journal/`) | app or project | toolkit | Exists only during an operation, or after one was killed. | **Works** (app, and project root since M1) |
 
 Module versions are recorded **once**, in the app lock. The project lock points to each app lock
 instead of copying it. A change to an app listed in `project.json`, whether reached with `--target` or
@@ -444,7 +444,7 @@ same way directly on a developer's computer. CHQ never becomes a dependency of a
 **Works today** (CHQ, uncommitted pilot work recorded in [VERIFICATION.md](VERIFICATION.md)):
 
 - `clouds create|kit|skills|profile|doctor` forward to `clouds-kit` (`tools/clouds-cli/src/kit.ts`).
-- Delegations accept a `target` app. Its `.cloudstech/profile.json` chooses the design skill and the
+- Delegations accept a `target` app. Its `.cloudskit/profile.json` chooses the design skill and the
   verification profile (`pnpm-workspace-package` or `flutter-app`).
 - Every delegation writes `changes.patch` and `manifest.json` (base commit, skill hashes, toolkit
   asset versions, verification) to `CHQ_DELEGATION_ARTIFACT_DIR`
@@ -556,7 +556,7 @@ A foreign file at a target path blocks a fresh install. Supported versions and m
 - In CHQ's executor, verification profiles run only inside CHQ's own worktree. Delegating to a
   separate client repository needs a repository-selection design. Durable artifact storage is the C1
   requirement above.
-- **Naming.** The project is **Clouds Kit** (repository and binary `clouds-kit`). The `@cloudstech/*`
-  npm scope and the `.cloudstech/` folder stay, because they are the company namespace. Released module
-  versions still have "Cloudstech toolkit" in generated-file headers, because they are immutable. Each
+- **Naming.** The project is **Clouds Kit** (repository and binary `clouds-kit`). The `@cloudskit/*`
+  npm scope and the `.cloudskit/` folder stay, because they are the company namespace. Released module
+  versions still have "CloudsKit toolkit" in generated-file headers, because they are immutable. Each
   module's next version carries the new name.

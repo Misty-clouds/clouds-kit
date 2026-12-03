@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_models.dart';
-import 'package:{{profile.flutter.package}}/cloudstech/documents/documents_transport.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_models.dart';
+import 'package:{{profile.flutter.package}}/cloudskit/documents/documents_transport.dart';
 
 /// Calls the API with a bearer token over dart:io (iOS and Android).
 class HttpDocumentsTransport implements DocumentsTransport {

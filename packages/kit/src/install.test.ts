@@ -45,7 +45,7 @@ const moduleDir = () => join(kit, "capabilities", "demo", "modules", "demo-nest"
 
 async function writeModule(version: string, extra: Partial<Record<string, unknown>> = {}, files: Record<string, string> = {}) {
   const manifest = {
-    schema: "cloudstech.module/v1",
+    schema: "cloudskit.module/v1",
     id: "demo-nest",
     capability: "demo",
     version,
@@ -91,7 +91,7 @@ before(async () => {
   app = join(base, "app");
   await write(
     join(kit, "capabilities", "demo", "capability.json"),
-    JSON.stringify({ schema: "cloudstech.capability/v1", id: "demo", summary: "Demo", contract: "demo/v1", status: "pilot" })
+    JSON.stringify({ schema: "cloudskit.capability/v1", id: "demo", summary: "Demo", contract: "demo/v1", status: "pilot" })
   );
   await writeModule("0.1.0");
   const report = await release(kit, { check: false });
@@ -107,9 +107,9 @@ before(async () => {
   );
   await write(join(app, "migrations", "007_existing.ts"), "// existing\n");
   await write(
-    join(app, ".cloudstech", "profile.json"),
+    join(app, ".cloudskit", "profile.json"),
     JSON.stringify({
-      schema: "cloudstech.profile/v1",
+      schema: "cloudskit.profile/v1",
       name: "app",
       tenancy: { mode: "single", ownerKey: "acme" },
       persistence: { engine: "kysely", migrationsDir: "migrations" },
@@ -189,7 +189,7 @@ describe("install lifecycle", () => {
       encoding: "utf8",
     });
     assert.equal(result.status, 137, result.stderr);
-    assert.ok(existsSync(join(app, ".cloudstech/journal.json")));
+    assert.ok(existsSync(join(app, ".cloudskit/journal.json")));
     await assert.rejects(plan("add").then(apply), /did not finish/);
     const blocked = spawnSync(process.execPath, ["--import", "tsx", join(__dirname, "cli.ts"), "kit", "add", "demo-nest", "--catalog", kit, "--cwd", app], { encoding: "utf8" });
     assert.equal(blocked.status, 1);
@@ -211,7 +211,7 @@ describe("compatibility", () => {
       pkg.dependencies["@nestjs/core"] = "^9.4.0";
       await writeFile(pkgPath, JSON.stringify(pkg));
       // Pretend it is not installed so `add` evaluates compatibility from scratch.
-      const lockPath = join(app, ".cloudstech/kit.lock.json");
+      const lockPath = join(app, ".cloudskit/kit.lock.json");
       const lock = await readFile(lockPath, "utf8");
       await rm(lockPath);
       try {
@@ -232,7 +232,7 @@ describe("compatibility", () => {
   test("assertions block unsupported option combinations", async () => {
     // Released into a separate catalog so the main one keeps a clean version history.
     const other = await mkdtemp(join(tmpdir(), "kit-assert-"));
-    const lockPath = join(app, ".cloudstech/kit.lock.json");
+    const lockPath = join(app, ".cloudskit/kit.lock.json");
     const lock = await readFile(lockPath, "utf8");
     const previousKit = kit;
     try {

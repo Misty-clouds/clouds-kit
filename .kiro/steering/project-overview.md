@@ -4,7 +4,7 @@ inclusion: always
 
 # Clouds Kit Project Overview
 
-This is **Clouds Kit**, a reusable development toolkit for Cloudstech applications. It creates applications from versioned starters, installs features (capability modules), and records exactly what it wrote.
+This is **Clouds Kit**, a reusable development toolkit for CloudsKit applications. It creates applications from versioned starters, installs features (capability modules), and records exactly what it wrote.
 
 ## Key Concepts
 

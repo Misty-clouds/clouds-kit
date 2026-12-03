@@ -3,6 +3,6 @@
 .env
 .env.*
 !.env.example
-.cloudstech/journal.json
-.cloudstech/journal/
-.cloudstech/verification.json
+.cloudskit/journal.json
+.cloudskit/journal/
+.cloudskit/verification.json
