@@ -15,7 +15,7 @@ Frameworks: NestJS, Express, Next.js, React, Flutter, and React Native.
 
 ## Status — what works and what is planned
 
-Toolkit 0.5.0 (pilot). Local repository only, with no hosted remote or published registry yet.
+Toolkit 0.5.0 (pilot). Public on GitHub; not published to npm, so run it from a clone as below.
 
 | | Today | Planned (see [ROADMAP](docs/ROADMAP.md)) |
 | --- | --- | --- |
@@ -33,47 +33,83 @@ no command uses it), **Proposed** (designed interface, not built), **Future** (d
 
 ## Quick start (works today)
 
-```bash
-pnpm install && pnpm build          # builds the CLI → packages/kit/dist/clouds-kit.cjs
-alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
+Needs Node.js 20.19+, pnpm 10 and Git. Every code block below can be pasted into a shell as-is.
 
-clouds-kit kit list                 # capabilities, implementations, starters, skills
-clouds-kit create nestjs-api ../my-api --pm npm    # or nextjs-web, flutter-app; --set server.port=4000 etc.
-cd ../my-api
-clouds-kit kit info documents-nestjs          # compatibility, options, files, env, provenance
-clouds-kit kit add documents-nestjs --dry-run # full plan, writes nothing
-clouds-kit kit add documents-nestjs
-clouds-kit skills install                     # framework-matched agent skills → .agents/skills
-clouds-kit doctor --verify                    # integrity + typecheck/test/build → .cloudstech/verification.json
+**1. Build the CLI** (writes `packages/kit/dist/clouds-kit.cjs`):
+
+```bash
+pnpm install
+pnpm build
+alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"
+clouds-kit kit list
 ```
+
+`kit list` shows the capabilities, their framework modules, the starters and the agent skills.
+
+**2. Create a signed-in project and add a feature to it** (the `auth-app` blueprint: a NestJS API, a
+Next.js app behind sign-in and a Flutter app shell):
+
+```bash
+clouds-kit create auth-app acme --yes
+cd acme
+clouds-kit dev
+```
+
+`dev` starts the API and the web app with ports, the API URL and CORS wired. Open
+http://localhost:3001 and create an account. Then, **in a second terminal** in `acme` (with the same
+alias), add the documents feature to the API and its example screen to the web app:
+
+```bash
+clouds-kit kit add documents --target api
+clouds-kit kit add documents --target web --set page=example
+clouds-kit doctor --verify
+```
+
+The API restarts by itself, and `/documents` appears in the app, already behind sign-in. File uploads
+need S3-compatible storage settings, so until those are set the page says storage is not configured.
+`doctor --verify` type-checks, tests and builds every app and checks their contracts are compatible.
+
+**One app from a starter**, then a feature into it:
+
+```bash
+clouds-kit create nestjs-api ../my-api --pm npm
+cd ../my-api
+clouds-kit kit info documents-nestjs
+clouds-kit kit add documents-nestjs --dry-run
+clouds-kit kit add documents-nestjs
+clouds-kit skills install
+clouds-kit doctor --verify
+```
+
+The starters are `nestjs-api`, `nextjs-web` and `flutter-app`; `--set server.port=4000` and similar
+change profile values. `kit info` shows compatibility, options, files, environment variables and
+provenance; `--dry-run` prints the full plan and writes nothing. `skills install` copies
+framework-matched agent skills into `.agents/skills`, and `doctor --verify` records its result in
+`.cloudstech/verification.json`.
 
 **In an existing app**, run `clouds-kit profile init --set tenancy.mode=single|organization …` first.
 Review the profile, then `kit add`.
 
-**A whole project from a blueprint** (works since M3):
+**Other blueprint options**: `documents-app` takes role flags (`--backend nestjs --web nextjs --mobile
+flutter`, or `--web none` to leave a role out), and `--dry-run` prints the whole multi-app plan:
 
 ```bash
-clouds-kit create auth-app acme --yes                     # API + signed-in Next.js app + Flutter app shell
-cd acme && clouds-kit dev                                 # open http://localhost:3001 and create an account
-clouds-kit kit add documents --target api                 # add a feature to the running project…
-clouds-kit kit add documents --target web --set page=example   # …and its screen, already behind sign-in
-
-clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flutter   # or --yes; --web none …
-clouds-kit create documents-app docsy --yes --dry-run      # the full multi-app plan, writes nothing
-cd docsy && clouds-kit doctor --verify                     # every app, plus contract compatibility
-clouds-kit dev                                             # API and web with ports, API URL and CORS wired
+clouds-kit create documents-app docsy --yes --dry-run
+clouds-kit create documents-app docsy --backend nestjs --web nextjs --mobile flutter
 ```
 
 On a terminal, missing choices are prompted. Without one (CI, agents), pass every role flag or `--yes`.
 
-**In a multi-app repository** (works since M1):
+**In a multi-app repository** (works since M1). Tenancy is never guessed, so set it once per app;
+`project init` then discovers the apps by framework and writes `.cloudstech/project.json`. A
+capability resolves to each target app's framework module (`documents-nestjs`, `documents-next`):
 
 ```bash
-clouds-kit profile init --cwd apps/web --set tenancy.mode=single   # once per app; tenancy is never guessed
-clouds-kit project init                       # at the root: discovers apps by framework → .cloudstech/project.json
-clouds-kit kit add documents --target api     # capability → that app's framework module (documents-nestjs)
-clouds-kit kit add documents --target web     # → documents-next
-clouds-kit doctor --verify                    # at the root: every app, plus the project records
+clouds-kit profile init --cwd apps/web --set tenancy.mode=single
+clouds-kit project init
+clouds-kit kit add documents --target api
+clouds-kit kit add documents --target web
+clouds-kit doctor --verify
 ```
 
 Each app keeps its own profile and lock. Changes to an app listed in `project.json` commit together
@@ -100,11 +136,14 @@ Catalog source: `--catalog <dir | git+url#ref>` or `CLOUDS_KIT_CATALOG`. Default
 ## Intended workflows (proposed — the engine works since M3; these assets do not exist yet)
 
 ```bash
-clouds create booking lamat                                        # booking blueprint: M5
+clouds create booking lamat
 clouds create booking lamat --backend nestjs --web nextjs --mobile flutter
-clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard   # M6, M8
-clouds kit add haptics --target apps/mobile                        # the mechanism works (M1); haptics does not exist yet
+clouds create booking lamat --backend express --web react --mobile react-native --ci github-actions-standard
+clouds kit add haptics --target apps/mobile
 ```
+
+The booking blueprint is M5; Express, React and React Native are M8 and the CI preset is M6. `kit add`
+already works (M1), but `haptics` does not exist yet.
 
 The design is in [docs/ARCHITECTURE.md §4–5](docs/ARCHITECTURE.md#4-commands), including the
 generated project layout, connections and environment, recovery across apps, and how to add an app
