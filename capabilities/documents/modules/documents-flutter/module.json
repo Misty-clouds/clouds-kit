@@ -82,7 +82,7 @@
         "notes": "No documents client existed; Riverpod + file_picker conventions only."
       },
       {
-        "repository": "lymb",
+        "repository": "a second production application",
         "commit": "37a9a08",
         "paths": [
           "apps/mobile/lib/features/projects/presentation/screens/project_document_tab.dart",
