@@ -47,7 +47,8 @@ and delete, so that I can call the API without hand-writing HTTP code.
    the method and path that `records.http/v1` defines, with the bearer token from the auth
    session.
 2. WHEN the API answers with an error status (400, 401, 404) THEN the repository SHALL throw a
-   typed `RecordsException` that carries the status and the contract's error body.
+   typed `RecordsException` that carries the contract's error body
+   (`statusCode`, `message`, `fieldErrors` for 400).
 3. The repository SHALL depend on a transport interface (no `dart:io`, no `http` package) so the
    app chooses its own HTTP client, as `AuthTransport` does.
 4. WHEN the contract fixtures in `capabilities/records/contract/fixtures/` are decoded by the
@@ -74,7 +75,7 @@ TaskFlow and Spendly show their data on mobile right after `kit add`.
 
 #### Acceptance Criteria
 
-1. WHEN `--set screen=example` is passed THEN the module SHALL add an app-owned (`example`)
+1. WHEN `--set screen=example` is passed THEN the module SHALL add an app-owned (`scaffold`)
    screen that lists the items and creates, edits and deletes them with a form generated from the
    field spec (text field, number field, switch, date picker).
 2. WHEN `screen` is not passed THEN no widget files SHALL be written (headless by default, T3).
