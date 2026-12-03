@@ -167,7 +167,7 @@ End-to-end proofs:
 - `scripts/pilot.sh` - Fresh app
 - `scripts/pilot-project.sh` - Multi-app
 - `scripts/pilot-blueprint.sh` - Blueprint create
-- `scripts/pilot-existing-chq.sh` - Existing app upgrade
+- `scripts/pilot-existing.sh` - Existing app upgrade
 
 ## TypeScript Requirements (T5)
 

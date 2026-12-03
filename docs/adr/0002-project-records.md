@@ -4,7 +4,7 @@ Status: Accepted · 2026-11-19 · implemented as `v1` in M1; one consequence ref
 
 ## Context
 `profile.json` and `kit.lock.json` live in each app (`findProjectRoot` finds the nearest profile).
-That is proven in the pilot, including CHQ's monorepo. A multi-app project also needs a record of:
+That is proven in the pilot, including an existing production monorepo. A multi-app project also needs a record of:
 
 - which apps exist and their roles
 - how they connect
@@ -28,7 +28,7 @@ The project lock *points to* each app lock and never copies module versions.
   need `project.json`.
 - `doctor` at the root must reconcile both levels and report disagreements, for example an app lock
   with a module whose contract no longer matches its consumers.
-- Existing multi-app repos (CHQ) can adopt the project level later with `project init` (proposed),
+- Existing multi-app repos can adopt the project level later with `project init` (proposed),
   without changing anything already installed.
 
 ## Alternatives considered

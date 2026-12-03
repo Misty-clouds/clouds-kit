@@ -50,8 +50,8 @@ DOCUMENTS_TEST_DATABASE_URL=postgres://user:pass@localhost/disposable \
 
 ### Module Used by Existing Apps
 ```bash
-scripts/pilot-existing-chq.sh
-# Requires CHQ worktree and disposable pgvector database
+DB_PACKAGE=<db package> scripts/pilot-existing.sh <app checkout> "$(mktemp -d)" <disposable database URL>
+# Requires an existing app checkout and a disposable Postgres database
 ```
 
 ### Flutter Module Changes

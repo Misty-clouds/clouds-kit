@@ -81,7 +81,7 @@ const profile = (name: string) =>
 before(async () => {
   base = await mkdtemp(join(tmpdir(), "kit-project-"));
   kit = join(base, "kit");
-  proj = join(base, "lamat");
+  proj = join(base, "bookly");
   await write(
     join(kit, "capabilities", "demo", "capability.json"),
     JSON.stringify({ schema: "cloudskit.capability/v1", id: "demo", summary: "Demo", contract: "demo/v1", status: "pilot" })
@@ -90,7 +90,7 @@ before(async () => {
   await writeModule("demo-next", { id: "nextjs", range: ">=14.0.0 <17.0.0" }, { "lib/demo/client.ts": "export const client = 1;\n", "lib/demo/extra.ts": "export const extra = 1;\n" });
   assert.deepEqual((await release(kit, { check: false })).errors, []);
 
-  await write(join(proj, "package.json"), JSON.stringify({ name: "lamat", private: true }) + "\n");
+  await write(join(proj, "package.json"), JSON.stringify({ name: "bookly", private: true }) + "\n");
   await write(join(proj, "apps/api/package.json"), JSON.stringify({ name: "api", dependencies: { "@nestjs/core": "^11.0.0", express: "^5.0.0" } }) + "\n");
   await write(join(proj, "apps/api/.cloudskit/profile.json"), profile("api"));
   await write(join(proj, "apps/web/package.json"), JSON.stringify({ name: "web", dependencies: { next: "^15.0.0", react: "^19.0.0" } }) + "\n");
@@ -116,7 +116,7 @@ describe("project records and app targeting", () => {
       mobile: { role: "mobile", path: "apps/mobile", framework: "flutter" },
       web: { role: "web", path: "apps/web", framework: "nextjs" },
     });
-    assert.equal(manifest.name, "lamat");
+    assert.equal(manifest.name, "bookly");
     assert.match(r.out, /profile init --cwd apps\/mobile --set tenancy\.mode=single\|organization/);
     const lock = await readProjectLockFile();
     assert.equal(lock.apps.api!.lock, "apps/api/.cloudskit/kit.lock.json");
@@ -223,7 +223,7 @@ describe("project records and app targeting", () => {
     assert.equal(add.status, 0, add.err);
     let doc = cli(["doctor"]);
     assert.equal(doc.status, 0, doc.out + doc.err);
-    assert.match(doc.out, /✓ project lamat: api \(nestjs\), mobile \(flutter\), web \(nextjs\)/);
+    assert.match(doc.out, /✓ project bookly: api \(nestjs\), mobile \(flutter\), web \(nextjs\)/);
     assert.match(doc.out, /✓ \[api\] demo-nest@0\.1\.0/);
     assert.match(doc.out, /! mobile: no profile yet/);
     assert.match(doc.out, /✓ \.cloudskit\/project\.lock\.json matches/);

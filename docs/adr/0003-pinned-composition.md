@@ -4,7 +4,7 @@ Status: Accepted · 2026-11-19 · implemented in M3 (`cloudskit.blueprint/v1`, r
 
 ## Context
 Modules accept ranges for framework compatibility, but a composition must be reproducible:
-`create booking lamat` today and in six months, from the same blueprint version, should produce
+`create booking bookly` today and in six months, from the same blueprint version, should produce
 the same files.
 
 ## Decision

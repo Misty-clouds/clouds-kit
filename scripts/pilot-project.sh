@@ -15,7 +15,7 @@ KIT="node $KIT_ROOT/packages/kit/dist/clouds-kit.cjs"
 mkdir -p "$WORK"
 WORK="$(cd "$WORK" && pwd)"
 LOG="$WORK/pilot-project.log"
-P="$WORK/lamat"
+P="$WORK/bookly"
 : >"$LOG"
 
 step() { printf '\n== %s\n' "$*" | tee -a "$LOG"; }
@@ -40,7 +40,7 @@ W="$P/apps/web"
 mkdir -p "$W/app"
 cat >"$W/package.json" <<'EOF'
 {
-  "name": "lamat-web",
+  "name": "bookly-web",
   "private": true,
   "scripts": { "typecheck": "tsc --noEmit", "build": "next build" },
   "dependencies": { "@tanstack/react-query": "^5.62.0", "next": "^15.1.0", "react": "^19.0.0", "react-dom": "^19.0.0" },
@@ -61,14 +61,14 @@ cat >"$W/tsconfig.json" <<'EOF'
 EOF
 printf '/// <reference types="next" />\n/// <reference types="next/image-types/global" />\n' >"$W/next-env.d.ts"
 printf 'export default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang="en">\n      <body>{children}</body>\n    </html>\n  );\n}\n' >"$W/app/layout.tsx"
-printf 'export default function Home() {\n  return <main>Lamat</main>;\n}\n' >"$W/app/page.tsx"
+printf 'export default function Home() {\n  return <main>Bookly</main>;\n}\n' >"$W/app/page.tsx"
 (cd "$W" && run npm install --no-audit --no-fund)
-(cd "$P/apps" && run flutter create --project-name lamat_mobile --platforms android,ios mobile)
+(cd "$P/apps" && run flutter create --project-name bookly_mobile --platforms android,ios mobile)
 ok "apps created"
 
 step "P2. profiles per app (tenancy explicit), then project init at the root"
-run $KIT profile init --cwd "$W" --set tenancy.mode=single --set tenancy.ownerKey=lamat
-run $KIT profile init --cwd "$P/apps/mobile" --set tenancy.mode=single --set tenancy.ownerKey=lamat
+run $KIT profile init --cwd "$W" --set tenancy.mode=single --set tenancy.ownerKey=bookly
+run $KIT profile init --cwd "$P/apps/mobile" --set tenancy.mode=single --set tenancy.ownerKey=bookly
 git -C "$P" init -q -b main && commit "three apps"
 out="$(cd "$P" && $KIT project init)"; echo "$out" >>"$LOG"
 for line in "api .*apps/api .*nestjs → role backend" "web .*apps/web .*nextjs → role web" "mobile .*apps/mobile .*flutter → role mobile"; do

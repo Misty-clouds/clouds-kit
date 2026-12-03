@@ -321,7 +321,7 @@ export const infraPresetManifest = z
      */
     executor: z
       .object({
-        tool: z.literal("clouds"),
+        tool: z.literal("deploy-cli"),
         contract: z.string(),
         commands: z.array(z.string()).min(1),
         /** Executor capabilities this preset relies on that do not exist yet. */

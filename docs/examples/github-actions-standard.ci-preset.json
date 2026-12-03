@@ -55,8 +55,8 @@
     },
     {
       "id": "deploy",
-      "summary": "Manual: ask the server to run `clouds deploy` for the selected commit.",
-      "steps": ["ssh deploy@$DEPLOY_HOST with DEPLOY_SSH_KEY", "git fetch && git checkout {{sha}} in the project directory", "clouds deploy"],
+      "summary": "Manual: ask the server to run `deploy-cli deploy` for the selected commit.",
+      "steps": ["ssh deploy@$DEPLOY_HOST with DEPLOY_SSH_KEY", "git fetch && git checkout {{sha}} in the project directory", "deploy-cli deploy"],
       "kind": "deploy",
       "when": "options.deploy=true",
       "environment": "production"

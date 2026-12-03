@@ -1,6 +1,6 @@
 {
   "schema": "cloudskit.project-lock/v1",
-  "$comment": "ILLUSTRATIVE — lamat/.cloudskit/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today (the three starters, since M2); module versions and per-file records for each app live in that app's .cloudskit/kit.lock.json.",
+  "$comment": "ILLUSTRATIVE — bookly/.cloudskit/project.lock.json after creation. Toolkit-owned. Checksums are placeholders (all zeros) except where an artifact exists today (the three starters, since M2); module versions and per-file records for each app live in that app's .cloudskit/kit.lock.json.",
   "toolkit": "0.2.0",
   "catalog": { "source": "git+https://example.invalid/clouds-kit.git", "ref": "v0.2.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
   "blueprint": { "id": "booking", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
@@ -26,7 +26,7 @@
   },
   "presets": {
     "ci": { "id": "github-actions-standard", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
-    "infra": { "id": "clouds-compose", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
+    "infra": { "id": "compose-host", "version": "0.1.0", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
   },
   "contracts": {
     "booking/v1": {
@@ -49,12 +49,12 @@
     { "path": ".github/workflows/clouds-ci-web.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
     { "path": ".github/workflows/clouds-ci-mobile.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
     { "path": ".github/workflows/clouds-release.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "github-actions-standard@0.1.0" },
-    { "path": "clouds.yaml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
-    { "path": "infra/docker-compose.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
-    { "path": "infra/docker/Dockerfile.api", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "clouds-compose@0.1.0" },
-    { "path": "infra/docker/Dockerfile.web", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "clouds-compose@0.1.0" },
-    { "path": "infra/server.env.example", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" },
-    { "path": "infra/README.md", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "clouds-compose@0.1.0" }
+    { "path": "deploy.yaml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "compose-host@0.1.0" },
+    { "path": "infra/docker-compose.yml", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "compose-host@0.1.0" },
+    { "path": "infra/docker/Dockerfile.api", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "compose-host@0.1.0" },
+    { "path": "infra/docker/Dockerfile.web", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "scaffold", "source": "compose-host@0.1.0" },
+    { "path": "infra/server.env.example", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "compose-host@0.1.0" },
+    { "path": "infra/README.md", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "ownership": "generated", "source": "compose-host@0.1.0" }
   ],
   "pending": [],
   "createdAt": "2026-11-19T00:00:00.000Z",

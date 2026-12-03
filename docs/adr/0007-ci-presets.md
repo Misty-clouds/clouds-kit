@@ -4,8 +4,8 @@ Status: Proposed · 2026-11-19
 
 ## Context
 Blueprints should optionally produce GitHub Actions workflows that match the real composition.
-Workflows can hold credentials and deploy production. CHQ's rules gate production deploys and
-credential changes behind a human.
+Workflows can hold credentials and deploy production. Good operational practice gates production
+deploys and credential changes behind a human.
 
 ## Decision
 - A CI preset is a versioned asset that declares:
@@ -29,5 +29,5 @@ credential changes behind a human.
   change to existing ones.
 
 ## Revisit when
-CHQ offers an audited, approval-gated activation flow. CHQ could then *perform* activation through its
-Approvals inbox, while the toolkit still only generates files.
+An external tool offers an audited, approval-gated activation flow. That tool could then *perform*
+activation through its own approval process, while the toolkit still only generates files.

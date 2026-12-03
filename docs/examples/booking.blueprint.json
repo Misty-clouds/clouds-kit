@@ -135,7 +135,7 @@
   ],
   "presets": {
     "ci": ["github-actions-standard@0.1.0"],
-    "infra": ["clouds-compose@0.1.0"]
+    "infra": ["compose-host@0.1.0"]
   },
   "verify": [
     { "kind": "app-profiles", "description": "doctor --verify in every generated app (node-typescript, flutter, …)." },

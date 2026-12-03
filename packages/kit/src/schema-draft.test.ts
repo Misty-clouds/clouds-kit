@@ -56,7 +56,7 @@ describe("draft manifests", () => {
       ...released.capabilities.map((c) => c.id),
       ...released.skills.map((s) => s.id),
     ]);
-    for (const illustrative of ["booking", "github-actions-standard", "clouds-compose", "booking-nestjs", "booking-next", "booking-flutter"]) {
+    for (const illustrative of ["booking", "github-actions-standard", "compose-host", "booking-nestjs", "booking-next", "booking-flutter"]) {
       assert.ok(!ids.has(illustrative), `${illustrative} must not be released while illustrative`);
     }
   });
@@ -72,10 +72,10 @@ describe("draft manifests", () => {
         if (["nestjs", "nextjs", "flutter"].includes(choice.framework)) assert.ok(versionOf(id, version), `${choice.starter} is pinned but not released`);
       }
     }
-    const lock = projectLock.parse(await load("lamat.project.lock.json"));
+    const lock = projectLock.parse(await load("bookly.project.lock.json"));
     for (const [name, app] of Object.entries(lock.apps)) {
       const entry = app.starter && versionOf(app.starter.id, app.starter.version);
-      if (entry) assert.equal(app.starter!.sha256, entry.sha256, `${name}: lamat lock must carry the released checksum`);
+      if (entry) assert.equal(app.starter!.sha256, entry.sha256, `${name}: bookly lock must carry the released checksum`);
     }
   });
 
@@ -104,7 +104,7 @@ describe("draft manifests", () => {
   });
 
   test("infrastructure presets never publish ports", async () => {
-    const base = (await load("clouds-compose.infra-preset.json")) as Record<string, any>;
+    const base = (await load("compose-host.infra-preset.json")) as Record<string, any>;
     base.network.publishPorts = true;
     assert.ok(!infraPresetManifest.safeParse(base).success);
   });
@@ -115,8 +115,8 @@ describe("draft composition (resolveComposition)", () => {
   const frameworks = (r: ReturnType<typeof resolveComposition>) =>
     Object.fromEntries(Object.entries(r.project?.apps ?? {}).map(([k, v]) => [k, v.framework]));
 
-  test("defaults: clouds create booking lamat", async () => {
-    const result = resolveComposition(await blueprint(), { name: "lamat" });
+  test("defaults: clouds-kit create booking bookly", async () => {
+    const result = resolveComposition(await blueprint(), { name: "bookly" });
     assert.deepEqual(result.blockers, []);
     assert.deepEqual(frameworks(result), { api: "nestjs", web: "nextjs", mobile: "flutter" });
     assert.deepEqual(result.project!.presets, { ci: null, infra: null }, "presets are never implied");
@@ -125,13 +125,13 @@ describe("draft composition (resolveComposition)", () => {
 
   test("explicit selection with presets reproduces the documented project manifest", async () => {
     const result = resolveComposition(await blueprint(), {
-      name: "lamat",
+      name: "bookly",
       apps: { api: "nestjs", web: "nextjs", mobile: "flutter" },
       ci: "github-actions-standard@0.1.0",
-      infra: "clouds-compose@0.1.0",
+      infra: "compose-host@0.1.0",
     });
     assert.deepEqual(result.blockers, []);
-    const { $comment: _ignored, ...expected } = projectManifest.parse(await load("lamat.project.json"));
+    const { $comment: _ignored, ...expected } = projectManifest.parse(await load("bookly.project.json"));
     assert.deepEqual(result.project, expected);
     const modules = result.assets.filter((a) => a.kind === "module").map((a) => `${a.app}:${a.ref}`).sort();
     assert.ok(modules.includes("mobile:haptics-flutter@0.1.0"));
@@ -140,8 +140,8 @@ describe("draft composition (resolveComposition)", () => {
 
   test("the documented project lock agrees with the manifest and blueprint", async () => {
     const bp = await blueprint();
-    const project = projectManifest.parse(await load("lamat.project.json"));
-    const lock = projectLock.parse(await load("lamat.project.lock.json"));
+    const project = projectManifest.parse(await load("bookly.project.json"));
+    const lock = projectLock.parse(await load("bookly.project.lock.json"));
     assert.equal(`${lock.blueprint!.id}@${lock.blueprint!.version}`, project.blueprint);
     assert.deepEqual(Object.keys(lock.apps).sort(), Object.keys(project.apps).sort());
     for (const [name, app] of Object.entries(lock.apps)) {
@@ -161,7 +161,7 @@ describe("draft composition (resolveComposition)", () => {
   });
 
   test("--web none keeps mobile-only capabilities", async () => {
-    const result = resolveComposition(await blueprint(), { name: "lamat", apps: { web: "none" } });
+    const result = resolveComposition(await blueprint(), { name: "bookly", apps: { web: "none" } });
     assert.deepEqual(result.blockers, []);
     assert.deepEqual(frameworks(result), { api: "nestjs", mobile: "flutter" });
     assert.ok(result.project!.capabilities.includes("haptics"));
@@ -169,28 +169,28 @@ describe("draft composition (resolveComposition)", () => {
   });
 
   test("--mobile none skips haptics with a note, not a failure", async () => {
-    const result = resolveComposition(await blueprint(), { name: "lamat", apps: { mobile: "none" } });
+    const result = resolveComposition(await blueprint(), { name: "bookly", apps: { mobile: "none" } });
     assert.deepEqual(result.blockers, []);
     assert.ok(!result.project!.capabilities.includes("haptics"));
     assert.ok(result.notes.some((n) => n.startsWith("haptics skipped")));
   });
 
   test("express + react + react-native", async () => {
-    const result = resolveComposition(await blueprint(), { name: "lamat", apps: { api: "express", web: "react", mobile: "react-native" } });
+    const result = resolveComposition(await blueprint(), { name: "bookly", apps: { api: "express", web: "react", mobile: "react-native" } });
     assert.deepEqual(result.blockers, []);
     assert.deepEqual(frameworks(result), { api: "express", web: "react", mobile: "react-native" });
   });
 
   test("blockers: no client, missing backend, unsupported framework, undeclared preset, impossible capability", async () => {
     const bp = await blueprint();
-    assert.match(resolveComposition(bp, { name: "lamat", apps: { web: "none", mobile: "none" } }).blockers.join("\n"), /at least one client/);
-    assert.match(resolveComposition(bp, { name: "lamat", apps: { api: "none" } }).blockers.join("\n"), /required/);
-    assert.match(resolveComposition(bp, { name: "lamat", apps: { web: "flutter" } }).blockers.join("\n"), /not a supported web/);
-    assert.match(resolveComposition(bp, { name: "lamat", infra: "kubernetes@1.0.0" }).blockers.join("\n"), /not declared compatible/);
+    assert.match(resolveComposition(bp, { name: "bookly", apps: { web: "none", mobile: "none" } }).blockers.join("\n"), /at least one client/);
+    assert.match(resolveComposition(bp, { name: "bookly", apps: { api: "none" } }).blockers.join("\n"), /required/);
+    assert.match(resolveComposition(bp, { name: "bookly", apps: { web: "flutter" } }).blockers.join("\n"), /not a supported web/);
+    assert.match(resolveComposition(bp, { name: "bookly", infra: "kubernetes@1.0.0" }).blockers.join("\n"), /not declared compatible/);
     assert.match(
-      resolveComposition(bp, { name: "lamat", apps: { mobile: "none" }, capabilities: { haptics: true } }).blockers.join("\n"),
+      resolveComposition(bp, { name: "bookly", apps: { mobile: "none" }, capabilities: { haptics: true } }).blockers.join("\n"),
       /haptics needs a mobile app/
     );
-    assert.match(resolveComposition(bp, { name: "Lamat" }).blockers.join("\n"), /kebab-case/);
+    assert.match(resolveComposition(bp, { name: "Bookly" }).blockers.join("\n"), /kebab-case/);
   });
 });
