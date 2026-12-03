@@ -75,4 +75,11 @@ cd examples/spendly  && cp .env.example .env && docker compose up --build -d   #
 
 Fill in `AUTH_SECRET` (`openssl rand -base64 32`) and `POSTGRES_PASSWORD` (`openssl rand -hex 24`)
 in each `.env` first. If you started Postgres for `clouds-kit dev`, Compose reuses it. Stop with
-`docker compose down -v`.
+`docker compose down -v`. If a host port is taken (e.g. a local Postgres on 5432), change
+`POSTGRES_PORT` (or `API_PORT`/`WEB_PORT`, then rebuild) in that project's `.env`.
+
+### Viewing both in one browser
+
+Both APIs use a cookie named `session` on `localhost`, and browsers do not separate cookies by
+port, so signing in to one app signs you out of the other in the same browser profile. Open
+TaskFlow and Spendly in two profiles, or one in a private window.

@@ -34,13 +34,15 @@ export function shiftMonth(month: string, delta: number): string {
 
 /**
  * This month's total and a per-category breakdown. An expense belongs to the month of its
- * `spentOn` date (YYYY-MM-DD). Categories group case-insensitively, keeping the first spelling seen.
+ * `spentOn` date (YYYY-MM-DD). Categories group case-insensitively, keeping the spelling of the oldest expense.
  */
 export function monthSummary(expenses: readonly RecordView[], month: string): MonthSummary {
   const groups = new Map<string, CategoryTotal>();
   let total = 0;
   let count = 0;
-  for (const expense of expenses) {
+  // Oldest first, so a category keeps the spelling it was first entered with (the API lists newest first).
+  const ordered = [...expenses].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  for (const expense of ordered) {
     if (typeof expense.spentOn !== "string" || !expense.spentOn.startsWith(`${month}-`)) continue;
     const amount = typeof expense.amount === "number" && Number.isFinite(expense.amount) ? expense.amount : 0;
     const label = typeof expense.category === "string" && expense.category.trim() ? expense.category.trim() : UNCATEGORIZED;

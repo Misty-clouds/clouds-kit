@@ -35,10 +35,10 @@
     (only if task 1.3 installed it)
   - _Requirements: 4.1_
 
-- [ ] 6. Prove both ways
-  - [ ] 6.1 `clouds-kit doctor --verify` in both projects
-  - [ ] 6.2 Both apps under `clouds-kit dev` at the same time: sign up and create one record each
-  - [ ] 6.3 `docker compose up --build` in each project: sign up and create, update and delete a
+- [x] 6. Prove both ways
+  - [x] 6.1 `clouds-kit doctor --verify` in both projects
+  - [x] 6.2 Both apps under `clouds-kit dev` at the same time: sign up and create one record each
+  - [x] 6.3 `docker compose up --build` in each project: sign up and create, update and delete a
     record; confirm the rows are in Postgres; `docker compose down -v`
-  - [ ] 6.4 Record the results in `docs/VERIFICATION.md`
+  - [x] 6.4 Record the results in `docs/VERIFICATION.md`
   - _Requirements: 1.4, 5.1, 5.2_

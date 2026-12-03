@@ -34,6 +34,12 @@ test("monthSummary: totals only the month, grouped by category, largest first", 
   assert.equal(summary.categories[0]!.share, 60 / 72.25);
 });
 
+test("monthSummary: a category keeps the spelling of its oldest expense, whatever the list order", () => {
+  const older = { ...expense("Groceries", 10, "Food", "2026-12-01"), createdAt: "2026-12-01T08:00:00.000Z" };
+  const newer = { ...expense("Lunch", 5, "food", "2026-12-02"), createdAt: "2026-12-02T08:00:00.000Z" };
+  assert.equal(monthSummary([newer, older], "2026-12").categories[0]!.category, "Food");
+});
+
 test("monthSummary: blank categories are grouped as Uncategorized; ties sort by name", () => {
   const expenses = [expense("a", 10, "  ", "2026-12-02"), expense("b", 10, "Books", "2026-12-02")];
   assert.deepEqual(

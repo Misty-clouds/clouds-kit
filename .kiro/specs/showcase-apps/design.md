@@ -42,6 +42,23 @@ The dashboards are client components that call the list hook from the generated
 Styling uses only the classes in the blueprint's `globals.css`, plus a few new ones added to that
 app-owned file.
 
+## Deviations found while implementing
+
+- **`dev` and Postgres.** `records-nestjs` has no store switch by environment (`store` is fixed at
+  install), so `clouds-kit dev` uses the project's Postgres container: `docker compose up -d
+  postgres` plus `DATABASE_URL` in the git-ignored `apps/api/.env`, which the API's dev script
+  reads. Documented in `examples/README.md`.
+- **Spendly's Compose ports** are set by the script in the scaffold `.env.example` (the only place
+  Compose reads them); `create --set …server.port` sets only the dev ports. Spendly's generated
+  README still names the blueprint's default ports.
+- **App name** also appears in the example sign-in page (`apps/web/app/sign-in/page.tsx`), so it
+  was changed there too.
+- **Requirement 4 / task 5**: `records-flutter` is not in the catalog on this branch and the
+  fullstack default is `--mobile none`, so the script prints a skip notice and there is no
+  `apps/mobile` to edit.
+- **`verification.json`** is machine-local and ignored through `examples/.gitignore`; run
+  `clouds-kit doctor --verify` after cloning.
+
 ## Commit layout in `examples/`
 
 Commit the generated projects after `.gitignore` filtering. Add `examples/README.md` explaining
