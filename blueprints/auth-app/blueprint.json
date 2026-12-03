@@ -1,0 +1,111 @@
+{
+  "schema": "cloudstech.blueprint/v1",
+  "id": "auth-app",
+  "version": "0.1.0",
+  "status": "pilot",
+  "summary": "A NestJS API with email/password accounts, plus a signed-in Next.js web app and/or a Flutter app shell, connected and ready for more capabilities.",
+  "apps": {
+    "api": {
+      "role": "backend",
+      "path": "apps/api",
+      "required": true,
+      "default": "nestjs",
+      "choices": [
+        {
+          "framework": "nestjs",
+          "status": "pilot",
+          "starter": "nestjs-api@0.3.0",
+          "profile": { "persistence": { "engine": "memory" }, "server": { "corsOriginsEnv": "CORS_ORIGINS" } },
+          "modules": { "auth": "auth-nestjs@0.1.0" },
+          "devPort": 3000
+        }
+      ]
+    },
+    "web": {
+      "role": "web",
+      "path": "apps/web",
+      "required": false,
+      "default": "nextjs",
+      "choices": [
+        {
+          "framework": "nextjs",
+          "status": "pilot",
+          "starter": "nextjs-web@0.1.0",
+          "modules": { "auth": "auth-next@0.1.0" },
+          "examples": [
+            {
+              "id": "signed-in-shell",
+              "summary": "Unbranded sign-in page, a signed-in frame with sidebar and account menu, a home page and a neutral stylesheet.",
+              "default": true,
+              "files": [
+                { "source": "web/layout.tsx", "target": "app/layout.tsx", "replaces": true },
+                { "source": "web/home-page.tsx", "target": "app/page.tsx", "replaces": true },
+                { "source": "web/sign-in-page.tsx", "target": "app/sign-in/page.tsx" },
+                { "source": "web/globals.css", "target": "app/globals.css" },
+                { "source": "web/app-frame.tsx", "target": "components/app-frame.tsx" },
+                { "source": "web/navigation.ts", "target": "lib/navigation.ts" }
+              ]
+            }
+          ],
+          "devPort": 3001
+        }
+      ]
+    },
+    "mobile": {
+      "role": "mobile",
+      "path": "apps/mobile",
+      "required": false,
+      "default": "flutter",
+      "choices": [
+        {
+          "framework": "flutter",
+          "status": "pilot",
+          "starter": "flutter-app@0.2.0",
+          "modules": { "auth": "auth-flutter@0.1.0" },
+          "examples": [
+            {
+              "id": "signed-in-shell",
+              "summary": "Unbranded sign-in screen, an account tab and an auth gate in front of the app shell, a dart:io bearer transport, and a widget test.",
+              "default": true,
+              "files": [
+                { "source": "mobile/main.dart", "target": "lib/main.dart", "replaces": true },
+                { "source": "mobile/http_auth_transport.dart", "target": "lib/auth/http_auth_transport.dart" },
+                { "source": "mobile/sign_in_screen.dart", "target": "lib/auth/sign_in_screen.dart" },
+                { "source": "mobile/account_screen.dart", "target": "lib/auth/account_screen.dart" },
+                { "source": "mobile/sign_in_screen_test.dart", "target": "test/auth/sign_in_screen_test.dart" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "auth",
+      "required": true,
+      "contract": "auth.http/v1",
+      "roles": ["backend", "web", "mobile"],
+      "description": "Email and password accounts: cookie sessions for the web app, bearer tokens for the mobile app."
+    }
+  ],
+  "assertions": [
+    { "when": "apps.web=none", "check": "apps.mobile!=none", "message": "Select at least one client: --web nextjs or --mobile flutter." }
+  ],
+  "connections": [
+    { "from": "web", "to": "api", "contract": "auth.http/v1", "auth": "cookie" },
+    { "from": "mobile", "to": "api", "contract": "auth.http/v1", "auth": "bearer" }
+  ],
+  "files": [
+    { "source": "README.md", "target": "README.md", "ownership": "scaffold" },
+    { "source": "gitignore", "target": ".gitignore", "ownership": "scaffold" }
+  ],
+  "verify": [
+    { "kind": "app-profiles", "description": "doctor --verify in every generated app (node-typescript, flutter)." },
+    { "kind": "contract-compatibility", "description": "The API and every client pin modules of the same contract major (auth.http/v1)." }
+  ],
+  "nextSteps": [
+    "Run it: `clouds-kit dev` starts the API{{#if apps.web.present=true}} and the web app (open {{apps.web.devUrl}} and create an account){{/if}}.",
+    "Add a feature to every app: `clouds-kit kit add documents --target api`, then `--target web --set page=example`. Documents are scoped to the signed-in user automatically."
+  ]
+}

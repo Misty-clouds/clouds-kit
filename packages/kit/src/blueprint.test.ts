@@ -237,3 +237,27 @@ describe("create <blueprint>", () => {
     );
   });
 });
+
+describe("examples that replace starter files (toolkit 0.5.0)", () => {
+  test("auth-app replaces the starters' entry files and records them as examples", async () => {
+    const plan = await createFromBlueprint({
+      open,
+      blueprint: "auth-app",
+      name: "replaces",
+      dir: join(base, "replaces"),
+      selection: selection({ yes: true }),
+      sets: {},
+      examples: true,
+      install: false,
+      dryRun: false,
+      log: () => {},
+    });
+    const files = plan.plan.apps.flatMap((a) => a.files);
+    for (const path of ["apps/web/app/layout.tsx", "apps/web/app/page.tsx", "apps/mobile/lib/main.dart"]) {
+      assert.ok(files.some((f) => f.path === path && f.ownership === "example"), `${path} is an example`);
+    }
+    assert.match(await readFile(join(base, "replaces", "apps/web/app/layout.tsx"), "utf8"), /AppFrame/);
+    assert.match(await readFile(join(base, "replaces", "apps/mobile/lib/main.dart"), "utf8"), /AuthController/);
+  });
+
+});

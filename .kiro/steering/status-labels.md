@@ -41,8 +41,8 @@ CRITICAL: Always check status before using any feature or command.
 
 ### Assets
 ✅ Starters: `nestjs-api`, `nextjs-web`, `flutter-app`
-✅ Capability: `documents` (NestJS, Next.js, Flutter modules)
-✅ Blueprint: `documents-app`
+✅ Capabilities: `documents` and `auth` (NestJS, Next.js, Flutter modules)
+✅ Blueprints: `documents-app`, `auth-app`
 ✅ Multi-app projects with `project.json`
 
 ## What Does NOT Exist
@@ -54,7 +54,7 @@ CRITICAL: Always check status before using any feature or command.
 ❌ `create --infra` flag (not implemented)
 ❌ CI presets (Draft only - in `schema-draft.ts`)
 ❌ Infrastructure presets (Draft only - in `schema-draft.ts`)
-❌ `auth` capability (Planned - M4)
+❌ `auth` organization tenancy and database-backed user store (Planned - M4)
 ❌ `booking` capability (Planned - M5)
 ❌ Express, React, React Native starters (Planned - M8)
 

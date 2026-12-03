@@ -75,7 +75,7 @@ describe("starters", () => {
     const { root } = await create("flutter-app", "shop-mobile", { "flutter.apiBaseDefine": "SHOP_API" });
     const out = await files(root);
     assert.match(out["pubspec.yaml"]!, /^name: shop_mobile$/m);
-    assert.match(out["test/widget_test.dart"]!, /package:shop_mobile\/main\.dart/);
+    assert.match(out["test/app_shell_test.dart"]!, /package:shop_mobile\/app\/app_shell\.dart/);
     assert.match(out["lib/config.dart"]!, /String\.fromEnvironment\('SHOP_API'\)/);
     const profile = await readProfile(root);
     assert.deepEqual(profile.flutter, { package: "shop_mobile", stateManagement: "none", apiBaseDefine: "SHOP_API" });

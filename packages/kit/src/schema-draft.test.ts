@@ -56,7 +56,7 @@ describe("draft manifests", () => {
       ...released.capabilities.map((c) => c.id),
       ...released.skills.map((s) => s.id),
     ]);
-    for (const illustrative of ["booking", "github-actions-standard", "clouds-compose", "booking-nestjs", "booking-next", "booking-flutter", "auth"]) {
+    for (const illustrative of ["booking", "github-actions-standard", "clouds-compose", "booking-nestjs", "booking-next", "booking-flutter"]) {
       assert.ok(!ids.has(illustrative), `${illustrative} must not be released while illustrative`);
     }
   });
