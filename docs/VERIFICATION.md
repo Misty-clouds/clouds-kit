@@ -217,3 +217,30 @@ production cookie is `Secure`, which Chrome and Firefox accept on `http://localh
 not); the Flutter variant of `fullstack` beyond the engine test; `--pm pnpm` Docker builds (the
 Dockerfiles use npm); Kiro actually loading the generated steering and hooks (the format follows
 kiro.dev docs for hooks v1 and steering front matter but was not opened in Kiro).
+
+## Release history restored, December 4, 2026
+
+macOS (arm64), Node 25.2, pnpm 10.20, on branch `fix/restore-history-releases` (from `rebrand/cloudskit`).
+
+The rebrand rebuilt `releases/` from current source and dropped every older version. These are restored,
+rebranded the same way as the current tree: modules documents-nestjs 0.1.0, documents-next 0.1.0,
+documents-flutter 0.1.0; starters flutter-app 0.1.0, nestjs-api 0.1.0 and 0.2.0; skill clouds-kit 0.1.0
+and 0.2.0; package `@cloudskit/documents-core` 0.1.0 (tarball + `.source.sha256`). Each artifact came from
+the real `release` command: the old artifact was unpacked into a temporary toolkit root as source
+(`cloudstech`→`cloudskit`, `Cloudstech`/`Clouds Kit`→`CloudsKit`, provenance → the neutral wording the
+current manifests use), released there, and copied back. Each rebuilt JSON artifact is byte-identical to the
+old one with the same text substitution applied. documents-core 0.1.0 had no source in git (only its tarball),
+so it was rebuilt from the current source minus the `get` additions of 0.2.0. Its compiled output matches the
+old 0.1.0 tarball except for the package name, the neutral comments current source uses, and `LICENSE`, which
+are the same differences as the current 0.2.0 rebuild.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Release | `pnpm release && pnpm release:check` | pass — every current version unchanged; `kit list` shows the older versions |
+| Names | `grep -rE 'cloudstech\|Cloudstech\|Clouds Kit\|CHQ\|LYMB\|lymb\|Lamat\|lamat' releases catalog` | clean (case-insensitive hits are only `prefetchQuery`) |
+| Typecheck, tests | `pnpm typecheck && pnpm test` | pass — 58 engine tests; documents-core 14 pass |
+| Fresh application | `scripts/pilot.sh "$(mktemp -d)"` | pass — stages A–H, including `documents-nestjs@0.1.0` and the 0.1.0 → 0.2.0 upgrade |
+| Blueprint | `scripts/pilot-blueprint.sh "$(mktemp -d)"` | pass — B1–B8 |
+| Multi-app | `scripts/pilot-project.sh "$(mktemp -d)"` | pass — P1–P6 |
+
+**Not verified:** `pilot-existing.sh`, because no module source changed.

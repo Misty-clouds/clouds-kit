@@ -148,6 +148,11 @@
           "artifact": "releases/modules/documents-flutter/0.1.1.json",
           "sha256": "7751334181b746c58cc088a6ac0c50014781823703d23ad66fad4470f3acbead",
           "version": "0.1.1"
+        },
+        {
+          "artifact": "releases/modules/documents-flutter/0.1.0.json",
+          "sha256": "33dc33414bec3654997fac952f0ed85dc69069234f85aabb88bdf16495f70993",
+          "version": "0.1.0"
         }
       ]
     },
@@ -164,6 +169,11 @@
           "artifact": "releases/modules/documents-nestjs/0.2.0.json",
           "sha256": "8a94b2f9e62cb51bf9df748555039b2ec00d4410c4dbb27fdad56724a08a8b74",
           "version": "0.2.0"
+        },
+        {
+          "artifact": "releases/modules/documents-nestjs/0.1.0.json",
+          "sha256": "c8846ad08c3af0c92baf1e34de89ddcc634382202c23f37de5859bd79226f0d4",
+          "version": "0.1.0"
         }
       ]
     },
@@ -180,6 +190,11 @@
           "artifact": "releases/modules/documents-next/0.2.0.json",
           "sha256": "b657d8b80464595421ea571ec390ab727d742965ea70ce8bd3a07b90519fc256",
           "version": "0.2.0"
+        },
+        {
+          "artifact": "releases/modules/documents-next/0.1.0.json",
+          "sha256": "804280386dee72352af76caeebf1fceaeeb95b0e2d1a066af15339c28db8028d",
+          "version": "0.1.0"
         }
       ]
     },
@@ -218,6 +233,12 @@
   ],
   "packages": [
     {
+      "artifact": "releases/packages/cloudskit-documents-core-0.1.0.tgz",
+      "name": "@cloudskit/documents-core",
+      "sha256": "ffbe857c45e80bc8106d0fbb1cd7dd7bf54c29fe7fdcc8a10632e78edba0448a",
+      "version": "0.1.0"
+    },
+    {
       "artifact": "releases/packages/cloudskit-documents-core-0.2.0.tgz",
       "name": "@cloudskit/documents-core",
       "sha256": "818fc09842e8f4004f7465b36257045823bc0ff979acd97866c253effcfc33a5",
@@ -237,6 +258,16 @@
           "artifact": "releases/skills/clouds-kit/0.3.0.json",
           "sha256": "8860a8c9fc922ec8fc50f1d4aaa596617285c99b7b62765c034747a636d626ee",
           "version": "0.3.0"
+        },
+        {
+          "artifact": "releases/skills/clouds-kit/0.2.0.json",
+          "sha256": "6318bfb228ac73e733665eff8d4e7c52287a5004d2765a732e188559bbfc1203",
+          "version": "0.2.0"
+        },
+        {
+          "artifact": "releases/skills/clouds-kit/0.1.0.json",
+          "sha256": "da803019349e54482bc740b9b1a8c99861b5e10fc95452f0effdc94ea177cf2d",
+          "version": "0.1.0"
         }
       ]
     },
@@ -284,6 +315,11 @@
           "artifact": "releases/starters/flutter-app/0.2.0.json",
           "sha256": "8323bd6d060b5ac2ce39d8fa050e4e0b93ba5a50b3ffbaa3021ee3845e501b71",
           "version": "0.2.0"
+        },
+        {
+          "artifact": "releases/starters/flutter-app/0.1.0.json",
+          "sha256": "3f4366d5c4642c2bc59434cf3bfa898d222a000a8baa999ed300bc7fa5c518f5",
+          "version": "0.1.0"
         }
       ]
     },
@@ -299,6 +335,16 @@
           "artifact": "releases/starters/nestjs-api/0.3.0.json",
           "sha256": "2196f3de09de0d6d1b433751d740aa4a9ab953279b2b06471c7caeff377cd26e",
           "version": "0.3.0"
+        },
+        {
+          "artifact": "releases/starters/nestjs-api/0.2.0.json",
+          "sha256": "dae98431d86f34dff1ac8df01c83b1cfab68a29eb3662ee290a4450834aeaaff",
+          "version": "0.2.0"
+        },
+        {
+          "artifact": "releases/starters/nestjs-api/0.1.0.json",
+          "sha256": "ba3d81a00802fefd36f9a2803fdb58ad0d23d4193d8794229649d3f42922bdbd",
+          "version": "0.1.0"
         }
       ]
     },
