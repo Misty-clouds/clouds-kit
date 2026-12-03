@@ -1,13 +1,13 @@
 # Implementation Plan
 
-- [ ] 1. Write the generation script
-  - [ ] 1.1 Create `scripts/showcase.sh <dir>`: build the CLI, set the catalog as the pilots do,
+- [x] 1. Write the generation script
+  - [x] 1.1 Create `scripts/showcase.sh <dir>`: build the CLI, set the catalog as the pilots do,
     create `taskflow` and `spendly` from `fullstack`, and add `records` to api and web with the
     field specs from requirements.md
-  - [ ] 1.2 Give Spendly ports that don't clash with TaskFlow's (dev and Compose)
-  - [ ] 1.3 Install `records-flutter` into mobile when it is in the catalog; otherwise print a
+  - [x] 1.2 Give Spendly ports that don't clash with TaskFlow's (dev and Compose)
+  - [x] 1.3 Install `records-flutter` into mobile when it is in the catalog; otherwise print a
     skip notice
-  - [ ] 1.4 Run `clouds-kit doctor --verify` in both projects at the end
+  - [x] 1.4 Run `clouds-kit doctor --verify` in both projects at the end
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 4.1, 4.2, 5.1_
 
 - [ ] 2. Generate into `examples/`
