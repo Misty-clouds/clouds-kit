@@ -30,7 +30,7 @@
   - [x] 4.3 App name "Spendly" in the frame and title
   - _Requirements: 3.1, 3.2, 3.3_
 
-- [ ] 5. Mobile destinations
+- [x] 5. Mobile destinations (skipped: records-flutter not yet released)
   - Add the records screen as a `ShellDestination` in both `apps/mobile/lib/main.dart` files
     (only if task 1.3 installed it)
   - _Requirements: 4.1_
