@@ -57,6 +57,16 @@
       ],
       "status": "pilot",
       "summary": "Private file storage with two-phase signed uploads, scoped listing, signed downloads and soft delete."
+    },
+    {
+      "contract": "records.http/v1",
+      "id": "records",
+      "modules": [
+        "records-nestjs",
+        "records-next"
+      ],
+      "status": "pilot",
+      "summary": "Per-user CRUD for one named resource whose fields come from a spec like title:string,done:boolean,due:date?: list, create, read, update and delete, scoped to the signed-in user."
     }
   ],
   "modules": [
@@ -153,6 +163,38 @@
           "artifact": "releases/modules/documents-next/0.2.0.json",
           "sha256": "b657d8b80464595421ea571ec390ab727d742965ea70ce8bd3a07b90519fc256",
           "version": "0.2.0"
+        }
+      ]
+    },
+    {
+      "capability": "records",
+      "framework": {
+        "id": "nestjs",
+        "range": ">=10.0.0 <12.0.0"
+      },
+      "id": "records-nestjs",
+      "summary": "Records API for NestJS: per-user CRUD for one named resource whose fields come from --set fields=…, validated from that spec, stored in a JSON file (development) or a Postgres table generated and migrated from the spec.",
+      "versions": [
+        {
+          "artifact": "releases/modules/records-nestjs/0.1.0.json",
+          "sha256": "965685f9080781e0d2da5509648abbffc090d0c2260ef5d4ce09138f7657ec8d",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "capability": "records",
+      "framework": {
+        "id": "nextjs",
+        "range": ">=14.0.0 <17.0.0"
+      },
+      "id": "records-next",
+      "summary": "Records client for Next.js: the field spec, a typed records.http/v1 client over cookie sessions and TanStack Query hooks (useRecords, useCreateRecord, useUpdateRecord, useDeleteRecord). Headless, with an optional app-owned page generated from the fields.",
+      "versions": [
+        {
+          "artifact": "releases/modules/records-next/0.1.0.json",
+          "sha256": "145125c68b9d470c480f863a688a9bd7c7254da40889cab4753dd1f3449d15e2",
+          "version": "0.1.0"
         }
       ]
     }
