@@ -1,0 +1,77 @@
+{
+  "files": {
+    "AGENTS.md": "# AGENTS.md — {{app.name}}\n\nCreated from the CloudsKit `{{starter.id}}` starter {{starter.version}}. This file is yours: extend it with\nthis application's own rules.\n\n1. **Read `.cloudskit/profile.json` first.** It records tenancy, persistence, paths and design\n   decisions. Toolkit modules are generated from it; change it deliberately, not in passing.\n2. **Toolkit-generated files are recorded in `.cloudskit/kit.lock.json`.** Files marked `generated`\n   are replaced by upgrades — customize the `scaffold` files next to them instead. Editing a\n   generated file is allowed but makes the next upgrade report a conflict (`*.kit-new`).\n3. **Add capabilities through the toolkit:** `clouds-kit kit list`, `clouds-kit kit info <module>`,\n   `clouds-kit kit add <capability> --dry-run`, then without `--dry-run`.\n4. **Configuration lives in `src/config.ts`** and comes from the environment (`.env.example` lists it).\n   Add new settings there, validated at startup, rather than reading `process.env` across the code.\n5. **Definition of done:** `clouds-kit doctor --verify` passes (typecheck, test, build).\n6. **No authentication is included.** Add an auth guard that sets `request.user` before exposing\n   any module that builds a scope from it; modules answer 401 without one.\n",
+    "README.md": "# {{app.name}}\n\nNestJS API created from the CloudsKit `{{starter.id}}` starter ({{starter.version}}).\n\n```bash\ncp .env.example .env     # PORT (default {{profile.server.port}}), {{profile.server.corsOriginsEnv}}\nnpm run typecheck && npm test && npm run build\nnpm start                # GET /health\n```\n\nConfiguration is read once at startup by `src/config.ts`; invalid values stop the process with a\nclear message. Add capabilities with CloudsKit (`clouds-kit kit list`). See `AGENTS.md`.\n",
+    "env.example": "# Copy to .env for local runs. Never commit .env.\nPORT={{profile.server.port}}\n# Comma-separated browser origins allowed to call this API (e.g. the web app). Empty disables CORS.\n{{profile.server.corsOriginsEnv}}=\n",
+    "gitignore": "node_modules/\ndist/\n.test-dist/\n.env\n",
+    "package.json": "{\n  \"name\": \"{{app.name}}\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"build\": \"tsc -p tsconfig.build.json\",\n    \"start\": \"node dist/main.js\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"tsc -p tsconfig.test.json && node --test \\\".test-dist/test/**/*.test.js\\\"\"\n  },\n  \"dependencies\": {\n    \"@nestjs/common\": \"^11.1.0\",\n    \"@nestjs/core\": \"^11.1.0\",\n    \"@nestjs/platform-express\": \"^11.1.0\",\n    \"reflect-metadata\": \"^0.2.2\",\n    \"rxjs\": \"^7.8.1\"\n  },\n  \"devDependencies\": {\n    \"@types/express\": \"^5.0.0\",\n    \"@types/node\": \"^22.10.7\",\n    \"typescript\": \"^5.7.3\"\n  },\n  \"engines\": {\n    \"node\": \">=22\"\n  }\n}\n",
+    "src/app.module.ts": "import { Module } from \"@nestjs/common\";\nimport { HealthController } from \"./health/health.controller\";\n\n@Module({\n  imports: [],\n  controllers: [HealthController],\n})\nexport class AppModule {}\n",
+    "src/config.ts": "/**\n * Runtime configuration, read once at startup from the environment.\n * The default port came from `.cloudskit/profile.json` (`server.port`) when the app was created.\n */\nexport interface AppConfig {\n  port: number;\n  /** Browser origins allowed to call this API with credentials. Empty disables CORS. */\n  corsOrigins: string[];\n}\n\nexport function loadConfig(env: Record<string, string | undefined> = process.env): AppConfig {\n  const rawPort = env.PORT ?? \"{{profile.server.port}}\";\n  const port = Number(rawPort);\n  if (!Number.isInteger(port) || port < 0 || port > 65535) {\n    throw new Error(`PORT must be an integer from 0 to 65535, got \"${rawPort}\"`);\n  }\n  const corsOrigins = (env.{{profile.server.corsOriginsEnv}} ?? \"\")\n    .split(\",\")\n    .map((origin) => origin.trim())\n    .filter(Boolean);\n  for (const origin of corsOrigins) {\n    let parsed: URL;\n    try {\n      parsed = new URL(origin);\n    } catch {\n      throw new Error(`{{profile.server.corsOriginsEnv}} has an invalid origin: \"${origin}\"`);\n    }\n    if (parsed.origin !== origin) {\n      throw new Error(`{{profile.server.corsOriginsEnv}} entries must be bare origins like https://app.example.com, got \"${origin}\"`);\n    }\n  }\n  return { port, corsOrigins };\n}\n",
+    "src/health/health.controller.ts": "import { Controller, Get } from \"@nestjs/common\";\n\n@Controller(\"health\")\nexport class HealthController {\n  @Get()\n  health(): { status: \"ok\" } {\n    return { status: \"ok\" };\n  }\n}\n",
+    "src/main.ts": "import \"reflect-metadata\";\nimport { NestFactory } from \"@nestjs/core\";\nimport { AppModule } from \"./app.module\";\nimport { loadConfig } from \"./config\";\nimport { setupApp } from \"./setup\";\n\nasync function bootstrap(): Promise<void> {\n  const config = loadConfig();\n  const app = await NestFactory.create(AppModule);\n  setupApp(app, config);\n  await app.listen(config.port);\n}\n\nvoid bootstrap();\n",
+    "src/setup.ts": "import type { INestApplication } from \"@nestjs/common\";\nimport type { AppConfig } from \"./config\";\n\n/** Everything main.ts applies to the app, shared with the tests so they exercise the real setup. */\nexport function setupApp(app: INestApplication, config: AppConfig): void {\n  app.enableShutdownHooks();\n  if (config.corsOrigins.length) {\n    app.enableCors({ origin: config.corsOrigins, credentials: true });\n  }\n}\n",
+    "test/config.test.ts": "import { strict as assert } from \"node:assert\";\nimport { test } from \"node:test\";\nimport { loadConfig } from \"../src/config\";\n\ntest(\"defaults: profile port, CORS disabled\", () => {\n  assert.deepEqual(loadConfig({}), { port: {{profile.server.port}}, corsOrigins: [] });\n});\n\ntest(\"PORT and a comma-separated origin list\", () => {\n  assert.deepEqual(loadConfig({ PORT: \"8080\", {{profile.server.corsOriginsEnv}}: \"http://localhost:3001, https://app.example.com\" }), {\n    port: 8080,\n    corsOrigins: [\"http://localhost:3001\", \"https://app.example.com\"],\n  });\n});\n\ntest(\"invalid values fail at startup, not at the first request\", () => {\n  assert.throws(() => loadConfig({ PORT: \"eighty\" }), /PORT must be an integer/);\n  assert.throws(() => loadConfig({ {{profile.server.corsOriginsEnv}}: \"https://app.example.com/path\" }), /bare origins/);\n  assert.throws(() => loadConfig({ {{profile.server.corsOriginsEnv}}: \"not a url\" }), /invalid origin/);\n});\n",
+    "test/health.test.ts": "import \"reflect-metadata\";\nimport { strict as assert } from \"node:assert\";\nimport { test } from \"node:test\";\nimport { NestFactory } from \"@nestjs/core\";\nimport { AppModule } from \"../src/app.module\";\nimport { setupApp } from \"../src/setup\";\n\nasync function start(corsOrigins: string[] = []) {\n  const app = await NestFactory.create(AppModule, { logger: false });\n  setupApp(app, { port: 0, corsOrigins });\n  await app.listen(0, \"127.0.0.1\");\n  return app;\n}\n\ntest(\"GET /health\", async () => {\n  const app = await start();\n  try {\n    const response = await fetch(`${await app.getUrl()}/health`);\n    assert.equal(response.status, 200);\n    assert.deepEqual(await response.json(), { status: \"ok\" });\n  } finally {\n    await app.close();\n  }\n});\n\ntest(\"CORS allows only the configured origins\", async () => {\n  const app = await start([\"http://localhost:3001\"]);\n  try {\n    const url = `${await app.getUrl()}/health`;\n    const allowed = await fetch(url, { headers: { Origin: \"http://localhost:3001\" } });\n    assert.equal(allowed.headers.get(\"access-control-allow-origin\"), \"http://localhost:3001\");\n    assert.equal(allowed.headers.get(\"access-control-allow-credentials\"), \"true\");\n    const other = await fetch(url, { headers: { Origin: \"https://evil.example\" } });\n    assert.equal(other.headers.get(\"access-control-allow-origin\"), null);\n  } finally {\n    await app.close();\n  }\n});\n",
+    "tsconfig.build.json": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": { \"rootDir\": \"src\", \"outDir\": \"dist\" },\n  \"include\": [\"src\"]\n}\n",
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2023\",\n    \"lib\": [\"ES2023\"],\n    \"module\": \"nodenext\",\n    \"moduleResolution\": \"nodenext\",\n    \"strict\": true,\n    \"noImplicitOverride\": true,\n    \"experimentalDecorators\": true,\n    \"emitDecoratorMetadata\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"sourceMap\": true,\n    \"outDir\": \"dist\"\n  },\n  \"include\": [\"src\", \"test\"]\n}\n",
+    "tsconfig.test.json": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": { \"rootDir\": \".\", \"outDir\": \".test-dist\" },\n  \"include\": [\"src\", \"test\"]\n}\n"
+  },
+  "id": "nestjs-api",
+  "kind": "starter",
+  "manifest": {
+    "framework": {
+      "id": "nestjs",
+      "version": "11"
+    },
+    "id": "nestjs-api",
+    "nextSteps": [
+      "Review .cloudskit/profile.json — tenancy and persistence drive how modules are generated.",
+      "Copy .env.example to .env; set {{profile.server.corsOriginsEnv}} to your web app origin when a browser calls this API.",
+      "Add capabilities with `clouds-kit kit add <capability>`; list them with `clouds-kit kit list`."
+    ],
+    "profile": {
+      "design": {
+        "guidelines": [],
+        "skill": null
+      },
+      "instructions": [
+        "AGENTS.md"
+      ],
+      "name": "{{app.name}}",
+      "paths": {
+        "flutterLib": "lib",
+        "flutterTest": "test",
+        "nestAppModule": "src/app.module.ts",
+        "nestModules": "src",
+        "webLib": "lib"
+      },
+      "persistence": {
+        "engine": "memory"
+      },
+      "schema": "cloudskit.profile/v1",
+      "server": {
+        "corsOriginsEnv": "CORS_ORIGINS",
+        "port": 3000
+      },
+      "tenancy": {
+        "mode": "single",
+        "ownerKey": "owner"
+      }
+    },
+    "renames": {
+      "env.example": ".env.example",
+      "gitignore": ".gitignore"
+    },
+    "runtime": {
+      "node": ">=22"
+    },
+    "schema": "cloudskit.starter/v1",
+    "summary": "Minimal NestJS 11 HTTP API (CommonJS, strict TypeScript, node:test): typed env config, CORS from env, port from the profile.",
+    "verify": [
+      "node-typescript"
+    ],
+    "version": "0.2.0"
+  },
+  "schema": "cloudskit.artifact/v1",
+  "version": "0.2.0"
+}
