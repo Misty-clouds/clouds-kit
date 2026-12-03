@@ -60,7 +60,7 @@ describe("records capability", () => {
   });
 
   test("parseFields refuses what the option pattern refuses", async () => {
-    for (const id of ["records-nestjs", "records-next"]) {
+    for (const id of ["records-nestjs", "records-next", "records-flutter"]) {
       const options = (await manifest(id)).options;
       const pattern = new RegExp(`^(?:${options.find((o) => o.key === "fields")!.pattern})$`);
       const name = new RegExp(`^(?:${options.find((o) => o.key === "name")!.pattern})$`);
@@ -78,20 +78,37 @@ describe("records capability", () => {
     assert.throws(() => parseFields("a:string,a:number"), /twice/);
   });
 
+  test("the modules share option keys, patterns and defaults for the spec", async () => {
+    const [nest, next, flutter] = await Promise.all(["records-nestjs", "records-next", "records-flutter"].map(manifest));
+    for (const key of ["name", "fields"]) {
+      const shape = (m: typeof nest) => {
+        const option = m.options.find((o) => o.key === key)!;
+        return { pattern: option.pattern, default: option.default };
+      };
+      assert.deepEqual(shape(flutter), shape(next), `records-flutter ${key}`);
+      assert.deepEqual(shape(flutter), shape(nest), `records-flutter ${key}`);
+    }
+    const screen = flutter.files.filter((file) => file.when === "options.screen=example");
+    assert.deepEqual(screen.map((file) => file.ownership), ["scaffold"], "only the example screen is conditional");
+    assert.ok(flutter.files.every((file) => file.when || file.ownership === "generated"));
+  });
+
   test("every module file renders for the demo specs and every store", async () => {
-    for (const id of ["records-nestjs", "records-next"]) {
+    for (const id of ["records-nestjs", "records-next", "records-flutter"]) {
       const files = join(capability, "modules", id, "files");
       for (const file of await readdir(files)) {
         const source = await readFile(join(files, file), "utf8");
         for (const [fields, store] of [[demoSpecs[0], "file"], [demoSpecs[1], "postgres"], [demoSpecs[0], "memory"]] as const) {
           const context = {
             module: { id, version: "0.0.0" },
-            options: { name: "tasks", fields, store, dataDir: ".data", databaseUrlEnv: "DATABASE_URL", page: "example", appDir: "app", tests: "node" },
+            options: { name: "tasks", fields, store, dataDir: ".data", databaseUrlEnv: "DATABASE_URL", page: "example", screen: "example", appDir: "app", tests: "node" },
             profile: {
               tenancy: { mode: "single" },
-              paths: { nestModules: "src", webLib: "lib" },
+              paths: { nestModules: "src", webLib: "lib", flutterLib: "lib", flutterTest: "test" },
               web: { transport: "fetch", apiBaseEnv: "NEXT_PUBLIC_API_URL", importAlias: "@/" },
+              flutter: { package: "demo_app" },
             },
+            derived: { flutterImport: "package:demo_app" },
           };
           const out = render(source, context, `${id}/${file}`);
           assert.doesNotMatch(out, /\{\{(?:#if|\/if|else|\s*[a-z]+\.[a-zA-Z.]+\s*\}\})/, `${id}/${file}: template syntax left`);

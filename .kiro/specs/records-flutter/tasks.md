@@ -16,12 +16,12 @@
   - [x] 3.2 Cover valid specs, optional fields and malformed input in the contract test file
   - _Requirements: 1.1, 1.3_
 
-- [ ] 4. Models, transport and repository
-  - [ ] 4.1 Write `records_models.dart` (`RecordItem`, `RecordsException`) driven by `fields`
-  - [ ] 4.2 Write `records_transport.dart` (same shape as `auth_transport.dart`)
-  - [ ] 4.3 Write `records_repository.dart` for list, create, get, update and remove with a bearer
+- [x] 4. Models, transport and repository
+  - [x] 4.1 Write `records_models.dart` (`RecordItem`, `RecordsException`) driven by `fields`
+  - [x] 4.2 Write `records_transport.dart` (same shape as `auth_transport.dart`)
+  - [x] 4.3 Write `records_repository.dart` for list, create, get, update and remove with a bearer
     token
-  - [ ] 4.4 Write `records_contract_test.dart`: every fixture round-trips
+  - [x] 4.4 Write `records_contract_test.dart`: every fixture round-trips
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
 - [ ] 5. Controller
