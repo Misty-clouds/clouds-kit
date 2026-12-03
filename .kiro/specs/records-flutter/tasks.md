@@ -11,9 +11,9 @@
   - Add `records-flutter` to `capabilities/records/capability.json`
   - _Requirements: 1.2, 4.2, 5.1_
 
-- [ ] 3. Field spec parser
-  - [ ] 3.1 Write `records_fields.dart` with `parseFields` matching the TypeScript grammar
-  - [ ] 3.2 Cover valid specs, optional fields and malformed input in the contract test file
+- [x] 3. Field spec parser
+  - [x] 3.1 Write `records_fields.dart` with `parseFields` matching the TypeScript grammar
+  - [x] 3.2 Cover valid specs, optional fields and malformed input in the contract test file
   - _Requirements: 1.1, 1.3_
 
 - [ ] 4. Models, transport and repository
