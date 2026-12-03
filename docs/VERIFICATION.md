@@ -195,6 +195,6 @@ macOS (arm64), Node 25.2, pnpm 10.20, Docker (Postgres 16 image), on branch `reb
 | Web, in a browser | API + `next dev` for that app, signed in | pass — `/tasks` renders inside the signed-in shell; create, edit (date, checkbox), inline toggle and delete all reach the API |
 | Fresh app baseline | `scripts/pilot.sh "$(mktemp -d)"` | **fails before records is involved**: stage A pins `documents-nestjs@0.1.0`, which the rebrand removed from `releases/` (only 0.2.0 exists). Pre-existing on `rebrand/cloudskit`; not changed here |
 
-**Not verified:** `scripts/pilot-blueprint.sh`, `pilot-project.sh` and `pilot-existing-chq.sh` (no
+**Not verified:** `scripts/pilot-blueprint.sh`, `pilot-project.sh` and `pilot-existing.sh` (no
 engine, starter or blueprint change); records-flutter (not built). **Known:** one resource per app
 (the lock is keyed by module id); the sidebar link in `lib/navigation.ts` is added by hand.
