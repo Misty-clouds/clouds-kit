@@ -244,3 +244,23 @@ are the same differences as the current 0.2.0 rebuild.
 | Multi-app | `scripts/pilot-project.sh "$(mktemp -d)"` | pass — P1–P6 |
 
 **Not verified:** `pilot-existing.sh`, because no module source changed.
+
+## Demo flow: fullstack + records on Postgres under Docker Compose, December 4, 2026
+
+The [demo](DEMO.md) path, run with the built CLI on the merged branch:
+
+- `create fullstack taskflow --yes`, then `kit add records` for api (`name=tasks`,
+  `fields=title:string,done:boolean,due:date?`, `store=postgres`) and web (`page=example`).
+  `doctor --verify` passed.
+- `.env` from `.env.example` with generated secrets and ports 4500/4501/55500, then
+  `docker compose up --build -d`: postgres and api healthy, web serving.
+- curl: `GET /tasks` without a session → 401. `POST /auth/register` → 201. `POST /tasks` → 201.
+  `GET /tasks` → 200 with the record.
+- Postgres: `\d tasks` shows the table generated from the field spec (`title text NOT NULL`,
+  `done boolean NOT NULL`, `due date` nullable, `id`, `owner_id`, timestamps, index
+  `tasks_owner_created_idx`).
+- Chrome (DevTools MCP): signed in at `/sign-in` → redirected to `/` → `/tasks` lists the record in
+  the signed-in shell. Toggling **Done** persisted (`done = t` in Postgres).
+- Gap: the sidebar does not get a Tasks link automatically (no engine patch kind for it). Adding
+  it is a one-line edit to the app-owned `apps/web/lib/navigation.ts`.
+- `docker compose down -v` removed everything.
