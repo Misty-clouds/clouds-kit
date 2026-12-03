@@ -29,7 +29,7 @@
   - [x] 5.2 Write `records_controller_test.dart` with a fake transport
   - _Requirements: 3.1, 3.2, 3.3_
 
-- [ ] 6. Example screen
+- [x] 6. Example screen
   - Write `records_screen.dart` (list, bottom-sheet form generated from fields, swipe to delete),
     written only with `--set screen=example`
   - _Requirements: 4.1, 4.2, 4.3_
