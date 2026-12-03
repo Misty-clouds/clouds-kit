@@ -193,7 +193,7 @@ async function main(argv: string[]): Promise<number> {
       }
       const interactive = !json && process.stdin.isTTY === true && process.stdout.isTTY === true;
       const rl = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : undefined;
-      const prompter: Prompter | undefined = rl ? { ask: (q) => rl.question(q) } : undefined;
+      const prompter: Prompter | undefined = rl ? { ask: (q) => rl.question(q), note: (line) => out(line) } : undefined;
       const dryRun = flag(args, "--dry-run") === true;
       let result;
       try {

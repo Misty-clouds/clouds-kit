@@ -74,10 +74,14 @@ describe("selections", () => {
     assert.deepEqual((await resolveSelection(bp, selection({ yes: true }))).apps, { api: "nestjs", web: "nextjs", mobile: "flutter" });
     assert.deepEqual((await resolveSelection(bp, selection({ yes: true, roles: { web: "none" } }))).apps, { api: "nestjs", web: "none", mobile: "flutter" });
     const asked: string[] = [];
-    const answers = ["", "bogus", "none", ""];
-    const chosen = await resolveSelection(bp, selection(), { ask: async (q) => (asked.push(q), answers.shift() ?? "") });
+    const notes: string[] = [];
+    const answers = ["bogus", "none", ""];
+    const chosen = await resolveSelection(bp, selection(), { ask: async (q) => (asked.push(q), answers.shift() ?? ""), note: (line) => notes.push(line) });
     assert.deepEqual(chosen.apps, { api: "nestjs", web: "none", mobile: "flutter" });
-    assert.equal(asked.length, 4, "an invalid answer is asked again");
+    assert.equal(asked.length, 3, "an invalid answer is asked again; the required single-choice api is not asked");
+    assert.ok(notes.some((n) => n.includes("api (backend): nestjs (required)")), notes.join("\n"));
+    assert.ok(notes.some((n) => n.includes("Choose one of: nextjs, none")), notes.join("\n"));
+    assert.match(asked[0]!, /^ {2}web — nextjs \| none \[nextjs\]: $/);
   });
 
   test("a role the blueprint does not have is refused", async () => {
@@ -260,4 +264,90 @@ describe("examples that replace starter files (toolkit 0.5.0)", () => {
     assert.match(await readFile(join(base, "replaces", "apps/mobile/lib/main.dart"), "utf8"), /AuthController/);
   });
 
+});
+
+describe("fullstack blueprint", () => {
+  const createFullstack = (name: string, roles: BlueprintSelection["roles"]) =>
+    createFromBlueprint({
+      open,
+      blueprint: "fullstack",
+      name,
+      dir: join(base, name),
+      selection: selection({ roles }),
+      sets: {},
+      examples: true,
+      install: false,
+      dryRun: false,
+      log: () => {},
+    });
+
+  test("--yes defaults to api + web, without the mobile app", async () => {
+    const fullstack = (await resolveBlueprint(open, "fullstack")).manifest;
+    assert.deepEqual((await resolveSelection(fullstack, selection({ yes: true }))).apps, { api: "nestjs", web: "nextjs", mobile: "none" });
+  });
+
+  test("api + web: compose, Dockerfiles and Kiro files as scaffold, with no secret values", async () => {
+    const { plan } = await createFullstack("taskflow", { backend: "nestjs", web: "nextjs", mobile: "none" });
+    const root = join(base, "taskflow");
+    const lock = JSON.parse(await readFile(join(root, ".cloudskit", "project.lock.json"), "utf8"));
+    const owned = new Map<string, string>(lock.files.map((f: { path: string; ownership: string }) => [f.path, f.ownership]));
+    for (const path of [
+      "docker-compose.yml",
+      ".env.example",
+      "apps/api/Dockerfile",
+      "apps/api/.dockerignore",
+      "apps/web/Dockerfile",
+      "apps/web/.dockerignore",
+      ".kiro/steering/product.md",
+      ".kiro/steering/tech.md",
+      ".kiro/steering/structure.md",
+      ".kiro/hooks/api-tests.json",
+      ".kiro/hooks/web-typecheck.json",
+      ".kiro/hooks/contracts-verify.json",
+    ]) {
+      assert.equal(owned.get(path), "scaffold", path);
+    }
+    assert.equal(plan.writes, (await tree(root)).filter((p) => statSync(p).isFile()).length, "every planned write, and nothing else");
+
+    const compose = await readFile(join(root, "docker-compose.yml"), "utf8");
+    assert.match(compose, /^name: taskflow$/m);
+    assert.match(compose, /image: postgres:16/);
+    assert.match(compose, /AUTH_SECRET: \$\{AUTH_SECRET:\?/);
+    assert.match(compose, /POSTGRES_PASSWORD: \$\{POSTGRES_PASSWORD:\?/);
+    assert.match(compose, /DATABASE_URL: postgres:\/\/.*@postgres:5432\//);
+    assert.match(compose, /CORS_ORIGINS: http:\/\/localhost:\$\{WEB_PORT:-3001\}/);
+    assert.match(compose, /NEXT_PUBLIC_API_URL: http:\/\/localhost:\$\{API_PORT:-3000\}/);
+    assert.doesNotMatch(compose, /\{\{|\}\}/);
+
+    // T9: secrets are declared without values, in the root and the API's .env.example.
+    const env = await readFile(join(root, ".env.example"), "utf8");
+    assert.match(env, /^AUTH_SECRET=$/m);
+    assert.match(env, /^POSTGRES_PASSWORD=$/m);
+    assert.match(await readFile(join(root, "apps", "api", ".env.example"), "utf8"), /^DATABASE_URL=$/m);
+
+    for (const hook of ["api-tests", "web-typecheck", "contracts-verify"]) {
+      const file = JSON.parse(await readFile(join(root, ".kiro", "hooks", `${hook}.json`), "utf8"));
+      assert.equal(file.version, "v1", hook);
+      for (const h of file.hooks) {
+        assert.equal(h.trigger, "PostFileSave", hook);
+        assert.ok(new RegExp(h.matcher), hook);
+        assert.ok(h.action.type === "agent" ? h.action.prompt : h.action.command, hook);
+      }
+    }
+    assert.match(await readFile(join(root, ".kiro", "steering", "tech.md"), "utf8"), /^---\ninclusion: always\n---\n/);
+    const readme = await readFile(join(root, "README.md"), "utf8");
+    assert.match(readme, /clouds-kit dev/);
+    assert.match(readme, /docker compose up --build/);
+  });
+
+  test("api + mobile: no web Dockerfile, compose service or hook", async () => {
+    await createFullstack("mobileonly", { backend: "nestjs", web: "none", mobile: "flutter" });
+    const root = join(base, "mobileonly");
+    assert.ok(!existsSync(join(root, "apps", "web")));
+    assert.ok(!existsSync(join(root, ".kiro", "hooks", "web-typecheck.json")));
+    const compose = await readFile(join(root, "docker-compose.yml"), "utf8");
+    assert.doesNotMatch(compose, /^ {2}web:/m);
+    assert.doesNotMatch(compose, /CORS_ORIGINS/);
+    assert.ok(existsSync(join(root, "apps", "api", "Dockerfile")));
+  });
 });
