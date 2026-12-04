@@ -485,6 +485,8 @@ const blueprintChoice = z
     profile: z.record(z.string(), z.unknown()).default({}),
     /** Capability id → the pinned module implementing it for this framework. */
     modules: z.record(id, assetRef).default({}),
+    /** Capability id → `--set` options for that module (toolkit 0.5.3), e.g. a records resource and its fields. */
+    moduleOptions: z.record(id, z.record(z.string(), z.string())).optional(),
     /** App-owned starter screens (ownership `example`, ADR-0005). Targets are relative to the app. */
     examples: z
       .array(z.object({ id, summary: z.string(), default: z.boolean(), files: z.array(blueprintFile).min(1) }).strict())

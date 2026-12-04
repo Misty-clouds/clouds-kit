@@ -50,6 +50,23 @@
           "version": "0.1.0"
         }
       ]
+    },
+    {
+      "apps": [
+        "api",
+        "mobile",
+        "web"
+      ],
+      "id": "spendly",
+      "status": "pilot",
+      "summary": "Spendly expense tracker: the fullstack shell (NestJS API with accounts, Next.js web app, Postgres via Docker Compose, Kiro steering and hooks) composed with records (expenses) and documents (receipts), plus an app-owned dashboard.",
+      "versions": [
+        {
+          "artifact": "releases/blueprints/spendly/0.1.0.json",
+          "sha256": "113c8281bdb0e3653c5a57807cacd348952dc49322de22cce3bf5b67e942b22b",
+          "version": "0.1.0"
+        }
+      ]
     }
   ],
   "capabilities": [

@@ -16,7 +16,8 @@ The docs label everything **Works**, **Draft**, **Proposed** or **Future**.
 - Only **Works** commands exist: `create <starter|blueprint>`, `kit list|info|add|upgrade|recover`
   (with `--target <app>` and capability names), `skills list|install`, `profile init|show`,
   `project init|show|sync|install`, `dev`, `doctor`, `release`. Released capabilities:
-  `documents` and `auth`. Released blueprints: `documents-app` (M3) and `auth-app` (M4).
+  `documents` and `auth`. Released blueprints: `documents-app` (M3), `auth-app` (M4), `fullstack`, and `spendly` (fullstack +
+  records + documents, with module options pinned in the blueprint, toolkit 0.5.3).
 - `auth` 0.1 is single-tenant with a development user store. Organization membership and a
   database-backed user store are **not implemented**, and neither are CI presets, infrastructure
   presets, `app|ci|infra` commands, `create --ci/--infra`, or the `booking` capability. Never run them,

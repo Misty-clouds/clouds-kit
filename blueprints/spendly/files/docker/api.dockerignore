@@ -1,0 +1,13 @@
+# Created by CloudsKit ({{blueprint.id}} {{blueprint.version}}). Keeps local state and secrets out of the image.
+node_modules
+dist
+.test-dist
+.data
+.env
+.env.*
+!.env.example
+.cloudskit/journal.json
+.cloudskit/journal
+.cloudskit/verification.json
+Dockerfile
+.dockerignore

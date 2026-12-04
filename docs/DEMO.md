@@ -131,6 +131,19 @@ Open `studio` in Kiro.
 > CloudsKit writes the foundation in a way the agent understands, so it builds on it instead of
 > rewriting it.
 
+### Spendly, created live
+
+`spendly` is a released blueprint: the fullstack shell composed with `records` (expenses) and
+`documents` (receipts), plus app-owned Spendly screens. In an empty folder:
+
+```bash
+clouds-kit create spendly myspend --yes
+cd myspend && clouds-kit dev            # api :3000, web :3001 (stop anything else on those ports)
+```
+
+Open http://localhost:3001, create an account, add an expense, see the dashboard. Receipts need a
+bucket (`DOCUMENTS_S3_*` in `apps/api/.env`); without one the panel says storage isn't configured.
+
 ### 1:50–2:25 Templates: finished products
 
 Switch to the two templates already running:

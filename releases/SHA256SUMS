@@ -1,6 +1,7 @@
 da05a49d3f9d291db6057a2aceb23d985451e2d502327b74e93dcde091b19683  blueprints/auth-app/0.1.0.json
 811011f9836749c630460d6287bb7947ef4964e93e4772f85abf379cfcc15895  blueprints/documents-app/0.1.0.json
 479d37d5a39c00a1aea4741bdc245abc03c539cbf48311f08b9d067d07130cce  blueprints/fullstack/0.1.0.json
+113c8281bdb0e3653c5a57807cacd348952dc49322de22cce3bf5b67e942b22b  blueprints/spendly/0.1.0.json
 b73a5daffc08800c36684af42004458a5b280dea79a074a1f1f01873f30d559c  modules/auth-flutter/0.1.0.json
 758f63a3e85cf1c0eabda3f56c5fe63c9284db0d21595ea068561c32e912ce7a  modules/auth-nestjs/0.1.0.json
 c5da75cf6d87d6a7c2f4cb0e9ff4da7d47e3f6df73d95a5ec3568dfa6b605311  modules/auth-next/0.1.0.json
