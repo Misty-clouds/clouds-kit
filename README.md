@@ -138,6 +138,44 @@ clouds-kit dev                                                           # or: d
 From here the code is ordinary NestJS, Next.js and Flutter. Write your own screens and logic on
 top. Capabilities you added keep upgrading safely, and new ones can be added at any time.
 
+## Made for AI coding agents
+
+CloudsKit generates the foundation. You and your coding agent build the product on top. The
+generated code is written so that an agent (Kiro, or any other) can pick it up from the first
+prompt and take it further, safely.
+
+- **Plain, conventional code.** Generated code is ordinary NestJS modules, Next.js routes with
+  TanStack Query hooks, and Dart classes. There is no CloudsKit runtime, DSL or magic to learn: an
+  agent reads it like any other codebase.
+- **Instructions ship with the code.** Every app has an `AGENTS.md`. Every `fullstack` project has
+  `.kiro/steering/` with `product.md`, `tech.md` and `structure.md`, written for the apps you
+  chose. They cover where each kind of code goes, how to add an API module or a page, which
+  `clouds-kit` commands really exist, and how to check the work.
+- **The agent knows what it may change.** `.cloudskit/kit.lock.json` marks every file
+  `generated` (CloudsKit's: change it through an upgrade), `scaffold` or `example` (yours: rewrite
+  freely). The steering says so in plain words, so an agent restyles and extends your files without
+  breaking the ones CloudsKit upgrades.
+- **Theming lives in one file.** The web screens are unbranded and use base HTML elements plus a
+  dozen plain class names (`card`, `muted`, `page-header`…), all styled from CSS variables in the
+  app-owned `app/globals.css`. Change `--accent`, `--radius` or the colors there and every page
+  follows: the sign-in page, the shell and the pages each `kit add` brings later. The Flutter app
+  takes its whole Material 3 theme from one seed color in `lib/app/theme.dart`.
+- **Checks run as the agent works.** The generated `.kiro/hooks/` run the API tests, typecheck and
+  test the web app, and run `clouds-kit doctor --verify` after the agent edits the matching
+  files. Contract fixtures catch a client and an API drifting apart.
+- **Features over hand-written copies.** The steering tells the agent to reach for a released
+  capability (`clouds-kit kit list`) before writing an equivalent by hand, so your product grows
+  from tested blocks. For other agents, `clouds-kit skills install` adds portable skills that teach
+  the same workflow.
+
+So a prompt like this is a small, safe change instead of a rewrite:
+
+> Rebrand this app as Studio: a deep green accent, rounder cards, and a Projects link in the
+> sidebar.
+
+It touches only `app/globals.css` (three variables) and `lib/navigation.ts` (one line). Both
+files are yours, so `clouds-kit doctor` reports no drift and future upgrades leave them alone.
+
 ## Templates: finished products
 
 Templates are complete products built only from the blocks above, plus a little hand-written,
@@ -215,13 +253,8 @@ for Kiro.
   get a version bump and a fresh release, engine edits are typechecked and tested, and docs keep
   honest status labels.
 
-**In every `fullstack` project**
-
-- `.kiro/steering/product.md`, `tech.md` and `structure.md`, written for the apps you chose. They
-  include which files CloudsKit maintains and which are yours, so the agent extends your product
-  without fighting the toolkit.
-- `.kiro/hooks/` that run the API tests, typecheck the web app and run `clouds-kit doctor --verify`
-  after the agent changes the matching files.
+**In every `fullstack` project**, CloudsKit writes Kiro steering and hooks for that project; see
+[Made for AI coding agents](#made-for-ai-coding-agents).
 
 ## Building blocks
 
