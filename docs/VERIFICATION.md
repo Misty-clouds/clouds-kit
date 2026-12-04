@@ -338,3 +338,13 @@ Compose stacks up (3000/3001 and 4000/4001), Spendly's register answered `Set-Co
 spendly_session=…`. In one Chrome profile: signed up in TaskFlow, then in Spendly, then reloaded
 TaskFlow's dashboard, which was still signed in ("Good to see you, Ada"). Both stacks taken down
 with `down -v`.
+
+### Composing features in one project (2026-12-04)
+
+The README's "Put them together" flow, through the built CLI: `create fullstack shell --yes`, then
+`kit add records` (api `name=notes`, web `page=example`) and `kit add documents` (api, web
+`page=example`) in the same project, `project install --all`, then root `doctor --verify`.
+Pass: api has auth-nestjs, records-nestjs and documents-nestjs; web has auth-next, records-next and
+documents-next; every app's typecheck, tests and build passed; `contract-compatibility` reported
+`auth.http/v1`, `records.http/v1` and `documents.http/v1` at the same major. Not run live against a
+bucket (documents needs S3-compatible credentials).
