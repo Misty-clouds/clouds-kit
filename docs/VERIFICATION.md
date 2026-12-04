@@ -348,3 +348,19 @@ Pass: api has auth-nestjs, records-nestjs and documents-nestjs; web has auth-nex
 documents-next; every app's typecheck, tests and build passed; `contract-compatibility` reported
 `auth.http/v1`, `records.http/v1` and `documents.http/v1` at the same major. Not run live against a
 bucket (documents needs S3-compatible credentials).
+
+### The demo flow: shell, feature, theme (2026-12-04)
+
+The flow in [DEMO.md](DEMO.md), through the built CLI: `create fullstack studio --yes`, then
+`kit add records` (api `name=projects`, `fields=name:string,budget:number,launch:date?`, file store;
+web `page=example`), then `kit add documents --target api --dry-run` (printed the plan and wrote
+nothing). `clouds-kit dev`: web 200, register 201, `POST /projects` 201, list 200, signed out 401. In
+Chrome: signed in, `/projects` listed the record. Theming: changed only `--accent` (light and dark)
+and `--radius` in the app-owned `app/globals.css`, and added `/projects` to `lib/navigation.ts`.
+After a reload the generated page used the new accent (button, avatar, active link) and the rounder
+corners, and Projects was in the sidebar. `clouds-kit doctor` reported no drift. The Kiro prompt
+itself was not run here; DEMO.md says to rehearse it.
+
+TaskFlow template on the demo's ports: `.env` with `API_PORT=8000`, `WEB_PORT=8001`,
+`POSTGRES_PORT=55432`, then `docker compose up --build -d`. Web 200, register 201, CORS preflight
+allowed `http://localhost:8001`. Then `down -v`, and the `.env` was removed.
