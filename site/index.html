@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CloudsKit — full-stack apps, one feature at a time</title>
+    <meta
+      name="description"
+      content="CloudsKit generates ordinary NestJS, Next.js and Flutter code from versioned building blocks, and tracks what it generated so you can inspect, customize and upgrade it."
+    />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="sky.js"></script>
+    <script defer src="main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- Floating dock -->
+    <nav class="dock" aria-label="Main">
+      <a href="#top" class="logo" aria-label="CloudsKit home">cloudskit<span>.</span></a>
+      <div class="dock-links">
+        <a href="#how">How it works</a>
+        <a href="#blocks">Blocks</a>
+        <a href="#templates">Templates</a>
+        <a href="#try">Try it</a>
+      </div>
+      <a class="btn btn-light btn-sm" href="https://github.com/Misty-clouds/clouds-kit">
+        GitHub <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+      </a>
+    </nav>
+
+    <main id="main">
+      <!-- Hero: pinned for one screen of scroll while the next section slides over it -->
+      <div class="hero-wrap" id="top">
+        <section class="hero" data-hero>
+          <div class="sky" aria-hidden="true">
+            <img src="images/hero-sky.webp" alt="" fetchpriority="high" />
+            <canvas data-sky></canvas>
+          </div>
+          <div class="hero-copy" data-hero-copy>
+            <p class="hero-kicker reveal-up">A toolkit for NestJS, Next.js and Flutter</p>
+            <h1>
+              <span class="line"><span class="b">Build full&#8209;stack apps</span></span>
+              <span class="line"><span class="l">one feature at a time.</span></span>
+              <span class="line"><span class="l">Keep the <em>code.</em></span></span>
+            </h1>
+            <div class="hero-actions reveal-up">
+              <button class="cmd" data-copy="clouds-kit create fullstack studio" aria-label="Copy command">
+                <span class="prompt">$</span> clouds-kit create fullstack studio
+                <svg class="copy-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 10V4a1 1 0 0 1 1-1h6" /></svg>
+              </button>
+              <a class="btn btn-light" href="#try">Get started</a>
+            </div>
+          </div>
+          <div class="hero-dim" data-hero-dim></div>
+        </section>
+      </div>
+
+      <!-- Marquee -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>auth</span><i>✳</i><span>records</span><i>✳</i><span>documents</span><i>✳</i><span>NestJS</span><i>✳</i><span>Next.js</span><i>✳</i><span>Flutter</span><i>✳</i><span>Postgres</span><i>✳</i><span>Docker Compose</span><i>✳</i><span>Kiro</span><i>✳</i>
+          <span>auth</span><i>✳</i><span>records</span><i>✳</i><span>documents</span><i>✳</i><span>NestJS</span><i>✳</i><span>Next.js</span><i>✳</i><span>Flutter</span><i>✳</i><span>Postgres</span><i>✳</i><span>Docker Compose</span><i>✳</i><span>Kiro</span><i>✳</i>
+        </div>
+      </div>
+
+      <!-- Problem: words light up as you scroll -->
+      <section class="sheet problem">
+        <div class="wrap">
+          <p class="label">The problem</p>
+          <p class="scroll-words" data-scroll-words>
+            Every new app starts by rebuilding the same foundations: accounts, data, file uploads and the wiring between an
+            API and its clients. Copied starters drift. Generic generators leave code you can't upgrade. CloudsKit is the
+            middle path: <em>reusable features</em> that generate into your project as readable, framework-native code, with
+            ownership and upgrades recorded.
+          </p>
+        </div>
+      </section>
+
+      <!-- Terminal demo -->
+      <section class="dark terminal-section" id="demo">
+        <div class="wrap split">
+          <div>
+            <p class="label label-azure">One command per feature</p>
+            <h2>Add a feature to the API <span class="light">and the web app.</span></h2>
+            <p class="lede">
+              A capability installs into each app that needs it, with a shared, versioned contract between them. Every
+              command shows its plan first: the options, each file, and which ones are yours.
+            </p>
+            <ul class="ticks">
+              <li>Preview anything with <code>--dry-run</code></li>
+              <li>Fields become validation, a Postgres table and a form</li>
+              <li>Installs are journaled and can be rolled back</li>
+            </ul>
+          </div>
+          <div class="terminal" data-terminal>
+            <div class="terminal-bar"><i></i><i></i><i></i><span>~/studio</span></div>
+            <pre class="terminal-body" aria-label="Example terminal session"><code data-typed></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="sheet" id="how">
+        <div class="wrap">
+          <p class="label label-azure">How it works</p>
+          <h2>From an empty folder <span class="light">to code you own.</span></h2>
+          <div class="process" data-process>
+            <div class="process-line"><div data-process-fill></div></div>
+            <ol>
+              <li>
+                <span class="dot"></span>
+                <p class="num">01</p>
+                <h3>Start</h3>
+                <p>Pick a starter or a blueprint: an API with accounts, a signed-in web app, Postgres and Docker Compose.</p>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <p class="num">02</p>
+                <h3>Add</h3>
+                <p>Add a capability to each app that needs it. Auth, user-owned records, private documents.</p>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <p class="num">03</p>
+                <h3>Review</h3>
+                <p>Read the plan before anything is written. Every file is listed with its ownership.</p>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <p class="num">04</p>
+                <h3>Verify</h3>
+                <p><code>clouds-kit doctor --verify</code> checks the API and its clients together, then you keep building.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Building blocks -->
+      <section class="sheet sheet-tight" id="blocks">
+        <div class="wrap">
+          <p class="label label-azure">What you build with</p>
+          <h2>Four kinds of <span class="light">building block.</span></h2>
+          <div class="blocks">
+            <article class="block reveal">
+              <p class="block-kind">Starter</p>
+              <h3>A blank app for one framework</h3>
+              <div class="chips"><span>nestjs-api</span><span>nextjs-web</span><span>flutter-app</span></div>
+            </article>
+            <article class="block block-azure reveal">
+              <p class="block-kind">Capability</p>
+              <h3>A feature, built for each framework</h3>
+              <div class="chips"><span>auth</span><span>records</span><span>documents</span></div>
+            </article>
+            <article class="block reveal">
+              <p class="block-kind">Blueprint</p>
+              <h3>A connected project of starters and capabilities</h3>
+              <div class="chips"><span>fullstack</span><span>auth-app</span><span>documents-app</span></div>
+            </article>
+            <article class="block block-ink reveal">
+              <p class="block-kind">Template</p>
+              <h3>A finished example app</h3>
+              <div class="chips"><span>TaskFlow</span><span>Spendly</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ownership -->
+      <section class="dark" id="ownership">
+        <div class="wrap">
+          <p class="label label-azure">Why the code stays yours</p>
+          <h2>Generated, scaffold, example. <span class="light">Every file knows its owner.</span></h2>
+          <p class="lede wide">
+            CloudsKit records each file it writes in <code>.cloudskit/kit.lock.json</code>. Upgrades replace only what is
+            still generated. No hidden runtime, no design system forced on you.
+          </p>
+          <div class="owners">
+            <div class="owner reveal">
+              <span class="tag tag-azure">generated</span>
+              <h3>CloudsKit maintains it</h3>
+              <p>Replaced on upgrade. Edit one and <code>doctor</code> reports the drift; the next version lands beside it as <code>.kit-new</code>.</p>
+            </div>
+            <div class="owner reveal">
+              <span class="tag">scaffold</span>
+              <h3>Yours from day one</h3>
+              <p>Written once, then never touched again. Where your app plugs in its own rules, stores and scopes.</p>
+            </div>
+            <div class="owner reveal">
+              <span class="tag">example</span>
+              <h3>Optional and unbranded</h3>
+              <p>Screens to start from, not to live with. Delete them, restyle them, or keep them.</p>
+            </div>
+          </div>
+          <ul class="features">
+            <li><strong>Inspect first.</strong> Plans list the options and every file involved.</li>
+            <li><strong>Recover.</strong> Interrupted changes restore with <code>clouds-kit kit recover</code>.</li>
+            <li><strong>Compatible.</strong> Versioned contracts and fixtures shared across API and clients.</li>
+            <li><strong>Immutable releases.</strong> Every asset version is checksummed in the catalog.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Kiro -->
+      <section class="sheet kiro">
+        <div class="wrap split">
+          <div>
+            <p class="label label-azure">Built with Kiro</p>
+            <h2>Your agent knows <span class="light">which files it may rewrite.</span></h2>
+          </div>
+          <div class="kiro-body">
+            <p>
+              A generated full-stack project ships with Kiro steering and hooks tailored to its apps. The steering explains the
+              structure and the verification workflow; the hooks run typechecks after agent edits.
+            </p>
+            <p>
+              So an agent builds on the foundation instead of rewriting it. The app code stays conventional, so other coding
+              agents work too, and portable skills install with <code>clouds-kit skills install</code>.
+            </p>
+            <div class="tree reveal">
+              <p>studio/</p>
+              <p>├─ .kiro/steering/ <em>structure, ownership, checks</em></p>
+              <p>├─ .kiro/hooks/ <em>typecheck after edits</em></p>
+              <p>├─ .cloudskit/ <em>profile, lock, journal</em></p>
+              <p>├─ apps/api/ <em>NestJS</em></p>
+              <p>└─ apps/web/ <em>Next.js</em></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Templates -->
+      <section class="dark" id="templates">
+        <div class="wrap">
+          <p class="label label-azure">Templates</p>
+          <h2>Same blocks, <span class="light">finished products.</span></h2>
+          <p class="lede wide">A fullstack shell plus one <code>records</code> feature each, stored in Postgres, with a small hand-written dashboard on top.</p>
+          <div class="templates">
+            <article class="tpl reveal">
+              <div class="tpl-shot">
+                <div class="mock">
+                  <div class="mock-stats">
+                    <div><small>Open</small><b data-count="12">0</b></div>
+                    <div><small>Done</small><b data-count="31">0</b></div>
+                    <div class="warn"><small>Overdue</small><b data-count="3">0</b></div>
+                  </div>
+                  <ul class="mock-list">
+                    <li><i class="chk on"></i>Ship landing page<span>Today</span></li>
+                    <li><i class="chk"></i>Record the demo<span>Tomorrow</span></li>
+                    <li><i class="chk"></i>Write release notes<span class="late">Overdue</span></li>
+                  </ul>
+                </div>
+              </div>
+              <h3>TaskFlow</h3>
+              <p>A task tracker with due dates and a dashboard for open, completed and overdue tasks.</p>
+            </article>
+            <article class="tpl reveal">
+              <div class="tpl-shot">
+                <div class="mock">
+                  <div class="mock-total"><small>This month</small><b>₦<span data-count="184250">0</span></b></div>
+                  <div class="bars">
+                    <div><span>Food</span><i style="--w: 72%"></i></div>
+                    <div><span>Transport</span><i style="--w: 45%"></i></div>
+                    <div><span>Bills</span><i style="--w: 88%"></i></div>
+                    <div><span>Fun</span><i style="--w: 24%"></i></div>
+                  </div>
+                </div>
+              </div>
+              <h3>Spendly</h3>
+              <p>An expense tracker with categories, monthly totals and a per-category breakdown.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status -->
+      <section class="sheet sheet-tight" id="status">
+        <div class="wrap">
+          <p class="label label-azure">Current status</p>
+          <h2>What works <span class="light">today.</span></h2>
+          <dl class="status">
+            <div><dt>Starters</dt><dd>NestJS API, Next.js web app, Flutter app</dd><span class="pill ok">Works</span></div>
+            <div><dt>Capabilities</dt><dd>Auth, records and documents for the supported frameworks</dd><span class="pill ok">Works</span></div>
+            <div><dt>Blueprints</dt><dd>Auth app, full-stack app and documents app</dd><span class="pill ok">Works</span></div>
+            <div><dt>Templates</dt><dd>TaskFlow and Spendly</dd><span class="pill ok">Works</span></div>
+            <div><dt>Agent skills</dt><dd>CloudsKit, documents integration and NestJS capability skills</dd><span class="pill ok">Works</span></div>
+            <div><dt>CI and infrastructure presets</dt><dd>Schema drafts only; no install command yet</dd><span class="pill draft">Draft</span></div>
+          </dl>
+          <p class="note">
+            Auth 0.1 uses a development user store. Replace it with an app-owned, database-backed <code>UserStore</code> before
+            deploying an app that relies on it.
+          </p>
+        </div>
+      </section>
+
+      <!-- Try it -->
+      <section class="try" id="try">
+        <div class="try-glow" aria-hidden="true"></div>
+        <div class="wrap">
+          <p class="label label-azure">Try it</p>
+          <h2>From clone <span class="light">to your first</span> <em>feature.</em></h2>
+          <p class="lede">Node.js 20.19+, pnpm 10 and Git. Docker for the Compose setup, Flutter for mobile.</p>
+          <div class="install">
+            <button class="copy-all" data-copy-block="install" aria-label="Copy install commands">Copy</button>
+            <pre id="install"><code><span class="c"># build the CLI</span>
+git clone https://github.com/Misty-clouds/clouds-kit.git
+cd clouds-kit && pnpm install && pnpm build
+(cd packages/kit && npm link)
+
+<span class="c"># make an app and add a feature</span>
+clouds-kit create fullstack studio && cd studio
+clouds-kit kit add records --target api --set name=projects --set fields="name:string,budget:number"
+clouds-kit dev</code></pre>
+          </div>
+          <div class="try-actions">
+            <a class="btn btn-azure" href="https://github.com/Misty-clouds/clouds-kit">Star on GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/Misty-clouds/clouds-kit/blob/main/docs/ARCHITECTURE.md">Read the architecture</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-row">
+        <p>MIT License · Built with Kiro</p>
+        <p><a href="https://github.com/Misty-clouds/clouds-kit">GitHub</a> · <a href="THIRD_PARTY_NOTICES.md">Notices</a></p>
+      </div>
+      <p class="wordmark" aria-hidden="true">cloudskit<span>.</span></p>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+  </body>
+</html>
