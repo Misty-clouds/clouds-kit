@@ -397,3 +397,13 @@ Same change for `examples/spendly` (subject `expense`, table `expense_documents`
 curl: upload → complete → list → download, and `subjectType=task` refused. In Chrome at
 http://localhost:4001: create an expense, upload a receipt, the dashboard shows "1 receipt on file",
 download (MinIO 200), delete the expense (receipt soft-deleted); no console errors.
+
+## spendly blueprint 0.1.0 and toolkit 0.5.3, December 4, 2026
+
+Blueprint choices may pin `moduleOptions` per capability (the `--set` options for that module);
+existing blueprints are unchanged (`release:check` clean). `create spendly myspend --yes` with the
+built CLI: 103 files, records (`expenses`, file store) and documents installed in api and web, the
+Spendly screens as `example` files. `doctor --verify` passes (api and web typecheck, test, build;
+auth, records and documents contracts compatible). `clouds-kit dev` (ports moved to 5100/5101
+because 3000/3001 were in use): register, create an expense (201), the web app serves Spendly;
+documents answer 503 without a bucket, as documented.

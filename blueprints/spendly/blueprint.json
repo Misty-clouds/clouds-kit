@@ -1,0 +1,335 @@
+{
+  "schema": "cloudskit.blueprint/v1",
+  "$comment": "Composition only (AGENTS T7): pinned starters and modules with their options; the Spendly screens are app-owned example files. Root Dockerfiles and docker-compose.yml are scaffold configuration the team owns.",
+  "id": "spendly",
+  "version": "0.1.0",
+  "status": "pilot",
+  "summary": "Spendly expense tracker: the fullstack shell (NestJS API with accounts, Next.js web app, Postgres via Docker Compose, Kiro steering and hooks) composed with records (expenses) and documents (receipts), plus an app-owned dashboard.",
+  "apps": {
+    "api": {
+      "role": "backend",
+      "path": "apps/api",
+      "required": true,
+      "default": "nestjs",
+      "choices": [
+        {
+          "framework": "nestjs",
+          "status": "pilot",
+          "starter": "nestjs-api@0.3.0",
+          "profile": {
+            "persistence": {
+              "engine": "memory"
+            },
+            "server": {
+              "corsOriginsEnv": "CORS_ORIGINS"
+            }
+          },
+          "modules": {
+            "auth": "auth-nestjs@0.1.0",
+            "records": "records-nestjs@0.1.0",
+            "documents": "documents-nestjs@0.2.0"
+          },
+          "devPort": 3000,
+          "moduleOptions": {
+            "records": {
+              "name": "expenses",
+              "fields": "title:string,amount:number,category:string,spentOn:date",
+              "store": "file"
+            }
+          }
+        }
+      ]
+    },
+    "web": {
+      "role": "web",
+      "path": "apps/web",
+      "required": true,
+      "default": "nextjs",
+      "choices": [
+        {
+          "framework": "nextjs",
+          "status": "pilot",
+          "starter": "nextjs-web@0.1.0",
+          "modules": {
+            "auth": "auth-next@0.1.0",
+            "records": "records-next@0.1.0",
+            "documents": "documents-next@0.2.0"
+          },
+          "examples": [
+            {
+              "id": "spendly",
+              "summary": "Spendly screens: sign-in, a signed-in frame, a monthly dashboard by category, and an expenses page with receipts per expense.",
+              "default": true,
+              "files": [
+                {
+                  "source": "web/layout.tsx",
+                  "target": "app/layout.tsx",
+                  "replaces": true
+                },
+                {
+                  "source": "web/dashboard-page.tsx",
+                  "target": "app/page.tsx",
+                  "replaces": true
+                },
+                {
+                  "source": "web/sign-in-page.tsx",
+                  "target": "app/sign-in/page.tsx"
+                },
+                {
+                  "source": "web/globals.css",
+                  "target": "app/globals.css"
+                },
+                {
+                  "source": "web/app-frame.tsx",
+                  "target": "components/app-frame.tsx"
+                },
+                {
+                  "source": "web/navigation.ts",
+                  "target": "lib/navigation.ts"
+                },
+                {
+                  "source": "web/dashboard.ts",
+                  "target": "lib/dashboard.ts"
+                },
+                {
+                  "source": "web/dashboard.test.ts",
+                  "target": "test/dashboard.test.ts"
+                },
+                {
+                  "source": "web/expenses-page.tsx",
+                  "target": "app/expenses/page.tsx"
+                },
+                {
+                  "source": "web/expense-attachments.tsx",
+                  "target": "components/expense-attachments.tsx"
+                },
+                {
+                  "source": "web/attachments.ts",
+                  "target": "lib/attachments.ts"
+                },
+                {
+                  "source": "web/attachments.test.ts",
+                  "target": "test/attachments.test.ts"
+                }
+              ]
+            }
+          ],
+          "devPort": 3001,
+          "moduleOptions": {
+            "records": {
+              "name": "expenses",
+              "fields": "title:string,amount:number,category:string,spentOn:date",
+              "page": "none"
+            }
+          }
+        }
+      ]
+    },
+    "mobile": {
+      "role": "mobile",
+      "path": "apps/mobile",
+      "required": false,
+      "default": "none",
+      "choices": [
+        {
+          "framework": "flutter",
+          "status": "pilot",
+          "starter": "flutter-app@0.2.0",
+          "modules": {
+            "auth": "auth-flutter@0.1.0"
+          },
+          "examples": [
+            {
+              "id": "signed-in-shell",
+              "summary": "Unbranded sign-in screen, an account tab and an auth gate in front of the app shell, a dart:io bearer transport, and a widget test.",
+              "default": true,
+              "files": [
+                {
+                  "source": "mobile/main.dart",
+                  "target": "lib/main.dart",
+                  "replaces": true
+                },
+                {
+                  "source": "mobile/http_auth_transport.dart",
+                  "target": "lib/auth/http_auth_transport.dart"
+                },
+                {
+                  "source": "mobile/sign_in_screen.dart",
+                  "target": "lib/auth/sign_in_screen.dart"
+                },
+                {
+                  "source": "mobile/account_screen.dart",
+                  "target": "lib/auth/account_screen.dart"
+                },
+                {
+                  "source": "mobile/sign_in_screen_test.dart",
+                  "target": "test/auth/sign_in_screen_test.dart"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "auth",
+      "required": true,
+      "contract": "auth.http/v1",
+      "roles": [
+        "backend",
+        "web",
+        "mobile"
+      ],
+      "description": "Email and password accounts: cookie sessions for the web app, bearer tokens for the mobile app."
+    },
+    {
+      "id": "records",
+      "required": true,
+      "contract": "records.http/v1",
+      "roles": [
+        "backend",
+        "web"
+      ],
+      "description": "Expenses: per-user records with title, amount, category and date."
+    },
+    {
+      "id": "documents",
+      "required": true,
+      "contract": "documents.http/v1",
+      "roles": [
+        "backend",
+        "web"
+      ],
+      "description": "Receipts: private files attached to expenses (needs an S3-compatible bucket)."
+    }
+  ],
+  "assertions": [],
+  "connections": [
+    {
+      "from": "web",
+      "to": "api",
+      "contract": "auth.http/v1",
+      "auth": "cookie"
+    },
+    {
+      "from": "mobile",
+      "to": "api",
+      "contract": "auth.http/v1",
+      "auth": "bearer"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "contract": "records.http/v1",
+      "auth": "cookie"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "contract": "documents.http/v1",
+      "auth": "cookie"
+    }
+  ],
+  "environment": [
+    {
+      "app": "api",
+      "name": "DATABASE_URL",
+      "required": false,
+      "secret": true,
+      "description": "Postgres connection string for capabilities that store data in Postgres. With the project's docker compose Postgres: postgres://<POSTGRES_USER>:<POSTGRES_PASSWORD>@localhost:5432/<POSTGRES_DB>"
+    }
+  ],
+  "files": [
+    {
+      "source": "README.md",
+      "target": "README.md",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "gitignore",
+      "target": ".gitignore",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "env.example",
+      "target": ".env.example",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "docker-compose.yml",
+      "target": "docker-compose.yml",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "docker/api.Dockerfile",
+      "target": "{{apps.api.path}}/Dockerfile",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "docker/api.dockerignore",
+      "target": "{{apps.api.path}}/.dockerignore",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "docker/web.Dockerfile",
+      "target": "{{apps.web.path}}/Dockerfile",
+      "ownership": "scaffold",
+      "when": "apps.web.present=true"
+    },
+    {
+      "source": "docker/web.dockerignore",
+      "target": "{{apps.web.path}}/.dockerignore",
+      "ownership": "scaffold",
+      "when": "apps.web.present=true"
+    },
+    {
+      "source": "kiro/steering/product.md",
+      "target": ".kiro/steering/product.md",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "kiro/steering/tech.md",
+      "target": ".kiro/steering/tech.md",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "kiro/steering/structure.md",
+      "target": ".kiro/steering/structure.md",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "kiro/hooks/api-tests.json",
+      "target": ".kiro/hooks/api-tests.json",
+      "ownership": "scaffold"
+    },
+    {
+      "source": "kiro/hooks/web-typecheck.json",
+      "target": ".kiro/hooks/web-typecheck.json",
+      "ownership": "scaffold",
+      "when": "apps.web.present=true"
+    },
+    {
+      "source": "kiro/hooks/contracts-verify.json",
+      "target": ".kiro/hooks/contracts-verify.json",
+      "ownership": "scaffold"
+    }
+  ],
+  "verify": [
+    {
+      "kind": "app-profiles",
+      "description": "doctor --verify in every generated app (node-typescript, flutter)."
+    },
+    {
+      "kind": "contract-compatibility",
+      "description": "The API and every client pin modules of the same contract major (auth.http/v1)."
+    }
+  ],
+  "nextSteps": [
+    "Run it locally: `clouds-kit dev`, open {{apps.web.devUrl}}, create an account and add an expense.",
+    "Or run it in containers: `cp .env.example .env`, fill in the secrets, then `docker compose up --build`.",
+    "Opening the project in Kiro? `.kiro/steering/` describes the stack and `.kiro/hooks/` runs checks after agent edits.",
+    "Receipts need a bucket: set the DOCUMENTS_S3_* variables in apps/api/.env (until then the receipts panel says storage isn't configured)."
+  ]
+}

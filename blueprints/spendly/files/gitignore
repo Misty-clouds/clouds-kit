@@ -1,0 +1,10 @@
+# Each app keeps its own .gitignore; this covers the project root.
+.DS_Store
+.env
+.env.*
+!.env.example
+.cloudskit/journal.json
+.cloudskit/journal/
+.cloudskit/verification.json
+# Local app data: the API's development user store and signing secret.
+.data/

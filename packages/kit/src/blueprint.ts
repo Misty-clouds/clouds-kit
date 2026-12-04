@@ -336,7 +336,7 @@ export async function createFromBlueprint(input: {
         const moduleRef = choice.modules[capability.id]!;
         const [moduleId, moduleVersion] = moduleRef.split("@") as [string, string];
         const resolved = await resolveModule(open, moduleId, moduleVersion);
-        const modulePlan = await planInstall({ root: appRoot, open, resolved, kind: "add", overrides: {} });
+        const modulePlan = await planInstall({ root: appRoot, open, resolved, kind: "add", overrides: choice.moduleOptions?.[capability.id] ?? {} });
         if (modulePlan.blockers.length) {
           blockers.push(...modulePlan.blockers.map((b) => `${name}: ${moduleRef}: ${b}`));
           continue;

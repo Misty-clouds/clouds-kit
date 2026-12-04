@@ -1,6 +1,6 @@
 {
   "name": "@cloudskit/clouds-kit",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "CloudsKit CLI: starters, capability modules, agent skills, installation records and verification.",
   "license": "MIT",
   "private": true,
