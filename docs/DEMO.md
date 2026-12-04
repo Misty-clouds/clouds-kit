@@ -7,7 +7,7 @@ in editing.
 
 ## Before recording
 
-1. **Free the ports.** TaskFlow uses 3000 (API), 3001 (web) and 5432 (Postgres). Stop anything
+1. **Free the ports.** TaskFlow uses 3000 (API), 3001 (web) and 5432 (Postgres); Spendly uses 4000, 4001 and 55433. Stop anything
    else on them: `lsof -nP -iTCP:3000 -iTCP:3001 -iTCP:5432 -sTCP:LISTEN`.
 2. **Build the CLI** from the clone: `pnpm install && pnpm build && (cd packages/kit && npm link)`.
    Then `clouds-kit kit list` should list the `records` capability, and
@@ -90,7 +90,7 @@ clouds-kit create fullstack spendly --yes
 cd spendly
 clouds-kit kit add records --target api --set name=expenses --set fields="title:string,amount:number,category:string,spentOn:date" --set store=postgres
 clouds-kit kit add records --target web --set name=expenses --set fields="title:string,amount:number,category:string,spentOn:date" --set page=example
-cp .env.example .env        # secrets, plus API_PORT=4000, WEB_PORT=4001, POSTGRES_PORT=5433
+cp .env.example .env        # secrets, plus API_PORT=4000, WEB_PORT=4001, POSTGRES_PORT=55433
 docker compose up --build -d
 ```
 
