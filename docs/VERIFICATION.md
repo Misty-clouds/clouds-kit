@@ -329,3 +329,12 @@ Spec `.kiro/specs/showcase-apps/`. Built CLI from this checkout (toolkit 0.5.1),
 - Toolkit checks on the branch: `pnpm typecheck` passed; `pnpm test` passed (kit 61/61,
   documents-core 14/14); `pnpm release:check` reported every asset unchanged (nothing in
   `examples/` is released).
+
+### Side by side in one browser (per-app cookie names)
+
+Each example API now sets its own session cookie (`taskflow_session`, `spendly_session`) in the
+app-owned `apps/api/src/auth/auth.providers.ts`. `doctor --verify` passed in both. With both
+Compose stacks up (3000/3001 and 4000/4001), Spendly's register answered `Set-Cookie:
+spendly_session=…`. In one Chrome profile: signed up in TaskFlow, then in Spendly, then reloaded
+TaskFlow's dashboard, which was still signed in ("Good to see you, Ada"). Both stacks taken down
+with `down -v`.

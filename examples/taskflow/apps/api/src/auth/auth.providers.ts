@@ -19,7 +19,7 @@ export const authProviders: Provider[] = [
       authConfigFromEnv(process.env, {
         secretEnv: "AUTH_SECRET",
         ttlSeconds: 168 * 60 * 60,
-        cookieName: "session",
+        cookieName: "taskflow_session",
         dataDir: ".data",
       }),
   },

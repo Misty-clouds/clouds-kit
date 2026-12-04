@@ -80,6 +80,7 @@ in each `.env` first. If you started Postgres for `clouds-kit dev`, Compose reus
 
 ### Viewing both in one browser
 
-Both APIs use a cookie named `session` on `localhost`, and browsers do not separate cookies by
-port, so signing in to one app signs you out of the other in the same browser profile. Open
-TaskFlow and Spendly in two profiles, or one in a private window.
+Browsers do not separate cookies by port, so two apps on `localhost` that both used the default
+`session` cookie would sign each other out. These examples give each API its own cookie name in
+the app-owned `apps/api/src/auth/auth.providers.ts` (`taskflow_session` and `spendly_session`), so
+both stay signed in side by side in one browser.

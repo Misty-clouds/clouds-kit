@@ -34,6 +34,7 @@ points it at this checkout's catalog the same way the pilots do, and fails on th
 | both | `apps/web/lib/navigation.ts` | nav entry for the resource page, if the module did not add one |
 | TaskFlow | `apps/web/app/page.tsx` | dashboard: open / done / due-or-overdue counts, empty state |
 | Spendly | `apps/web/app/page.tsx` | dashboard: month total, category bar list |
+| both | `apps/api/src/auth/auth.providers.ts` | `cookieName` = `<app>_session`, so both apps stay signed in side by side on localhost |
 | both | `apps/mobile/lib/main.dart` | `ShellDestination` for the records screen (Requirement 4) |
 
 The dashboards are client components that call the list hook from the generated
