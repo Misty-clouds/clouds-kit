@@ -51,7 +51,7 @@ Postgres, Docker Compose, Dockerfiles, an `.env.example` with empty secrets, and
 hooks written for this project:
 
 ```bash
-clouds-kit create fullstack myapp       # asks which apps you want; mobile is optional
+clouds-kit create fullstack myapp       # asks: Add a web app? [Y/n]  Add a mobile app (flutter)? [y/N]
 ```
 
 Whichever you pick, `clouds-kit dev` runs every app with ports, API URLs and CORS already wired.
@@ -206,8 +206,9 @@ clouds-kit kit list                      # every starter, capability and module
 If npm can't write global packages, use
 `alias clouds-kit="node $PWD/packages/kit/dist/clouds-kit.cjs"` from the clone instead.
 
-`create <blueprint>` asks which apps you want. In scripts and CI, pass `--yes` or role flags
-such as `--web nextjs --mobile flutter`. To run a fullstack project:
+`create <blueprint>` asks yes or no for each optional app (the capital letter is the default). In
+scripts and CI, pass `--yes` or role flags such as `--web nextjs --mobile flutter`. To run a
+fullstack project:
 
 ```bash
 clouds-kit dev                           # API on :3000, web app on :3001

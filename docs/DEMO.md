@@ -72,7 +72,8 @@ Over the README or an empty terminal:
 clouds-kit create fullstack studio
 ```
 
-Answer the prompts (Enter keeps the defaults: web `nextjs`, mobile `none`). While it installs
+It asks two yes/no questions: **Add a web app (nextjs)? [Y/n]** (press Enter) and **Add a mobile
+app (flutter)? [y/N]** (press Enter for none, or `y` for a Flutter app as well). While it installs
 (speed up), say what it made: an API with accounts, a signed-in web app, Postgres and Docker
 Compose, and Kiro steering and hooks. Then:
 

@@ -75,13 +75,29 @@ describe("selections", () => {
     assert.deepEqual((await resolveSelection(bp, selection({ yes: true, roles: { web: "none" } }))).apps, { api: "nestjs", web: "none", mobile: "flutter" });
     const asked: string[] = [];
     const notes: string[] = [];
-    const answers = ["bogus", "none", ""];
+    const answers = ["bogus", "n", ""];
     const chosen = await resolveSelection(bp, selection(), { ask: async (q) => (asked.push(q), answers.shift() ?? ""), note: (line) => notes.push(line) });
     assert.deepEqual(chosen.apps, { api: "nestjs", web: "none", mobile: "flutter" });
     assert.equal(asked.length, 3, "an invalid answer is asked again; the required single-choice api is not asked");
     assert.ok(notes.some((n) => n.includes("api (backend): nestjs (required)")), notes.join("\n"));
-    assert.ok(notes.some((n) => n.includes("Choose one of: nextjs, none")), notes.join("\n"));
-    assert.match(asked[0]!, /^ {2}web — nextjs \| none \[nextjs\]: $/);
+    assert.ok(notes.some((n) => n.includes("Answer y or n.")), notes.join("\n"));
+    assert.ok(notes.some((n) => n.includes("--web nextjs|none --mobile flutter|none, or --yes")), notes.join("\n"));
+    // An optional app with one framework is a yes/no question; Enter takes the default (capitalised).
+    assert.equal(asked[0], "  Add a web app (nextjs)? [Y/n]: ");
+    assert.equal(asked[2], "  Add a mobile app (flutter)? [Y/n]: ");
+    assert.ok(notes.some((n) => n.includes("→ mobile: flutter, in apps/mobile")), notes.join("\n"));
+  });
+
+  test("yes/no answers: y, yes and the framework add the app; n, no and none skip it; default off is y/N", async () => {
+    const offByDefault = structuredClone(bp);
+    offByDefault.apps.mobile!.default = "none";
+    for (const [answer, expected] of [["y", "flutter"], ["YES", "flutter"], ["flutter", "flutter"], ["no", "none"], ["none", "none"], ["", "none"]] as const) {
+      const asked: string[] = [];
+      const answers = ["", answer];
+      const chosen = await resolveSelection(offByDefault, selection(), { ask: async (q) => (asked.push(q), answers.shift() ?? "") });
+      assert.equal(chosen.apps.mobile, expected, `answer "${answer}"`);
+      assert.equal(asked[1], "  Add a mobile app (flutter)? [y/N]: ");
+    }
   });
 
   test("a role the blueprint does not have is refused", async () => {
