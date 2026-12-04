@@ -375,3 +375,25 @@ tests 63/63, `pnpm typecheck`; a real pseudo-terminal run of `create fullstack s
 (Enter, then `y`) planned api + web + mobile; `scripts/pilot.sh`, `pilot-project.sh` and
 `pilot-blueprint.sh` passed; `pnpm release:check` reported every asset unchanged. Flags and
 `--yes` behave as before.
+
+## TaskFlow attachments (records + documents), December 4, 2026
+
+`examples/taskflow` gained the `documents` capability (`kit add documents --target api|web`, through
+the built CLI) and app-owned code that attaches files to tasks. Docker Compose (TaskFlow on
+8000/8001/55432, MinIO on 9000), Chrome.
+
+| Check | Result |
+| --- | --- |
+| `clouds-kit doctor --verify` in `examples/taskflow` | pass — api and web typecheck, test and build; `auth.http`, `records.http`, `documents.http` compatible |
+| API over curl: register → create task → prepare upload (`subjectType=task`) → PUT to MinIO → complete → list by task → signed download returns the bytes | pass |
+| Policy and scope: `subjectType=project` refused (400); a second user lists 0 files for the first user's task | pass |
+| MinIO CORS preflight for `PUT` from `http://localhost:8001` | pass (204, origin echoed) |
+| Browser: sign up, create a task, upload a file in **Attachments**, list it, rebuild the web container and see it again (Postgres `task_documents`), download (MinIO 200), delete the task | pass — the task is deleted and its file soft-deleted; no console errors |
+
+### Spendly receipts, same day
+
+Same change for `examples/spendly` (subject `expense`, table `expense_documents`, MinIO on 9002).
+`doctor --verify` passes (api and web typecheck, test, build; three contracts compatible). Over
+curl: upload → complete → list → download, and `subjectType=task` refused. In Chrome at
+http://localhost:4001: create an expense, upload a receipt, the dashboard shows "1 receipt on file",
+download (MinIO 200), delete the expense (receipt soft-deleted); no console errors.

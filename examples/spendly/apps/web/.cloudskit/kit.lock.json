@@ -49,6 +49,63 @@
       ],
       "version": "0.1.0"
     },
+    "documents-next": {
+      "artifact": {
+        "path": "releases/modules/documents-next/0.2.0.json",
+        "sha256": "b657d8b80464595421ea571ec390ab727d742965ea70ce8bd3a07b90519fc256"
+      },
+      "capability": "documents",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "scaffold",
+          "path": "lib/documents/transport.ts",
+          "sha256": "07aea5d227e311e39e2b8e2eea9d0aca189d0267df8df1d902fc7936ffbaeaad"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "lib/documents/server-transport.ts",
+          "sha256": "a0d7bd327c9e66f6fa886d6ca84328544d4ba3d5125237c587f081d59eaba127"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/documents/keys.ts",
+          "sha256": "63fbce363e317b90d20da1db474787e150e5fe3630639c6b665d21b33259feb4"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/documents/hooks.ts",
+          "sha256": "b685388dddb29059e80558956bbba4e6ed5c6bb4fef273e7f542f4aa39acf4ab"
+        },
+        {
+          "ownership": "generated",
+          "path": "lib/documents/server.ts",
+          "sha256": "494dcf794feaec0ee55883aa81c8a3fdf7bf542767af223fc393f801a0ce71fc"
+        }
+      ],
+      "installedAt": "2026-12-04T20:51:44.144Z",
+      "migrations": [],
+      "options": {
+        "appDir": "app",
+        "page": "none",
+        "queryRoot": "documents",
+        "route": "documents"
+      },
+      "packages": [
+        {
+          "file": ".cloudskit/vendor/cloudskit-documents-core-0.2.0.tgz",
+          "name": "@cloudskit/documents-core",
+          "sha256": "818fc09842e8f4004f7465b36257045823bc0ff979acd97866c253effcfc33a5",
+          "version": "0.2.0"
+        }
+      ],
+      "patches": [],
+      "updatedAt": "2026-12-04T20:51:44.144Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.2.0"
+    },
     "records-next": {
       "artifact": {
         "path": "releases/modules/records-next/0.1.0.json",
@@ -127,5 +184,5 @@
     ],
     "version": "0.1.0"
   },
-  "toolkit": "0.5.1"
+  "toolkit": "0.5.2"
 }

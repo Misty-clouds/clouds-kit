@@ -11,6 +11,16 @@
       },
       "provider": "api"
     },
+    "documents.http/v1": {
+      "consumers": [
+        "web"
+      ],
+      "implementations": {
+        "api": "documents-nestjs@0.2.0",
+        "web": "documents-next@0.2.0"
+      },
+      "provider": "api"
+    },
     "records.http/v1": {
       "consumers": [
         "web"

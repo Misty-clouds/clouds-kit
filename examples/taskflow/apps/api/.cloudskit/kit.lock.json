@@ -85,6 +85,80 @@
       ],
       "version": "0.1.0"
     },
+    "documents-nestjs": {
+      "artifact": {
+        "path": "releases/modules/documents-nestjs/0.2.0.json",
+        "sha256": "8a94b2f9e62cb51bf9df748555039b2ec00d4410c4dbb27fdad56724a08a8b74"
+      },
+      "capability": "documents",
+      "conflicts": [],
+      "files": [
+        {
+          "ownership": "generated",
+          "path": "src/documents/documents.tokens.ts",
+          "sha256": "4d4841b666b8e726f2964b2c30196cb26c1fba390d19031f74430bc8de825ec4"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/documents/documents.controller.ts",
+          "sha256": "f049209655067c95e9c921455c59457549d92b4c3e2777b51e24dde201474447"
+        },
+        {
+          "ownership": "generated",
+          "path": "src/documents/documents.module.ts",
+          "sha256": "bec522bed2dc4e75a5a508a48cd9afd4dcbaede93bbfbbdcbaee6e519ccb4cc1"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "src/documents/documents.providers.ts",
+          "sha256": "7d2cf07b70a16e29b87559f58fdef23ba482b290f52cdb6d229ea0912dc1f6b2"
+        },
+        {
+          "ownership": "scaffold",
+          "path": "src/documents/documents.scope.ts",
+          "sha256": "c4c61a0d6800847a0a9154f5a8b8fec05ad2bf1d5ae16e69548d28e6d39ac203"
+        },
+        {
+          "ownership": "generated",
+          "path": "test/documents.e2e.test.ts",
+          "sha256": "73e9a2ea5f6ac899540db61f93580b021ca349ac05635fdfe09f282269e59d22"
+        }
+      ],
+      "installedAt": "2026-12-04T20:37:00.167Z",
+      "migrations": [],
+      "options": {
+        "databaseImport": "",
+        "databaseProperty": "db",
+        "databaseService": "",
+        "directory": "documents",
+        "envPrefix": "DOCUMENTS_S3_",
+        "maxMegabytes": "25",
+        "route": "documents",
+        "schema": "public",
+        "table": "document",
+        "tests": "node"
+      },
+      "packages": [
+        {
+          "file": ".cloudskit/vendor/cloudskit-documents-core-0.2.0.tgz",
+          "name": "@cloudskit/documents-core",
+          "sha256": "818fc09842e8f4004f7465b36257045823bc0ff979acd97866c253effcfc33a5",
+          "version": "0.2.0"
+        }
+      ],
+      "patches": [
+        {
+          "kind": "nest-module-import",
+          "symbol": "DocumentsModule",
+          "target": "src/app.module.ts"
+        }
+      ],
+      "updatedAt": "2026-12-04T20:37:00.167Z",
+      "verify": [
+        "node-typescript"
+      ],
+      "version": "0.2.0"
+    },
     "records-nestjs": {
       "artifact": {
         "path": "releases/modules/records-nestjs/0.1.0.json",
@@ -185,5 +259,5 @@
     ],
     "version": "0.3.0"
   },
-  "toolkit": "0.5.1"
+  "toolkit": "0.5.2"
 }

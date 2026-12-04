@@ -27,7 +27,7 @@
     "version": "0.1.0"
   },
   "catalog": {
-    "sha256": "209082caa0672a2fa1d1ef149e9a8d23eca6dfe397f00d2e41e82e642ee44996",
+    "sha256": "949fffd3579d59a2b77b0abe67557a8d9e9354067f0f891052d8597379fee6e0",
     "source": "directory"
   },
   "contracts": {
@@ -38,6 +38,16 @@
       "implementations": {
         "api": "auth-nestjs@0.1.0",
         "web": "auth-next@0.1.0"
+      },
+      "provider": "api"
+    },
+    "documents.http/v1": {
+      "consumers": [
+        "web"
+      ],
+      "implementations": {
+        "api": "documents-nestjs@0.2.0",
+        "web": "documents-next@0.2.0"
       },
       "provider": "api"
     },
@@ -165,7 +175,7 @@
     {
       "ownership": "generated",
       "path": "contracts/contracts.json",
-      "sha256": "08cc334c6128d714ae67e320e50ba5f2b62d8133a2666ea066b372a5a6fa4c56",
+      "sha256": "8667d17422c806b656c2b75256a0d617e217e76d0324205995c029b31a3fe7c0",
       "source": "fullstack@0.1.0"
     },
     {
@@ -187,6 +197,6 @@
     "infra": null
   },
   "schema": "cloudskit.project-lock/v1",
-  "toolkit": "0.5.1",
-  "updatedAt": "2026-12-03T23:47:31.968Z"
+  "toolkit": "0.5.2",
+  "updatedAt": "2026-12-04T20:51:44.153Z"
 }

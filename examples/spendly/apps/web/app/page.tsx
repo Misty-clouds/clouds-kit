@@ -6,7 +6,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSession } from "@/lib/auth/hooks";
+import { EXPENSE_SUBJECT } from "@/lib/attachments";
 import { monthOf, monthSummary, shiftMonth } from "@/lib/dashboard";
+import { useDocuments } from "@/lib/documents/hooks";
 import { useRecords } from "@/lib/expenses/hooks";
 
 export default function Dashboard() {
@@ -86,6 +88,7 @@ function MonthView({
           {summary.count} {summary.count === 1 ? "expense" : "expenses"}
           {summary.categories.length ? ` in ${summary.categories.length} ${summary.categories.length === 1 ? "category" : "categories"}` : ""}
         </span>
+        <ReceiptsCount />
       </section>
 
       <section className="card">
@@ -114,5 +117,17 @@ function MonthView({
         )}
       </section>
     </div>
+  );
+}
+
+/** Receipts kept on expenses (documents with subject "expense"): a one-item page, read `total`. */
+function ReceiptsCount() {
+  const receipts = useDocuments({ subjectType: EXPENSE_SUBJECT, limit: 1 });
+  if (!receipts.isSuccess) return null;
+  const total = receipts.data.total;
+  return (
+    <Link className="muted" href="/expenses">
+      {total} {total === 1 ? "receipt" : "receipts"} on file
+    </Link>
   );
 }
