@@ -112,6 +112,7 @@ export async function resolveSelection(
   const apps: Record<string, FrameworkId | "none"> = {};
   const missing: string[] = [];
   const label = (name: string, role: AppRole) => (name === role ? name : `${name} (${role})`);
+  const roleNoun: Record<AppRole, string> = { backend: "an API", web: "a web app", mobile: "a mobile app" };
   let introduced = false;
   for (const [name, app] of appsInOrder(bp.apps)) {
     const given = selection.roles[app.role];
@@ -122,12 +123,37 @@ export async function resolveSelection(
       if (!introduced) {
         introduced = true;
         prompter.note?.(`${bp.id} ${bp.version}: ${bp.summary}`);
-        prompter.note?.("Choose the apps (Enter keeps the default in brackets):");
+        prompter.note?.("Choose the apps. Enter keeps the default (the capital letter or the value in brackets).");
+        prompter.note?.(
+          `To skip these questions next time, pass ${appsInOrder(bp.apps)
+            .filter(([, a]) => !a.required || a.choices.length > 1)
+            .map(([, a]) => `${ROLE_FLAGS[a.role]} ${a.choices[0]!.framework}|none`)
+            .join(" ")}, or --yes for the defaults.`
+        );
       }
       // A required app with a single choice is not a question.
       if (options.length === 1) {
         apps[name] = options[0] as FrameworkId;
         prompter.note?.(`  ${label(name, app.role)}: ${options[0]} (required)`);
+        continue;
+      }
+      // An optional app with one framework is a yes/no question: "Add a mobile app (flutter)? [y/N]".
+      // The framework name and "none" are still accepted as answers.
+      if (options.length === 2 && options[1] === "none") {
+        const framework = options[0] as FrameworkId;
+        const yesByDefault = app.default !== "none";
+        for (;;) {
+          const answer = (await prompter.ask(`  Add ${roleNoun[app.role]} (${framework})? [${yesByDefault ? "Y/n" : "y/N"}]: `)).trim().toLowerCase();
+          if (answer === "") apps[name] = yesByDefault ? framework : "none";
+          else if (["y", "yes", framework].includes(answer)) apps[name] = framework;
+          else if (["n", "no", "none"].includes(answer)) apps[name] = "none";
+          else {
+            prompter.note?.("    Answer y or n.");
+            continue;
+          }
+          break;
+        }
+        prompter.note?.(`    → ${label(name, app.role)}: ${apps[name] === "none" ? "none" : `${framework}, in ${app.path}`}`);
         continue;
       }
       for (;;) {

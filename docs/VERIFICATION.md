@@ -364,3 +364,14 @@ itself was not run here; DEMO.md says to rehearse it.
 TaskFlow template on the demo's ports: `.env` with `API_PORT=8000`, `WEB_PORT=8001`,
 `POSTGRES_PORT=55432`, then `docker compose up --build -d`. Web 200, register 201, CORS preflight
 allowed `http://localhost:8001`. Then `down -v`, and the `.env` was removed.
+
+### Toolkit 0.5.2: yes/no questions for optional apps (2026-12-04)
+
+`create <blueprint>` on a terminal now asks "Add a web app (nextjs)? [Y/n]" and "Add a mobile app
+(flutter)? [y/N]" for an optional app with one framework (the capital letter is the default; `y`,
+`yes`, the framework name, `n`, `no` and `none` are accepted). It prints the flags that skip the
+questions, and the choice after each answer. Proof: `blueprint.test.ts` (two scenarios), engine
+tests 63/63, `pnpm typecheck`; a real pseudo-terminal run of `create fullstack studio --dry-run`
+(Enter, then `y`) planned api + web + mobile; `scripts/pilot.sh`, `pilot-project.sh` and
+`pilot-blueprint.sh` passed; `pnpm release:check` reported every asset unchanged. Flags and
+`--yes` behave as before.
