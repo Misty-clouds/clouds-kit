@@ -287,3 +287,54 @@ covered only by the widget test above); `pilot-existing.sh` (no existing app use
 `pilot.sh` and `pilot-project.sh` (no engine change). **Known:** the module does not wire
 `main.dart` (no patch kind for it); the developer adds the `ShellDestination` and the transport
 adapter by hand, as the module's next steps say.
+
+## Showcase apps: TaskFlow and Spendly (`scripts/showcase.sh`), December 4, 2026
+
+Spec `.kiro/specs/showcase-apps/`. Built CLI from this checkout (toolkit 0.5.1), Docker 29, Node 22.
+
+- **Generation.** `scripts/showcase.sh examples` created `examples/taskflow` and `examples/spendly`
+  with only `create fullstack … --yes` (Spendly: `--set api:server.port=4000 --set
+  web:server.port=4001`) and `kit add records` for api (`store=postgres`) and web
+  (`page=example`), printed as they ran, then set Spendly's `.env.example` ports
+  (4000/4001/5433). The mobile step printed `SKIPPED mobile records: records-flutter is not
+  released in this catalog` (and the fullstack default is `--mobile none`). `doctor --verify`
+  passed in both, exit 0. A second run into a scratch directory gave the same result.
+- **Hand-written files** (all `example`/`scaffold`, so `doctor` stays clean): app name, sidebar
+  link, dashboard page, `lib/dashboard.ts` with `test/dashboard.test.ts`, a few CSS classes.
+  After them, `doctor --verify` passed again in both projects (web tests 14/14 in each, including
+  5 TaskFlow and 5 Spendly dashboard tests); `contract-compatibility` reported `auth.http/v1` and
+  `records.http/v1` compatible in both.
+- **Both under `clouds-kit dev` at once.** Each project's `docker compose up -d postgres` and
+  `DATABASE_URL` in its git-ignored `apps/api/.env`, then `clouds-kit dev` in each: TaskFlow on
+  3000/3001, Spendly on 4000/4001, no clash. curl against each: web `/` and `/tasks` | `/expenses`
+  200; `GET` without a session 401; register 201; me 200; create 201; list 200 with the record.
+  psql showed the row in each database. Chrome (DevTools MCP): TaskFlow's dashboard showed the
+  empty state with a link to `/tasks` for a new user, then open 4 / done 1 / due-or-overdue 2 with
+  a "Needs attention" list after five tasks; Spendly's showed this month's total 166.90 and a
+  Food / Transport / Fun bar list (an expense from last month excluded), amounts in the browser
+  locale with no currency symbol.
+- **Both under `docker compose up --build -d` at once.** All six containers healthy (api 3000 and
+  4000, web 3001 and 4001). curl in each: 401 signed out; register 201; create 201; list 200;
+  PATCH 200 (TaskFlow `done=true` and a new title, Spendly `amount=38.25`); GET 200 with the
+  change; a second create 201; DELETE 204; GET of the deleted record 404. psql: `tasks` and
+  `expenses` each held exactly the kept row. Chrome: both dashboards rendered signed in with the
+  production builds. `docker compose down -v` in each removed the containers and volumes.
+- **Environment deviation.** Host ports 5432 and 5433 were already held by Postgres servers on
+  this machine (not started by the proof), so the proof's own (git-ignored) `.env` files
+  published Postgres on 55432 and 55433. The committed defaults stay 5432 and 5433.
+- **Found: one browser, two apps.** Both APIs set a cookie named `session` on `localhost`, and
+  cookies ignore ports, so signing in to Spendly in the same browser profile signs TaskFlow out
+  (it returned to `/sign-in`). For the side-by-side shot use two browser profiles (or one normal
+  and one private window). Not changed here: renaming the cookie is an auth module change.
+- Toolkit checks on the branch: `pnpm typecheck` passed; `pnpm test` passed (kit 61/61,
+  documents-core 14/14); `pnpm release:check` reported every asset unchanged (nothing in
+  `examples/` is released).
+
+### Side by side in one browser (per-app cookie names)
+
+Each example API now sets its own session cookie (`taskflow_session`, `spendly_session`) in the
+app-owned `apps/api/src/auth/auth.providers.ts`. `doctor --verify` passed in both. With both
+Compose stacks up (3000/3001 and 4000/4001), Spendly's register answered `Set-Cookie:
+spendly_session=…`. In one Chrome profile: signed up in TaskFlow, then in Spendly, then reloaded
+TaskFlow's dashboard, which was still signed in ("Good to see you, Ada"). Both stacks taken down
+with `down -v`.

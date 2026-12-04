@@ -98,7 +98,11 @@ In Chrome at http://localhost:4001: create an account → `/expenses` → add tw
 
 ### 2:35–2:55 Final showcase
 
-Put TaskFlow (3001) and Spendly (4001) side by side. Then in a terminal:
+Put TaskFlow (3001) and Spendly (4001) side by side, in two Chrome profiles (or one normal and
+one private window). Both fresh projects use a `session` cookie on `localhost`, and cookies do not
+separate by port, so in one profile signing in to one app signs you out of the other. Alternatively,
+change `cookieName` in Spendly's `apps/api/src/auth/auth.providers.ts` (an app-owned file) to
+`spendly_session` before `docker compose up --build`, as `examples/spendly` does. Then in a terminal:
 
 ```bash
 clouds-kit doctor --verify

@@ -1,0 +1,34 @@
+{
+  "apps": {
+    "api": {
+      "devPort": 3000,
+      "framework": "nestjs",
+      "path": "apps/api",
+      "role": "backend"
+    },
+    "web": {
+      "devPort": 3001,
+      "framework": "nextjs",
+      "path": "apps/web",
+      "role": "web"
+    }
+  },
+  "blueprint": "fullstack@0.1.0",
+  "capabilities": [
+    "auth"
+  ],
+  "connections": [
+    {
+      "auth": "cookie",
+      "contract": "auth.http/v1",
+      "from": "web",
+      "to": "api"
+    }
+  ],
+  "name": "taskflow",
+  "presets": {
+    "ci": null,
+    "infra": null
+  },
+  "schema": "cloudskit.project/v1"
+}

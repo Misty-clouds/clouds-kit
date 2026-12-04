@@ -1,0 +1,3 @@
+# The generated projects already ignore node_modules, build output, .data and .env. On top of that:
+# `doctor --verify` results are machine-local; run it again after cloning.
+**/.cloudskit/verification.json

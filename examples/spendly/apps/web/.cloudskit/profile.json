@@ -1,0 +1,34 @@
+{
+  "design": {
+    "guidelines": [],
+    "skill": null
+  },
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "name": "spendly-web",
+  "paths": {
+    "flutterLib": "lib",
+    "flutterTest": "test",
+    "nestAppModule": "src/app.module.ts",
+    "nestModules": "src",
+    "webLib": "lib"
+  },
+  "persistence": {
+    "engine": "none"
+  },
+  "schema": "cloudskit.profile/v1",
+  "server": {
+    "port": 4001
+  },
+  "tenancy": {
+    "mode": "single",
+    "ownerKey": "owner"
+  },
+  "verification": {},
+  "web": {
+    "apiBaseEnv": "NEXT_PUBLIC_API_URL",
+    "importAlias": "@/",
+    "transport": "fetch"
+  }
+}

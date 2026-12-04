@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck the web app after web changes",
+      "description": "Created by CloudsKit (fullstack 0.1.0). After the agent edits TypeScript in apps/web, it typechecks and tests the web app.",
+      "trigger": "PostFileSave",
+      "matcher": "apps/web/(app|components|lib)/.*\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed the web app in apps/web. Run `npm run typecheck && npm test` there and fix any error you introduced. Keep pages as client components that call the API through the transport in lib/, with credentials included, and do not edit files that apps/web/.cloudskit/kit.lock.json lists as generated."
+      }
+    }
+  ]
+}
