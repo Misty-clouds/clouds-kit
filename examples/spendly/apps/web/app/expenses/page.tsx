@@ -2,7 +2,12 @@
 // Created by CloudsKit (records-next 0.1.0) because you passed --set page=example.
 // Project-owned and unbranded: restyle it with your design system or delete it. Upgrades never touch it.
 // The table and the form are built from FIELDS, so they follow the field spec.
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ExpenseAttachments } from "@/components/expense-attachments";
+import { describeAttachmentError, removeExpenseAttachments } from "@/lib/attachments";
+import { documentKeys } from "@/lib/documents/keys";
+import { documentsTransport } from "@/lib/documents/transport";
 import { RecordsRequestError } from "@/lib/expenses/client";
 import { FIELDS, RESOURCE } from "@/lib/expenses/fields";
 import {
@@ -70,6 +75,29 @@ export default function RecordsPage() {
   const remove = useDeleteRecord();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [cleanupError, setCleanupError] = useState<unknown>(null);
+  const queryClient = useQueryClient();
+
+  /** Attachments go first, so deleting an expense never leaves orphaned files behind. */
+  async function deleteExpense(id: string) {
+    setCleanupError(null);
+    remove.reset();
+    setDeleting(id);
+    try {
+      await removeExpenseAttachments(documentsTransport, id);
+    } catch (error) {
+      // Keep the expense if its files could not be removed (unless it simply has none to list).
+      setCleanupError(error);
+      setDeleting(null);
+      void queryClient.invalidateQueries({ queryKey: documentKeys.all });
+      return;
+    }
+    void queryClient.invalidateQueries({ queryKey: documentKeys.all });
+    if (expanded === id) setExpanded(null);
+    remove.mutate(id, { onSettled: () => setDeleting(null) });
+  }
 
   const saving = editing === "new" ? create : update;
   const fieldErrors = saving.error instanceof RecordsRequestError ? saving.error.fieldErrors : {};
@@ -152,6 +180,9 @@ export default function RecordsPage() {
       ) : null}
 
       {remove.error ? <p role="alert">{describe(remove.error)}</p> : null}
+      {cleanupError ? (
+        <p role="alert">Could not remove the expense's attachments, so the expense was kept: {describeAttachmentError(cleanupError)}</p>
+      ) : null}
 
       {records.isPending ? (
         <p className="muted">Loading…</p>
@@ -174,7 +205,8 @@ export default function RecordsPage() {
           </thead>
           <tbody>
             {records.data.map((record) => (
-              <tr key={record.id}>
+              <Fragment key={record.id}>
+              <tr>
                 {FIELDS.map((field) => (
                   <td key={field.name}>
                     {field.type === "boolean" ? (
@@ -190,19 +222,35 @@ export default function RecordsPage() {
                   </td>
                 ))}
                 <td className="actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-expanded={expanded === record.id}
+                    onClick={() => setExpanded(expanded === record.id ? null : record.id)}
+                  >
+                    {expanded === record.id ? "Hide receipts" : "Receipts"}
+                  </button>
                   <button type="button" className="secondary" onClick={() => open(record)}>
                     Edit
                   </button>
                   <button
                     type="button"
                     className="secondary danger"
-                    disabled={remove.isPending && remove.variables === record.id}
-                    onClick={() => remove.mutate(record.id)}
+                    disabled={deleting === record.id}
+                    onClick={() => void deleteExpense(record.id)}
                   >
-                    Delete
+                    {deleting === record.id ? "Deleting…" : "Delete"}
                   </button>
                 </td>
               </tr>
+              {expanded === record.id ? (
+                <tr className="attachments-row">
+                  <td colSpan={FIELDS.length + 1}>
+                    <ExpenseAttachments expenseId={record.id} />
+                  </td>
+                </tr>
+              ) : null}
+              </Fragment>
             ))}
           </tbody>
         </table>

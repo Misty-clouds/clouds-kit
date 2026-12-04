@@ -4,7 +4,7 @@
 #   scripts/showcase.sh <dir>
 #
 # Creates <dir>/taskflow and <dir>/spendly from the `fullstack` blueprint and adds the `records`
-# capability to each, through the CLI only (every command is printed as it runs), then runs
+# capability to each plus `documents` (task attachments, expense receipts), through the CLI only (every command is printed as it runs), then runs
 # `clouds-kit doctor --verify` in both. The committed copies in examples/ are this output plus the
 # hand-written, app-owned files listed in examples/README.md.
 #
@@ -61,8 +61,16 @@ make_app() {
 }
 
 make_app taskflow tasks "$TASK_FIELDS"
+step "taskflow: add documents (task attachments)"
+cd "$DIR/taskflow"
+kit kit add documents --target api
+kit kit add documents --target web
 
 make_app spendly expenses "$EXPENSE_FIELDS" --set api:server.port=4000 --set web:server.port=4001
+step "spendly: add documents (receipts)"
+cd "$DIR/spendly"
+kit kit add documents --target api
+kit kit add documents --target web
 # Compose publishes host ports from .env (copied from .env.example, a scaffold file the project owns),
 # so Spendly's defaults move off TaskFlow's 3000/3001/5432.
 echo "$ (spendly) .env.example: API_PORT=4000 WEB_PORT=4001 POSTGRES_PORT=5433"

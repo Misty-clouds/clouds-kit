@@ -15,15 +15,15 @@ time, then speed up installs in editing.
 | What | API | Web | Postgres | How it runs |
 | --- | --- | --- | --- | --- |
 | `studio`, built live on camera | 3000 | 3001 | none (file store) | `clouds-kit dev` |
-| TaskFlow template | 8000 | 8001 | 55432 | Docker Compose, started before recording |
-| Spendly template | 4000 | 4001 | 55433 | Docker Compose, started before recording |
+| TaskFlow template | 8000 | 8001 | 55432 | Docker Compose, started before recording (plus MinIO on 9000 for attachments) |
+| Spendly template | 4000 | 4001 | 55433 | Docker Compose, started before recording (plus MinIO on 9002 for receipts) |
 
 Avoid 6000 and 7000 for the web apps: Chrome blocks 6000, and macOS uses 7000 for AirPlay.
 
 ## Before recording
 
 1. **Free the ports:**
-   `lsof -nP -iTCP:3000 -iTCP:3001 -iTCP:8000 -iTCP:8001 -iTCP:4000 -iTCP:4001 -iTCP:55432 -iTCP:55433 -sTCP:LISTEN`
+   `lsof -nP -iTCP:3000 -iTCP:3001 -iTCP:8000 -iTCP:8001 -iTCP:4000 -iTCP:4001 -iTCP:55432 -iTCP:55433 -iTCP:9000 -iTCP:9002 -sTCP:LISTEN`
    should print nothing.
 2. **Build the CLI** from the clone: `pnpm install && pnpm build && (cd packages/kit && npm link)`.
    `clouds-kit kit list` should list `auth`, `records` and `documents`.
@@ -35,11 +35,11 @@ Avoid 6000 and 7000 for the web apps: Chrome blocks 6000, and macOS uses 7000 fo
 
    ```bash
    cd examples/taskflow && cp .env.example .env
-   # edit .env: secrets, then API_PORT=8000  WEB_PORT=8001  POSTGRES_PORT=55432
+   # edit .env: secrets (also MINIO_ROOT_PASSWORD), then API_PORT=8000  WEB_PORT=8001  POSTGRES_PORT=55432
    docker compose up --build -d
 
    cd ../spendly && cp .env.example .env
-   # edit .env: secrets, then API_PORT=4000  WEB_PORT=4001  POSTGRES_PORT=55433
+   # edit .env: secrets (also MINIO_ROOT_PASSWORD), then API_PORT=4000  WEB_PORT=4001  POSTGRES_PORT=55433
    docker compose up --build -d
    ```
 
@@ -135,13 +135,14 @@ Open `studio` in Kiro.
 
 Switch to the two templates already running:
 
-- **TaskFlow** at http://localhost:8001: the dashboard (open, done, overdue), then `/tasks`, and
-  toggle a task to **Done**.
-- **Spendly** at http://localhost:4001: this month's total and the per-category breakdown, then
-  `/expenses`.
+- **TaskFlow** at http://localhost:8001: the dashboard (open, done, overdue, attachments), then
+  `/tasks`: toggle a task to **Done**, open **Attachments** on a task and upload a file (`records` and
+  `documents` working together).
+- **Spendly** at http://localhost:4001: this month's total, the per-category breakdown and the
+  receipt count, then `/expenses`: open **Receipts** on an expense.
 
-> Same blocks, finished: a fullstack shell plus one `records` feature each, stored in Postgres,
-> with a small hand-written dashboard on top. More templates are coming.
+> Same blocks, finished: a fullstack shell plus a `records` feature each (and `documents` for
+> attachments and receipts), stored in Postgres, with a small hand-written dashboard on top. More templates are coming.
 
 To show that the Postgres table came from the field list:
 

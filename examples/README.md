@@ -6,15 +6,15 @@ Two different products from the same foundation. Both folders are the output of
 scripts/showcase.sh examples        # from the repository root, with examples/ empty
 ```
 
-which runs only `clouds-kit create fullstack … --yes` and `clouds-kit kit add records …` (printed as
-they run) and then `clouds-kit doctor --verify` in each project, plus the hand-written, app-owned
+which runs only `clouds-kit create fullstack … --yes`, `clouds-kit kit add records …` and
+`clouds-kit kit add documents …` (printed as they run) and then `clouds-kit doctor --verify` in each project, plus the hand-written, app-owned
 files listed below. They are **not released assets**: nothing here goes into `releases/` or the
 catalog (AGENTS T11), and the toolkit never reads this folder.
 
 | App | Resource | Fields | Dev ports (api, web) | Compose ports (api, web, postgres) |
 | --- | --- | --- | --- | --- |
-| `taskflow` | `tasks` | `title:string,done:boolean,due:date?` | 3000, 3001 | 3000, 3001, 5432 |
-| `spendly` | `expenses` | `title:string,amount:number,category:string,spentOn:date` | 4000, 4001 | 4000, 4001, 5433 |
+| `taskflow` | `tasks`, plus `documents` for task attachments | `title:string,done:boolean,due:date?` | 3000, 3001 | 3000, 3001, 5432 (MinIO 9000) |
+| `spendly` | `expenses`, plus `documents` for receipts | `title:string,amount:number,category:string,spentOn:date` | 4000, 4001 | 4000, 4001, 5433 (MinIO 9002) |
 
 Both APIs use `--set store=postgres`; both web apps use `--set page=example` (`/tasks`,
 `/expenses`). The mobile records screen is skipped: `records-flutter` is not released yet, and the
@@ -32,8 +32,15 @@ the project owns, so `clouds-kit doctor` stays clean and upgrades never overwrit
 | both | `apps/web/lib/navigation.ts` | sidebar link to `/tasks` or `/expenses` |
 | both | `apps/web/app/globals.css` | a few dashboard classes |
 | both | `apps/web/lib/dashboard.ts`, `apps/web/test/dashboard.test.ts` | pure dashboard computations and their `node:test` tests |
-| TaskFlow | `apps/web/app/page.tsx` | open / done / due-or-overdue counts, empty state |
-| Spendly | `apps/web/app/page.tsx` | this month's total and a per-category bar list (`Intl.NumberFormat`, browser locale) |
+| TaskFlow | `apps/web/app/page.tsx` | open / done / due-or-overdue counts, attachment count, empty state |
+| TaskFlow | `apps/web/app/tasks/page.tsx`, `apps/web/components/task-attachments.tsx`, `apps/web/lib/attachments.ts`, `apps/web/test/attachments.test.ts` | attachments per task (upload, download, remove); deleting a task removes its files first |
+| TaskFlow | `apps/api/src/documents/documents.scope.ts` | files are scoped to the signed-in user (owner key = user id), like tasks |
+| TaskFlow | `apps/api/src/documents/documents.providers.ts`, `apps/api/src/documents/documents.postgres.ts` | only `task` subjects; attachment metadata in Postgres (`task_documents`, created on first use); browser URLs signed for `DOCUMENTS_S3_PUBLIC_ENDPOINT` |
+| TaskFlow | `docker-compose.yml`, `.env.example` | a local MinIO bucket for attachments (`MINIO_ROOT_PASSWORD`, `MINIO_PORT`) |
+| Spendly | `apps/web/app/page.tsx` | this month's total, a per-category bar list (`Intl.NumberFormat`, browser locale) and the receipt count |
+| Spendly | `apps/web/app/expenses/page.tsx`, `apps/web/components/expense-attachments.tsx`, `apps/web/lib/attachments.ts`, `apps/web/test/attachments.test.ts` | receipts per expense (upload, download, remove); deleting an expense removes its receipts first |
+| Spendly | `apps/api/src/documents/documents.{scope,providers,postgres}.ts` | as TaskFlow, with subject `expense` and the `expense_documents` table |
+| Spendly | `docker-compose.yml`, `.env.example` | a local MinIO bucket for receipts (`MINIO_ROOT_PASSWORD`, `MINIO_PORT=9002`) |
 
 ## Run them
 

@@ -56,6 +56,21 @@ In production mode the session cookie is `Secure`. Browsers accept that on `http
 Want only the database while developing? `docker compose up -d postgres`, then set `DATABASE_URL`
 in `apps/api/.env` to `postgres://app:<POSTGRES_PASSWORD>@localhost:5432/spendly`.
 
+## Receipts
+
+Every expense can hold receipts (the `documents` capability), uploaded by the browser straight to a
+private S3-compatible bucket through short-lived signed URLs. The API keeps the list in Postgres
+(`expense_documents`), scoped to the signed-in user.
+
+- **Docker Compose** runs a local MinIO bucket: set `MINIO_ROOT_PASSWORD` in `.env`
+  (`openssl rand -hex 24`). It is published on `localhost:${MINIO_PORT:-9002}`.
+- **`clouds-kit dev`**: `docker compose up -d postgres minio minio-init`, then in `apps/api/.env` set
+  `DOCUMENTS_S3_BUCKET=spendly-documents`, `DOCUMENTS_S3_ACCESS_KEY_ID=spendly`,
+  `DOCUMENTS_S3_SECRET_ACCESS_KEY=<MINIO_ROOT_PASSWORD>`, `DOCUMENTS_S3_ENDPOINT=http://localhost:9002`,
+  `DOCUMENTS_S3_REGION=us-east-1` and `DOCUMENTS_S3_FORCE_PATH_STYLE=true`.
+- **Production**: point the same variables at a real bucket with bucket-scoped credentials. Without
+  them the app still runs and the receipts panel says storage isn't configured.
+
 ## Accounts and sessions
 
 The API (`apps/api/src/auth/`) implements the `auth.http/v1` contract: sign-up, sign-in, the

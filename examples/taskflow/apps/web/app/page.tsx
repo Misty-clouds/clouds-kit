@@ -3,7 +3,9 @@
 // the generated records hooks (lib/tasks/hooks.ts) and the pure functions in lib/dashboard.ts.
 import Link from "next/link";
 import { useSession } from "@/lib/auth/hooks";
+import { TASK_SUBJECT } from "@/lib/attachments";
 import { dueTasks, localIsoDate, taskSummary } from "@/lib/dashboard";
+import { useDocuments } from "@/lib/documents/hooks";
 import { useRecords } from "@/lib/tasks/hooks";
 
 function formatDue(due: string, today: string): string {
@@ -72,6 +74,7 @@ function TaskOverview({ tasks, today }: { tasks: Parameters<typeof taskSummary>[
           <strong className="stat-value">{summary.dueOrOverdue}</strong>
           <span className="muted">{summary.overdue ? `${summary.overdue} overdue` : "nothing overdue"}</span>
         </section>
+        <AttachmentsStat />
       </div>
 
       <section className="card">
@@ -91,5 +94,17 @@ function TaskOverview({ tasks, today }: { tasks: Parameters<typeof taskSummary>[
         <Link href="/tasks">Manage tasks →</Link>
       </section>
     </>
+  );
+}
+
+/** Total files attached to tasks: one-item page, read `total`. Stays quiet if documents are unavailable. */
+function AttachmentsStat() {
+  const attachments = useDocuments({ subjectType: TASK_SUBJECT, limit: 1 });
+  return (
+    <section className="card stat">
+      <span className="stat-label">Attachments</span>
+      <strong className="stat-value">{attachments.isSuccess ? attachments.data.total : "—"}</strong>
+      <span className="muted">{attachments.isError ? "files unavailable" : "files on your tasks"}</span>
+    </section>
   );
 }
